@@ -1,0 +1,79 @@
+{
+  "type": "starlight.world.blocks.CascadeTurret",
+  "category": "turret",
+  "size": 5,
+  "health": 5100,
+  "requirements": [
+    "pyrite/900",
+    "nova-slag/700",
+    "fission-product/180",
+    "stardust/1000",
+    "staralloy/140"
+  ],
+  "range": 520,
+  "reload": 120,
+  "targetAir": false,
+  "targetGround": true,
+  "targetBlocks": true,
+  "rotateSpeed": 3.4,
+  "shootCone": 4,
+  "shootY": 0,
+  "shootSound": "shootRipple",
+  "shootSoundVolume": 0.7,
+  "recoil": 0,
+  "recoilTime": 20,
+  "cooldownTime": 45,
+  "outlineIcon": false,
+  "outlineRadius": 0,
+  "consumeAmmoOnce": true,
+  "minRange": 96,
+  "drawMinRange": true,
+  "shoot": {
+    "type": "ShootBarrel",
+    "shots": 6,
+    "shotDelay": 4,
+    "barrels": [
+      -10, 9, 0,  0, 9, 0,  10, 9, 0,
+       10,-1, 0,  0,-1, 0, -10,-1, 0
+    ]
+  },
+  "consumes": {
+    "power": 15.0,
+    "items": [
+      "nova-slag/6"
+    ],
+    "liquid": "lumina/0.1"
+  },
+  "hasItems": true,
+  "itemCapacity": 36,
+  "liquidCapacity": 48,
+  "hasLiquids": true,
+  "heatColor": "ffb160",
+  "shootType": {
+    "type": "ArtilleryBulletType",
+    "damage": 0,
+    "speed": 6,
+    "lifetime": 85.167,
+    "collidesAir": false,
+    "collidesGround": true,
+    "collidesTiles": false,
+    "hitColor": "ffb160",
+    "shootEffect": "shootSmallColor",
+    "hitEffect": "blastExplosion",
+    "frontColor": "fff9da",
+    "backColor": "ffb160",
+    "trailColor": "ffb160",
+    "trailLength": 14,
+    "trailWidth": 2.35,
+    "width": 11,
+    "height": 19,
+    "shrinkX": 0.6,
+    "shrinkY": 0.75,
+    "splashDamage": 520,
+    "splashDamageRadius": 24,
+    "scaleLife": true,
+    "collides": false,
+    "despawnHit": true,
+    "despawnEffect": "none"
+  }
+}

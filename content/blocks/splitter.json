@@ -1,0 +1,61 @@
+{
+  "type": "starlight.world.blocks.GridTurret",
+  "category": "turret",
+  "size": 3,
+  "health": 1500,
+  "requirements": [
+    "pyrite/240",
+    "tungsten/120",
+    "graphite/200",
+    "silicon/160",
+    "stardust/180"
+  ],
+  "range": 368,
+  "reload": 90,
+  "targetAir": false,
+  "targetGround": true,
+  "targetBlocks": true,
+  "rotateSpeed": 5.0,
+  "shootCone": 4,
+  "shootY": 17,
+  "shootSound": "shootSpectre",
+  "shootSoundVolume": 0.7,
+  "recoil": 1.65,
+  "recoilTime": 20,
+  "cooldownTime": 45,
+  "outlineIcon": false,
+  "outlineRadius": 0,
+  "consumeAmmoOnce": true,
+  "consumes": {
+    "power": 2.0,
+    "items": [
+      "tungsten/1"
+    ]
+  },
+  "hasItems": true,
+  "itemCapacity": 36,
+  "heatColor": "ffd97b",
+  "shootType": {
+    "type": "starlight.world.blocks.LanceRound",
+    "damage": 600,
+    "speed": 14,
+    "lifetime": 25.429,
+    "collidesAir": false,
+    "collidesGround": true,
+    "collidesTiles": true,
+    "hitColor": "ffd97b",
+    "shootEffect": "shootSmallColor",
+    "hitEffect": "hitSquaresColor",
+    "frontColor": "fff9da",
+    "backColor": "ffd97b",
+    "trailColor": "ffd97b",
+    "trailLength": 10,
+    "trailWidth": 2.6500000000000004,
+    "width": 10,
+    "height": 17,
+    "pierce": true,
+    "pierceCap": 2,
+    "pierceBuilding": true,
+    "hitSize": 6
+  }
+}

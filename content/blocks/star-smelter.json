@@ -1,0 +1,33 @@
+{
+  "type": "starlight.world.blocks.StellarCrafter",
+  "size": 2,
+  "health": 680,
+  "category": "crafting",
+  "requirements": [
+    "pyrite/80",
+    "graphite/60",
+    "tungsten/50",
+    "silicon/40"
+  ],
+  "consumes": {
+    "power": 3.3333333333333335,
+    "items": [
+      "tungsten/2",
+      "stardust/4"
+    ],
+    "liquid": "lumina/0.1"
+  },
+  "outputItem": {
+    "item": "staralloy",
+    "amount": 1
+  },
+  "craftTime": 120,
+  "itemCapacity": 20,
+  "craftEffect": "smeltsmoke",
+  "updateEffect": "smeltsmoke",
+  "updateEffectChance": 0.03,
+  "warmupSpeed": 0.03,
+  "ambientSound": "loopSmelter",
+  "ambientSoundVolume": 0.07,
+  "liquidCapacity": 24
+}

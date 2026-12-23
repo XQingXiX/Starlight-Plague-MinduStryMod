@@ -1,0 +1,10 @@
+{
+  "type": "starlight.world.blocks.WaterPump",
+  "category": "liquid",
+  "size": 3,
+  "health": 220,
+  "liquidCapacity": 480,
+  "requirements": ["solid-water/10", "graphite/15", "pyrite/20"],
+  "consumes": {"power": 2.5},
+  "pumpAmount": 0.44444445
+}

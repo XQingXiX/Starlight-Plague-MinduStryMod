@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
+<g transform="translate(-16 -16)"><path fill="#87537b" d="M2 9L5 4L12 8L6 7L4 13Z M17 3L24 6L19 7L14 6Z M26 14L30 20L28 24L26 19Z M4 24L6 18L8 23L6 27Z"/><path fill="#23415c" stroke="#201932" stroke-width="1.5" d="M6 13L11 8L18 9L24 6L22 12L26 18L21 24L13 26L8 21Z"/><path fill="#218998" d="M0 10L10 14L14 9L22 11L26 1L25 10L29 6L23 15L18 19L20 26L25 32L16 23L11 21L5 32L7 22L0 22L9 18Z"/><path fill="#40e5df" d="M1 9L12 15L10 16Z M21 12L25 4L23 13L17 16Z M5 26L10 19L15 18L10 22Z M18 21L21 22L21 28Z"/><path fill="#bc4450" d="M9 13L16 9L22 14L21 20L14 23L10 19Z"/><polygon fill="#ff8145" points="21 27 23 27 23 27 23 30 23 30 21 30 21 30 21 27"/>
+<polygon fill="#ff8145" points="4 17 7 17 7 17 7 20 7 20 4 20 4 20 4 17"/>
+<polygon fill="#ff8145" points="26 6 29 6 29 6 29 9 29 9 26 9 26 9 26 6"/>
+</g></svg>

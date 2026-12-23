@@ -1,0 +1,13 @@
+{
+  "type": "starlight.world.blocks.BranchItemBridge",
+  "category": "distribution",
+  "health": 105,
+  "requirements": [
+    "pyrite/4",
+    "graphite/2"
+  ],
+  "range": 5,
+  "hasPower": false,
+  "transportTime": 7.5,
+  "itemCapacity": 6
+}

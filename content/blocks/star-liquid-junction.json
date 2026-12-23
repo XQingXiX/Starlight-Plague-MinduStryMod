@@ -1,0 +1,11 @@
+{
+  "type": "LiquidJunction",
+  "category": "liquid",
+  "size": 1,
+  "health": 140,
+  "liquidCapacity": 20,
+  "requirements": [
+    "solid-water/4",
+    "graphite/2"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "type": "LiquidRouter",
+  "category": "liquid",
+  "size": 2,
+  "health": 540,
+  "liquidCapacity": 800,
+  "requirements": [
+    "solid-water/30",
+    "pyrite/35"
+  ],
+  "liquidPadding": 1.5
+}

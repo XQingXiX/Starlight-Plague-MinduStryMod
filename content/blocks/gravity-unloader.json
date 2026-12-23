@@ -1,0 +1,11 @@
+{
+  "type": "Unloader",
+  "category": "distribution",
+  "size": 1,
+  "health": 150,
+  "speed": 0.33333333,
+  "requirements": [
+    "nova-slag/20",
+    "tungsten/30"
+  ]
+}

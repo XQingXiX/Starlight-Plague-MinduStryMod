@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="-20 -20 40 40" shape-rendering="crispEdges">
+
+
+
+
+<polygon fill="#ffffff" points="4 -13 7 -11 8 -7 6 -5 6 -9"/>
+
+
+
+
+<g transform="scale(-1 1)">
+
+
+
+<polygon fill="#ffffff" points="4 -13 7 -11 8 -7 6 -5 6 -9"/>
+
+
+
+
+</g>
+
+
+
+<polygon fill="#ffffff" points="5 7 7 6 7 9 5 10"/>
+<g transform="scale(-1 1)">
+
+
+
+<polygon fill="#ffffff" points="5 7 7 6 7 9 5 10"/>
+</g>
+<polygon fill="#ffffff" points="0 -14 2 -10 0 -5 -2 -10"/>
+
+
+<polygon fill="#ffffff" points="-1.2999999999999998 -3.3 1.2999999999999998 -3.3 3.3 -1.2999999999999998 3.3 1.2999999999999998 1.2999999999999998 3.3 -1.2999999999999998 3.3 -3.3 1.2999999999999998 -3.3 -1.2999999999999998"/>
+
+</svg>

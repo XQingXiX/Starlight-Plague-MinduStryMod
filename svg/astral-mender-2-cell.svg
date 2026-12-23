@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="-32 -32 64 64" shape-rendering="crispEdges">
+<polygon fill="#ffffff" points="0 0 3 0 5 2 5 5 0 10"/>
+<polygon fill="#ffffff" points="13 -10 16 -13 18 -11 15 -8"/>
+<g transform="scale(-1 1)"><polygon fill="#ffffff" points="0 0 3 0 5 2 5 5 0 10"/>
+<polygon fill="#ffffff" points="13 -10 16 -13 18 -11 15 -8"/>
+</g></svg>

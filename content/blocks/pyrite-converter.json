@@ -1,0 +1,13 @@
+{
+  "type": "starlight.world.blocks.InstantConverter",
+  "category": "crafting",
+  "inputItem": "copper",
+  "outputItem": "pyrite",
+  "size": 1,
+  "health": 180,
+  "itemCapacity": 20,
+  "alwaysUnlocked": true,
+  "requirements": [
+    "graphite/15"
+  ]
+}

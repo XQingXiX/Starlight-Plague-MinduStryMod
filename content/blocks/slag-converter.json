@@ -1,0 +1,14 @@
+{
+  "type": "starlight.world.blocks.InstantConverter",
+  "category": "crafting",
+  "inputItem": "thorium",
+  "outputItem": "nova-slag",
+  "size": 1,
+  "health": 240,
+  "itemCapacity": 20,
+  "requirements": [
+    "pyrite/45",
+    "graphite/30",
+    "silicon/25"
+  ]
+}

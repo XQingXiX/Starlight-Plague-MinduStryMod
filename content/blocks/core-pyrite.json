@@ -1,0 +1,15 @@
+{
+  "type": "starlight.world.blocks.MortarianCore",
+  "category": "effect",
+  "size": 5,
+  "health": 5000,
+  "itemCapacity": 8000,
+  "unitCapModifier": 12,
+  "unitType": "pilot-pyrite",
+  "isFirstTier": true,
+  "alwaysUnlocked": true,
+  "requirements": [
+    "pyrite/800",
+    "graphite/500"
+  ]
+}

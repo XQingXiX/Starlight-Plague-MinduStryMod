@@ -1,0 +1,27 @@
+{
+  "type": "starlight.world.blocks.AegisProjector",
+  "size": 3,
+  "health": 1900,
+  "category": "effect",
+  "requirements": [
+    "pyrite/160",
+    "tungsten/120",
+    "silicon/140",
+    "staralloy/50"
+  ],
+  "consumes": {
+    "power": 8
+  },
+  "radius": 125,
+  "phaseRadiusBoost": 48,
+  "phaseShieldBoost": 960,
+  "shieldHealth": 2400,
+  "cooldownNormal": 2.2,
+  "cooldownLiquid": 1.8,
+  "cooldownBrokenBase": 0.45,
+  "sides": 6,
+  "pulseInterval": 240,
+  "pulseDamage": 45,
+  "pulseStatusDuration": 300,
+  "pulseColor": "8fe8ff"
+}

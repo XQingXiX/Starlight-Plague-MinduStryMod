@@ -1,0 +1,10 @@
+{
+  "type": "Wall",
+  "category": "defense",
+  "size": 1,
+  "autotile": true,
+  "health": 1600,
+  "requirements": [
+    "stellar-flare-ore/6"
+  ]
+}

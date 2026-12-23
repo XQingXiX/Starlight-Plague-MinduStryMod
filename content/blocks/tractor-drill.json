@@ -1,0 +1,14 @@
+{
+  "type": "Drill",
+  "size": 2,
+  "health": 550,
+  "tier": 5,
+  "drillTime": 150,
+  "rotateSpeed": 4,
+  "liquidBoostIntensity": 1.6,
+  "liquidCapacity": 20,
+  "itemCapacity": 20,
+  "category": "production",
+  "requirements": ["stardust/30", "silicon/15", "pyrite/30"],
+  "consumes": {"power": 0.5, "liquidsBoost": ["water/0.1"]}
+}

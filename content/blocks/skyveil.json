@@ -1,0 +1,65 @@
+{
+  "type": "starlight.world.blocks.GridTurret",
+  "category": "turret",
+  "size": 3,
+  "health": 1450,
+  "requirements": [
+    "pyrite/200",
+    "graphite/150",
+    "silicon/180",
+    "tungsten/90",
+    "stardust/240"
+  ],
+  "range": 424,
+  "reload": 20,
+  "targetAir": true,
+  "targetGround": false,
+  "targetBlocks": false,
+  "rotateSpeed": 5.0,
+  "shootCone": 4,
+  "shootY": 11,
+  "shootSound": "shootMissile",
+  "shootSoundVolume": 0.7,
+  "recoil": 1.65,
+  "recoilTime": 12.0,
+  "cooldownTime": 20,
+  "outlineIcon": false,
+  "outlineRadius": 0,
+  "consumeAmmoOnce": true,
+  "shoot": {
+    "type": "ShootSpread",
+    "shots": 3,
+    "spread": 6
+  },
+  "consumes": {
+    "power": 1.5,
+    "items": [
+      "stardust/1"
+    ]
+  },
+  "hasItems": true,
+  "itemCapacity": 36,
+  "heatColor": "5c99ff",
+  "shootType": {
+    "type": "starlight.world.blocks.GuidedRound",
+    "damage": 68,
+    "speed": 8,
+    "lifetime": 58.05,
+    "collidesAir": true,
+    "collidesGround": false,
+    "collidesTiles": false,
+    "hitColor": "5c99ff",
+    "shootEffect": "shootSmallColor",
+    "hitEffect": "flakExplosion",
+    "frontColor": "fff9da",
+    "backColor": "5c99ff",
+    "trailColor": "5c99ff",
+    "trailLength": 10,
+    "trailWidth": 2.6500000000000004,
+    "width": 10,
+    "height": 17,
+    "homingPower": 0.13,
+    "homingRange": 424,
+    "homingDelay": 2
+  }
+}

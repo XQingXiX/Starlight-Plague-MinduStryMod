@@ -1,0 +1,13 @@
+{
+  "type": "starlight.world.blocks.BranchLiquidBridge",
+  "category": "liquid",
+  "size": 1,
+  "health": 180,
+  "liquidCapacity": 40,
+  "requirements": [
+    "solid-water/10",
+    "graphite/5"
+  ],
+  "range": 6,
+  "hasPower": false
+}

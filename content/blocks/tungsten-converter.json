@@ -1,0 +1,14 @@
+{
+  "type": "starlight.world.blocks.InstantConverter",
+  "category": "crafting",
+  "inputItem": "titanium",
+  "outputItem": "tungsten",
+  "size": 1,
+  "health": 180,
+  "itemCapacity": 20,
+  "alwaysUnlocked": true,
+  "requirements": [
+    "pyrite/30",
+    "graphite/15"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "type": "starlight.world.blocks.GeminiTurret",
+  "dust": "stardust",
+  "alloy": "staralloy",
+  "flareAlloy": "flare-alloy",
+  "slag": "nova-slag",
+  "size": 3,
+  "health": 2100,
+  "category": "turret",
+  "requirements": [
+    "tungsten/180",
+    "silicon/160",
+    "nova-slag/100",
+    "staralloy/90"
+  ],
+  "range": 640,
+  "rotateSpeed": 9,
+  "itemCapacity": 60,
+  "canOverdrive": true,
+  "liquidCapacity": 30,
+  "consumes": {
+    "coolant": {
+      "amount": 0.1,
+      "maxTemp": 0.55,
+      "maxFlammability": 0.1
+    }
+  }
+}

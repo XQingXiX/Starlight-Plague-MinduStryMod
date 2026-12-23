@@ -1,0 +1,15 @@
+{
+  "type": "Drill",
+  "size": 4,
+  "health": 1000,
+  "tier": 8,
+  "drillTime": 88.88889,
+  "hardnessDrillMultiplier": 29.62963,
+  "rotateSpeed": 3,
+  "liquidBoostIntensity": 1.6,
+  "liquidCapacity": 20,
+  "itemCapacity": 30,
+  "category": "production",
+  "requirements": ["stellar-flare-ore/30", "tungsten/40", "flare-alloy/10", "graphite/30"],
+  "consumes": {"power": 2, "liquidsBoost": ["water/0.1"]}
+}

@@ -1,0 +1,12 @@
+{
+  "type": "Junction",
+  "category": "distribution",
+  "health": 85,
+  "requirements": [
+    "pyrite/2",
+    "graphite/1"
+  ],
+  "speed": 30,
+  "capacity": 5,
+  "displayedSpeed": 8
+}

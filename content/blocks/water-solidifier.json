@@ -1,0 +1,13 @@
+{
+  "type": "starlight.world.blocks.WaterSolidifier",
+  "size": 2,
+  "health": 460,
+  "category": "crafting",
+  "requirements": ["pyrite/60", "graphite/35"],
+  "consumes": {"liquid": "water/0.16666667"},
+  "outputItem": {"item": "solid-water", "amount": 4},
+  "craftTime": 60,
+  "liquidCapacity": 30,
+  "itemCapacity": 20,
+  "craftEffect": "none"
+}

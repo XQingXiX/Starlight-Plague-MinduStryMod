@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
+<g transform="rotate(0.0)">
+<polygon fill="#ffffff" points="-10 -7 -7 -7 -7 -7 -7 -3 -7 -3 -10 -3 -10 -3 -10 -7"/>
+<polygon fill="#ffffff" points="-10 3 -7 3 -7 3 -7 7 -7 7 -10 7 -10 7 -10 3"/>
+</g>
+<g transform="rotate(180.0)">
+<polygon fill="#ffffff" points="-10 -7 -7 -7 -7 -7 -7 -3 -7 -3 -10 -3 -10 -3 -10 -7"/>
+<polygon fill="#ffffff" points="-10 3 -7 3 -7 3 -7 7 -7 7 -10 7 -10 7 -10 3"/>
+</g>
+</svg>

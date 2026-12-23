@@ -1,0 +1,14 @@
+{
+  "type": "starlight.world.blocks.OverloadDrill",
+  "size": 1,
+  "health": 240,
+  "tier": 5,
+  "drillTime": 166.66667,
+  "hardnessDrillMultiplier": 0,
+  "rotateSpeed": 4,
+  "liquidBoostIntensity": 1,
+  "canOverdrive": false,
+  "itemCapacity": 20,
+  "category": "production",
+  "requirements": ["stardust/15", "nova-slag/12", "stellar-flare-ore/10", "solid-water/15"]
+}

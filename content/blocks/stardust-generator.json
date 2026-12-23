@@ -1,0 +1,22 @@
+{
+  "type": "starlight.world.blocks.StardustGenerator",
+  "size": 2,
+  "health": 560,
+  "category": "power",
+  "requirements": [
+    "pyrite/90",
+    "solid-water/70",
+    "silicon/55",
+    "stardust/25"
+  ],
+  "powerProduction": 2.6,
+  "itemDuration": 30,
+  "itemCapacity": 20,
+  "generateEffect": "generatespark",
+  "effectChance": 0.02,
+  "explosionShake": 1,
+  "explosionScorchSize": 1,
+  "explosionFireballs": 2,
+  "ambientSound": "loopSmelter",
+  "ambientSoundVolume": 0.03
+}

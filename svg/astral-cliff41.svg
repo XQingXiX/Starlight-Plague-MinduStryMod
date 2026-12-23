@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
+<polygon fill="#5a4d6b" points="-16 -16 16 -16 16 -16 16 16 16 16 -16 16 -16 16 -16 -16"/>
+<g transform="translate(-8 -2)"><polygon fill="#635674" points="0 7.8 4.8 1 9.9 2 15 0 12.45 8.06 7.5 13 3.9000000000000004 10.4 1 13"/>
+<polygon fill="#736282" points="0 7.8 4.8 1 9.9 2 4.8 3"/>
+</g><g transform="translate(-20 -22)"><polygon fill="#544965" points="0 7.8 3.2 1 6.6000000000000005 2 10 0 8.299999999999999 8.06 5.0 13 2.6 10.4 1 13"/>
+</g><g transform="translate(-21 -30)"><polygon fill="#635674" points="0 8.4 7.04 1 14.520000000000001 2 22 0 18.259999999999998 8.68 11.0 14 5.720000000000001 11.200000000000001 1 14"/>
+</g><g transform="translate(-22 -12)"><polygon fill="#544965" points="0 7.8 2.88 1 5.94 2 9 0 7.47 8.06 4.5 13 2.34 10.4 1 13"/>
+</g></svg>

@@ -1,0 +1,11 @@
+{
+  "type": "LiquidRouter",
+  "category": "liquid",
+  "size": 1,
+  "health": 130,
+  "liquidCapacity": 40,
+  "requirements": [
+    "solid-water/4",
+    "graphite/2"
+  ]
+}

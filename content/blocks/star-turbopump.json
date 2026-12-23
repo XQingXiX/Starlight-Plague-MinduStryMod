@@ -1,0 +1,15 @@
+{
+  "type": "starlight.world.blocks.ImpellerPump",
+  "category": "liquid",
+  "size": 2,
+  "health": 560,
+  "liquidCapacity": 80,
+  "requirements": [
+    "pyrite/45",
+    "graphite/25"
+  ],
+  "pumpAmount": 0.25,
+  "consumes": {
+    "power": 1.5
+  }
+}

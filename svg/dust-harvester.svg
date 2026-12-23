@@ -1,0 +1,20 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
+<defs>
+<g id="intake">
+ <path fill="#414350" d="M-12-16H6l-2 6-6 4h-10l-4-5v-1z"/>
+ <path fill="#777d90" d="M-12-16H4l-4 4h-10l-4 3-2-3z"/>
+ <path fill="#999eae" d="M-12-16H4l-2 2h-13l-4 3-1-1z"/>
+ <path fill="#585b6b" d="M-9-12H0l-4 4h-7l-2-1z"/>
+ <path fill="#292a36" d="M-6-15h8l-2 2h-8zM-12-10h3v2h-3z"/>
+ <path fill="#d8d9df" d="M-6-15h2l-2 2h-2zM-2-15h2l-2 2h-2z"/>
+ <path fill="#777d90" d="M6-15h3L5-7 1-5h-3l6-6z"/>
+ <path fill="#b9bbc4" d="M6-15h2l-4 6-4 2 4-4z"/>
+ <path fill="#ffce72" d="M-11-14h3l-3 3h-3z"/>
+</g>
+</defs>
+<path fill="#292a36" d="M-12-16h24l4 4v24l-4 4h-24l-4-4v-24z"/>
+<use xlink:href="#intake"/><use xlink:href="#intake" transform="rotate(90)"/><use xlink:href="#intake" transform="rotate(180)"/><use xlink:href="#intake" transform="rotate(270)"/>
+<path fill="#585b6b" d="M-3-6h6l3 3v6l-3 3h-6l-3-3v-6z"/>
+<path fill="#252633" d="M-2-5h4l3 3v4l-3 3h-4l-3-3v-4z"/>
+<path fill="#91939f" d="M-2-3h4l-3 3h-3zM3-2v4l-3-3zM2 3h-4l3-3zM-3 2v-3l3 2z"/>
+</svg>

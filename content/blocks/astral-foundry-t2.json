@@ -1,0 +1,19 @@
+{
+  "type": "starlight.world.blocks.AstralFoundry",
+  "tier": 2,
+  "size": 3,
+  "health": 6200,
+  "category": "units",
+  "requirements": [
+    "stardust/750",
+    "cosmic-dust/1000",
+    "silicon/400",
+    "graphite/200",
+    "solid-water/500",
+    "pyrite/500"
+  ],
+  "consumes": {
+    "power": 8.0
+  },
+  "buildTime": 600
+}

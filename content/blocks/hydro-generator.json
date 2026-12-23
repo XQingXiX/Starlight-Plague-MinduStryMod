@@ -1,0 +1,18 @@
+{
+  "type": "ConsumeGenerator",
+  "category": "power",
+  "size": 2,
+  "health": 420,
+  "requirements": ["pyrite/10", "graphite/10"],
+  "powerProduction": 0.8333333333,
+  "liquidCapacity": 18,
+  "consumes": {"liquid": "water/0.1"},
+  "generateEffect": "none",
+  "drawer": {
+    "type": "DrawMulti",
+    "drawers": [
+      {"type": "DrawDefault"},
+      {"type": "DrawRegion", "suffix": "-rotor", "rotateSpeed": 2.5}
+    ]
+  }
+}

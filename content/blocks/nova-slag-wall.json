@@ -1,0 +1,10 @@
+{
+  "type": "Wall",
+  "category": "defense",
+  "size": 1,
+  "autotile": true,
+  "health": 1080,
+  "requirements": [
+    "nova-slag/6"
+  ]
+}

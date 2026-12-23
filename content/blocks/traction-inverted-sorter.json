@@ -1,0 +1,10 @@
+{
+  "type": "Sorter",
+  "category": "distribution",
+  "health": 95,
+  "requirements": [
+    "pyrite/3",
+    "graphite/1"
+  ],
+  "invert": true
+}

@@ -1,0 +1,14 @@
+{
+  "type": "starlight.world.blocks.StarConveyor",
+  "category": "distribution",
+  "health": 130,
+  "speed": 0.0525,
+  "displayedSpeed": 8,
+  "requirements": [
+    "pyrite/1",
+    "solid-water/3"
+  ],
+  "junctionReplacement": "traction-junction",
+  "bridgeReplacement": "traction-bridge",
+  "noSideBlend": true
+}

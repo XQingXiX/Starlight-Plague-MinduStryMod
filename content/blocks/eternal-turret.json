@@ -1,0 +1,25 @@
+{
+  "type": "starlight.world.blocks.EternalTurret",
+  "size": 6,
+  "health": 4800,
+  "category": "turret",
+  "requirements": [
+    "stellar-flare-ore/400",
+    "silicon/350",
+    "staralloy/250",
+    "starcore/60",
+    "stellar-remnant/20"
+  ],
+  "canOverdrive": true,
+  "reload": 3600,
+  "range": 800,
+  "rotateSpeed": 8,
+  "shootCone": 15,
+  "targetAir": true,
+  "targetGround": true,
+  "predictTarget": true,
+  "ammoPerShot": 10,
+  "maxAmmo": 100,
+  "itemCapacity": 100,
+  "liquidCapacity": 1100
+}

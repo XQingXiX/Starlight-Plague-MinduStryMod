@@ -1,0 +1,8 @@
+{
+  "type": "starlight.world.blocks.InterceptionNet",
+  "category": "defense",
+  "size": 1,
+  "health": 300,
+  "instantBuild": true,
+  "requirements": ["pyrite/1"]
+}

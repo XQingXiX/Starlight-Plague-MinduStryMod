@@ -1,0 +1,5 @@
+{
+  "type": "OreBlock",
+  "itemDrop": "solid-water",
+  "variants": 3
+}

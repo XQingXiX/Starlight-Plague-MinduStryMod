@@ -1,0 +1,13 @@
+{
+  "type": "starlight.world.blocks.GravityLogistics$Gate",
+  "category": "distribution",
+  "health": 140,
+  "requirements": [
+    "graphite/3",
+    "stardust/9",
+    "cosmic-dust/15",
+    "tungsten/3",
+    "nova-slag/3"
+  ],
+  "invert": true
+}

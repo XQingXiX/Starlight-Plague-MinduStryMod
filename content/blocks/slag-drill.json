@@ -1,0 +1,14 @@
+{
+  "type": "Drill",
+  "size": 3,
+  "health": 1000,
+  "tier": 8,
+  "drillTime": 150,
+  "rotateSpeed": 3,
+  "liquidBoostIntensity": 1.6,
+  "liquidCapacity": 20,
+  "itemCapacity": 30,
+  "category": "production",
+  "requirements": ["nova-slag/15", "solid-water/30", "graphite/30", "tungsten/45"],
+  "consumes": {"power": 0.5, "liquidsBoost": ["water/0.1"]}
+}

@@ -1,0 +1,15 @@
+{
+  "type": "ArmoredConduit",
+  "category": "liquid",
+  "size": 1,
+  "health": 260,
+  "liquidCapacity": 30,
+  "requirements": [
+    "solid-water/5",
+    "graphite/3",
+    "stardust/1"
+  ],
+  "junctionReplacement": "star-liquid-junction",
+  "bridgeReplacement": "star-liquid-bridge",
+  "leaks": false
+}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
+<g transform="rotate(0.0)">
+<polygon fill="#815736" points="-3 -3 -4 -8 -1 -13 5 -12 3 -9 1 -5 2 -2"/>
+<polygon fill="#c09043" points="-3 -3 -4 -8 -1 -13 5 -12 1 -9 -1 -4"/>
+<polygon fill="#eac468" points="-4 -8 -1 -13 5 -12 2 -10 -1 -9 -3 -5"/>
+<polygon fill="#fff0a7" points="-2 -11 -1 -13 5 -12 2 -11"/>
+</g>
+<g transform="rotate(90.0)">
+<polygon fill="#815736" points="-3 -3 -4 -8 -1 -13 5 -12 3 -9 1 -5 2 -2"/>
+<polygon fill="#c09043" points="-3 -3 -4 -8 -1 -13 5 -12 1 -9 -1 -4"/>
+<polygon fill="#eac468" points="-4 -8 -1 -13 5 -12 2 -10 -1 -9 -3 -5"/>
+<polygon fill="#fff0a7" points="-2 -11 -1 -13 5 -12 2 -11"/>
+</g>
+<g transform="rotate(180.0)">
+<polygon fill="#815736" points="-3 -3 -4 -8 -1 -13 5 -12 3 -9 1 -5 2 -2"/>
+<polygon fill="#c09043" points="-3 -3 -4 -8 -1 -13 5 -12 1 -9 -1 -4"/>
+<polygon fill="#eac468" points="-4 -8 -1 -13 5 -12 2 -10 -1 -9 -3 -5"/>
+<polygon fill="#fff0a7" points="-2 -11 -1 -13 5 -12 2 -11"/>
+</g>
+<g transform="rotate(270.0)">
+<polygon fill="#815736" points="-3 -3 -4 -8 -1 -13 5 -12 3 -9 1 -5 2 -2"/>
+<polygon fill="#c09043" points="-3 -3 -4 -8 -1 -13 5 -12 1 -9 -1 -4"/>
+<polygon fill="#eac468" points="-4 -8 -1 -13 5 -12 2 -10 -1 -9 -3 -5"/>
+<polygon fill="#fff0a7" points="-2 -11 -1 -13 5 -12 2 -11"/>
+</g>
+<polygon fill="#585b6b" points="-3 -6 3 -6 6 -3 6 3 3 6 -3 6 -6 3 -6 -3"/>
+<polygon fill="#eac468" points="-2 -5 2 -5 5 -2 5 2 2 5 -2 5 -5 2 -5 -2"/>
+</svg>

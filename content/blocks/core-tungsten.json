@@ -1,0 +1,17 @@
+{
+  "type": "starlight.world.blocks.MortarianCore",
+  "category": "effect",
+  "size": 6,
+  "health": 8500,
+  "itemCapacity": 20000,
+  "unitCapModifier": 18,
+  "unitType": "pilot-tungsten",
+  "isFirstTier": false,
+  "alwaysUnlocked": false,
+  "requirements": [
+    "pyrite/1600",
+    "graphite/1000",
+    "silicon/800",
+    "tungsten/1200"
+  ]
+}

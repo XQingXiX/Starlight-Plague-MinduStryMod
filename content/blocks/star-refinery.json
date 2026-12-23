@@ -1,0 +1,30 @@
+{
+  "type": "starlight.world.blocks.GlowCrafter",
+  "size": 2,
+  "health": 620,
+  "category": "crafting",
+  "requirements": [
+    "pyrite/70",
+    "graphite/55",
+    "silicon/45",
+    "solid-water/30"
+  ],
+  "consumes": {
+    "power": 1.5,
+    "items": [
+      "stardust/2"
+    ],
+    "liquid": "water/0.12"
+  },
+  "outputLiquid": {
+    "liquid": "lumina",
+    "amount": 0.08
+  },
+  "liquidCapacity": 40,
+  "craftTime": 90,
+  "itemCapacity": 20,
+  "updateEffect": "steam",
+  "updateEffectChance": 0.04,
+  "ambientSound": "loopSteam",
+  "ambientSoundVolume": 0.04
+}

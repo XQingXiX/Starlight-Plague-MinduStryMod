@@ -1,0 +1,16 @@
+{
+  "type": "starlight.world.blocks.GravityLogistics$Link",
+  "category": "distribution",
+  "health": 150,
+  "requirements": [
+    "graphite/4",
+    "stardust/12",
+    "cosmic-dust/20",
+    "tungsten/4",
+    "nova-slag/4"
+  ],
+  "range": 8,
+  "hasPower": false,
+  "transportTime": 2,
+  "itemCapacity": 12
+}

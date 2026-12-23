@@ -1,0 +1,19 @@
+{
+  "type": "starlight.world.blocks.AstralFoundry",
+  "tier": 3,
+  "size": 5,
+  "health": 6200,
+  "category": "units",
+  "requirements": [
+    "stardust/1000",
+    "cosmic-dust/2000",
+    "tungsten/1000",
+    "nova-slag/500",
+    "silicon/750",
+    "graphite/300"
+  ],
+  "consumes": {
+    "power": 8.0
+  },
+  "buildTime": 2400
+}

@@ -1,0 +1,60 @@
+{
+  "type": "starlight.world.blocks.GridTurret",
+  "category": "turret",
+  "size": 5,
+  "health": 5400,
+  "requirements": [
+    "tungsten/700",
+    "silicon/850",
+    "stellar-flare-ore/120",
+    "flare-alloy/60",
+    "stardust/1200",
+    "staralloy/180"
+  ],
+  "range": 760,
+  "reload": 150,
+  "targetAir": true,
+  "targetGround": true,
+  "targetBlocks": true,
+  "rotateSpeed": 3.4,
+  "shootCone": 4,
+  "shootY": 30,
+  "shootSound": "shootForeshadow",
+  "shootSoundVolume": 0.7,
+  "recoil": 2.75,
+  "recoilTime": 20,
+  "cooldownTime": 45,
+  "outlineIcon": false,
+  "outlineRadius": 0,
+  "consumeAmmoOnce": true,
+  "minRange": 144,
+  "drawMinRange": true,
+  "consumes": {
+    "power": 20.0,
+    "items": [
+      "flare-alloy/2"
+    ]
+  },
+  "hasItems": true,
+  "itemCapacity": 36,
+  "heatColor": "ffde81",
+  "predictTarget": false,
+  "shootType": {
+    "type": "starlight.world.blocks.StrikeRound",
+    "damage": 5400,
+    "speed": 0,
+    "lifetime": 26,
+    "drawSize": 1500,
+    "collidesAir": true,
+    "collidesGround": true,
+    "collidesTiles": false,
+    "hitColor": "ffde81",
+    "shootEffect": "shootSmallColor",
+    "hitEffect": "hitSquaresColor",
+    "collides": false,
+    "hittable": false,
+    "absorbable": false,
+    "rangeOverride": 760,
+    "despawnEffect": "none"
+  }
+}

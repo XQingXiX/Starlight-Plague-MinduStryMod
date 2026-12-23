@@ -1,0 +1,33 @@
+{
+  "type": "starlight.world.blocks.CoronaGenerator",
+  "size": 6,
+  "coolant": "lumina",
+  "core": "starcore",
+  "remnant": "stellar-remnant",
+  "health": 4800,
+  "category": "power",
+  "requirements": [
+    "stellar-flare-ore/500",
+    "staralloy/100",
+    "solid-water/500",
+    "nova-slag/500",
+    "graphite/700",
+    "stardust/2000",
+    "cosmic-dust/3000"
+  ],
+  "consumes": {
+    "items": [
+      "starcore/2"
+    ],
+    "liquid": "lumina/0.1"
+  },
+  "itemDuration": 240,
+  "itemCapacity": 10,
+  "liquidCapacity": 120,
+  "powerProduction": 333.33334,
+  "generateEffect": "generatespark",
+  "effectChance": 0.05,
+  "generateEffectRange": 5,
+  "ambientSound": "loopSmelter",
+  "ambientSoundVolume": 0.08
+}

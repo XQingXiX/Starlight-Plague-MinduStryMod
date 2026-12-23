@@ -1,0 +1,10 @@
+{
+  "type": "Wall",
+  "category": "defense",
+  "size": 1,
+  "autotile": true,
+  "health": 2080,
+  "requirements": [
+    "flare-alloy/6"
+  ]
+}

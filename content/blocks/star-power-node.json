@@ -1,0 +1,15 @@
+{
+  "type": "PowerNode",
+  "size": 2,
+  "health": 720,
+  "category": "power",
+  "requirements": [
+    "pyrite/60",
+    "graphite/40",
+    "solid-water/40"
+  ],
+  "laserRange": 35,
+  "maxNodes": 30,
+  "laserColor1": "b6f6ff",
+  "laserColor2": "ffdb88"
+}

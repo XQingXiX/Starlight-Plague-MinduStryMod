@@ -1,0 +1,18 @@
+{
+  "type": "starlight.world.blocks.StarConveyor",
+  "category": "distribution",
+  "health": 220,
+  "speed": 0.1602,
+  "displayedSpeed": 20,
+  "requirements": [
+    "graphite/1",
+    "stardust/3",
+    "cosmic-dust/5",
+    "tungsten/1",
+    "nova-slag/1",
+    "solid-water/3"
+  ],
+  "junctionReplacement": "gravity-junction",
+  "bridgeReplacement": "gravity-bridge",
+  "noSideBlend": true
+}

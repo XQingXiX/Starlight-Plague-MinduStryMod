@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
+<polygon fill="#5a4d6b" points="-16 -16 16 -16 16 -16 16 16 16 16 -16 16 -16 16 -16 -16"/>
+<g transform="translate(-22 3)"><polygon fill="#635674" points="0 2.4 6.72 1 13.860000000000001 2 21 0 17.43 2.48 10.5 4 5.46 3.2 1 4"/>
+</g><g transform="translate(-13 -4)"><polygon fill="#5f5271" points="0 6.6 2.56 1 5.28 2 8 0 6.64 6.82 4.0 11 2.08 8.8 1 11"/>
+<polygon fill="#736282" points="0 6.6 2.56 1 5.28 2 2.56 3"/>
+</g><g transform="translate(-6 -20)"><polygon fill="#514662" points="0 8.4 3.52 1 7.260000000000001 2 11 0 9.129999999999999 8.68 5.5 14 2.8600000000000003 11.200000000000001 1 14"/>
+</g><g transform="translate(-8 -17)"><polygon fill="#514662" points="0 2.4 4.48 1 9.24 2 14 0 11.62 2.48 7.0 4 3.64 3.2 1 4"/>
+</g><g transform="translate(11 -21)"><polygon fill="#5f5271" points="0 6.0 7.04 1 14.520000000000001 2 22 0 18.259999999999998 6.2 11.0 10 5.720000000000001 8.0 1 10"/>
+</g><g transform="translate(-13 11)"><polygon fill="#605473" points="0 6.6 7.36 1 15.180000000000001 2 23 0 19.09 6.82 11.5 11 5.98 8.8 1 11"/>
+</g><g transform="translate(-30 -6)"><polygon fill="#594b68" points="0 7.199999999999999 4.48 1 9.24 2 14 0 11.62 7.4399999999999995 7.0 12 3.64 9.600000000000001 1 12"/>
+</g></svg>

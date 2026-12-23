@@ -1,0 +1,23 @@
+{
+  "type": "starlight.world.blocks.RegenerationNode",
+  "size": 2,
+  "health": 600,
+  "category": "effect",
+  "requirements": [
+    "pyrite/100",
+    "tungsten/60",
+    "silicon/70",
+    "staralloy/15"
+  ],
+  "consumes": {
+    "power": 2.2
+  },
+  "reload": 240,
+  "range": 100,
+  "healPercent": 14,
+  "phaseBoost": 0,
+  "phaseRangeBoost": 28,
+  "liquidCapacity": 30,
+  "baseColor": "8fe8ff",
+  "phaseColor": "ffe08a"
+}

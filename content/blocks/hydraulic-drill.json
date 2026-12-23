@@ -1,0 +1,15 @@
+{
+  "type": "starlight.world.blocks.HydraulicDrill",
+  "solidWater": "solid-water",
+  "size": 2,
+  "health": 420,
+  "tier": 3,
+  "drillTime": 180,
+  "rotateSpeed": 4,
+  "liquidBoostIntensity": 2,
+  "liquidCapacity": 20,
+  "itemCapacity": 20,
+  "category": "production",
+  "requirements": ["pyrite/35"],
+  "consumes": {"liquidsBoost": ["water/0.1"]}
+}

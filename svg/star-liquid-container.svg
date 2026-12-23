@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-32 -32 64 64" shape-rendering="crispEdges">
+<g transform="scale(1.0)"><defs><clipPath id="rim"><path clip-rule="evenodd" d="M-32 -32H32V32H-32Z M -7 -13 H 7 L 13 -7 V 7 L 7 13 H -7 L -13 7 V -7 Z"/></clipPath><clipPath id="glass"><path d="M -7 -13 H 7 L 13 -7 V 7 L 7 13 H -7 L -13 7 V -7 Z"/></clipPath></defs><g clip-path="url(#rim)"><polygon fill="#6d7082" points="-32 -32 32 -32 32 -32 32 32 32 32 -32 32 -32 32 -32 -32"/>
+<polygon fill="#b2bbc4" points="-32 -32 32 -32 32 32"/>
+<polygon fill="#9498a5" points="-17 -27 17 -27 27 -17 27 17 17 27 -17 27 -27 17 -27 -17"/>
+<polygon fill="#b2bbc4" points="-23 -13 -13 -23 13 -23 23 -13 23 13 13 23 -13 23 -23 13"/>
+<polygon fill="#b2bbc4" points="-18 -18 -13 -23 13 -23 23 -13 23 13 18 18"/>
+<polygon fill="#64697e" points="-10 -18 10 -18 18 -10 18 10 10 18 -10 18 -18 10 -18 -10"/>
+<g transform="rotate(0)">
+<polygon fill="#83caee" points="-6 -32 6 -32 5 -27 -5 -27"/>
+<polygon fill="#61a2d5" points="-5 -27 5 -27 5 -27 5 -21 5 -21 -5 -21 -5 -21 -5 -27"/>
+<polygon fill="#4577ab" points="-5 -21 5 -21 5 -17 2 -14 -2 -14 -5 -17"/>
+<polygon fill="#83caee" points="-9 -32 -14 -32 -9 -27 -6 -27"/>
+<polygon fill="#83caee" points="9 -32 14 -32 9 -27 6 -27"/>
+</g>
+<g transform="rotate(90)">
+<polygon fill="#83caee" points="-6 -32 6 -32 5 -27 -5 -27"/>
+<polygon fill="#61a2d5" points="-5 -27 5 -27 5 -27 5 -21 5 -21 -5 -21 -5 -21 -5 -27"/>
+<polygon fill="#4577ab" points="-5 -21 5 -21 5 -17 2 -14 -2 -14 -5 -17"/>
+<polygon fill="#83caee" points="-9 -32 -14 -32 -9 -27 -6 -27"/>
+<polygon fill="#83caee" points="9 -32 14 -32 9 -27 6 -27"/>
+</g>
+<g transform="rotate(180)">
+<polygon fill="#5485b7" points="-6 -32 6 -32 5 -27 -5 -27"/>
+<polygon fill="#4273a4" points="-5 -27 5 -27 5 -27 5 -21 5 -21 -5 -21 -5 -21 -5 -27"/>
+<polygon fill="#355482" points="-5 -21 5 -21 5 -17 2 -14 -2 -14 -5 -17"/>
+<polygon fill="#5485b7" points="-9 -32 -14 -32 -9 -27 -6 -27"/>
+<polygon fill="#5485b7" points="9 -32 14 -32 9 -27 6 -27"/>
+</g>
+<g transform="rotate(270)">
+<polygon fill="#5485b7" points="-6 -32 6 -32 5 -27 -5 -27"/>
+<polygon fill="#4273a4" points="-5 -27 5 -27 5 -27 5 -21 5 -21 -5 -21 -5 -21 -5 -27"/>
+<polygon fill="#355482" points="-5 -21 5 -21 5 -17 2 -14 -2 -14 -5 -17"/>
+<polygon fill="#5485b7" points="-9 -32 -14 -32 -9 -27 -6 -27"/>
+<polygon fill="#5485b7" points="9 -32 14 -32 9 -27 6 -27"/>
+</g>
+</g><g clip-path="url(#glass)" opacity=".9"><polygon fill="#f5faff" points="-12 -18 -8 -18 18 8 18 12"/>
+<polygon fill="#f5faff" points="-18 -14 -18 -10 10 18 14 18"/>
+</g></g></svg>

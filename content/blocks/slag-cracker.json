@@ -1,0 +1,15 @@
+{
+  "type": "starlight.world.blocks.SlagCracker",
+  "size": 3,
+  "health": 1100,
+  "category": "power",
+  "requirements": ["nova-slag/300", "silicon/250", "solid-water/20", "tungsten/100"],
+  "fuel": "nova-slag",
+  "coolant": "lumina",
+  "product": "fission-product",
+  "powerProduction": 17.066667,
+  "itemCapacity": 24,
+  "liquidCapacity": 48,
+  "ambientSound": "loopSmelter",
+  "ambientSoundVolume": 0.04
+}

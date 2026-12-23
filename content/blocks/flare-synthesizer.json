@@ -1,0 +1,24 @@
+{
+  "type": "starlight.world.blocks.OreSynthesizer",
+  "category": "crafting",
+  "size": 3,
+  "crystallize": true,
+  "health": 540,
+  "requirements": [
+    "nova-slag/120",
+    "tungsten/90",
+    "silicon/120"
+  ],
+  "consumes": {
+    "power": 2,
+    "items": [
+      "tungsten/3",
+      "graphite/4",
+      "silicon/4",
+      "nova-slag/3"
+    ]
+  },
+  "craftTime": 120,
+  "itemCapacity": 20,
+  "outputItem": "stellar-flare-ore/3"
+}

@@ -1,0 +1,13 @@
+{
+  "type": "starlight.world.blocks.GravityLogistics$Distributor",
+  "category": "distribution",
+  "health": 130,
+  "requirements": [
+    "graphite/2",
+    "stardust/6",
+    "cosmic-dust/10",
+    "tungsten/2",
+    "nova-slag/2"
+  ],
+  "speed": 2
+}

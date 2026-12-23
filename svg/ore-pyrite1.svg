@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
+<polygon fill="#815736" points="-13 -8 -8 -11 -3 -8 -3 -4 -8 -1 -13 -4"/>
+<polygon fill="#c09043" points="-13 -8 -8 -6 -8 -1 -13 -4"/>
+<polygon fill="#eac468" points="-13 -8 -8 -11 -3 -8 -8 -6"/>
+<polygon fill="#fff0a7" points="-13 -8 -8 -11 -6 -10 -11 -7"/>
+<polygon fill="#815736" points="-1 -12 3 -14 7 -12 7 -8 3 -6 -1 -8"/>
+<polygon fill="#c09043" points="-1 -12 3 -10 3 -6 -1 -8"/>
+<polygon fill="#eac468" points="-1 -12 3 -14 7 -12 3 -10"/>
+<polygon fill="#fff0a7" points="-1 -12 3 -14 5 -13 1 -11"/>
+<polygon fill="#815736" points="3 0 8 -3 13 0 13 4 8 7 3 4"/>
+<polygon fill="#c09043" points="3 0 8 2 8 7 3 4"/>
+<polygon fill="#eac468" points="3 0 8 -3 13 0 8 2"/>
+<polygon fill="#fff0a7" points="3 0 8 -3 10 -2 5 1"/>
+<polygon fill="#815736" points="-10 3 -4 0 2 3 2 9 -4 12 -10 9"/>
+<polygon fill="#c09043" points="-10 3 -4 6 -4 12 -10 9"/>
+<polygon fill="#eac468" points="-10 3 -4 0 2 3 -4 6"/>
+<polygon fill="#fff0a7" points="-10 3 -4 0 -2 1 -8 4"/>
+</svg>

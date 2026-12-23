@@ -1,0 +1,13 @@
+{
+  "type": "SolidPump",
+  "category": "production",
+  "size": 1,
+  "health": 210,
+  "requirements": ["pyrite/35", "graphite/20", "solid-water/15", "stardust/10"],
+  "result": "water",
+  "attribute": "water",
+  "pumpAmount": 0.8,
+  "liquidCapacity": 100,
+  "rotateSpeed": 3,
+  "consumes": {"power": 3.3333333}
+}

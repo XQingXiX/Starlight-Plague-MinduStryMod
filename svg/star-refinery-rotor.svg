@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
+<g transform="rotate(0.0)">
+<polygon fill="#73d6ef" points="0 -2 0 -5 3 -3 2 -1"/>
+</g>
+<g transform="rotate(90.0)">
+<polygon fill="#73d6ef" points="0 -2 0 -5 3 -3 2 -1"/>
+</g>
+<g transform="rotate(180.0)">
+<polygon fill="#73d6ef" points="0 -2 0 -5 3 -3 2 -1"/>
+</g>
+<g transform="rotate(270.0)">
+<polygon fill="#73d6ef" points="0 -2 0 -5 3 -3 2 -1"/>
+</g>
+<polygon fill="#d2dcec" points="-1 -2 1 -2 2 -1 2 1 1 2 -1 2 -2 1 -2 -1"/>
+</svg>

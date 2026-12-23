@@ -1,0 +1,12 @@
+{
+  "type": "Pump",
+  "category": "liquid",
+  "size": 1,
+  "health": 130,
+  "liquidCapacity": 24,
+  "requirements": [
+    "pyrite/12",
+    "graphite/5"
+  ],
+  "pumpAmount": 0.2
+}

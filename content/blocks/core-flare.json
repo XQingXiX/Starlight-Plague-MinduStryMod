@@ -1,0 +1,18 @@
+{
+  "type": "starlight.world.blocks.MortarianCore",
+  "category": "effect",
+  "size": 9,
+  "health": 24000,
+  "itemCapacity": 67670,
+  "unitCapModifier": 32,
+  "unitType": "pilot-flare",
+  "isFirstTier": false,
+  "alwaysUnlocked": false,
+  "requirements": [
+    "tungsten/4000",
+    "nova-slag/2600",
+    "staralloy/1800",
+    "stellar-flare-ore/3200",
+    "flare-alloy/1200"
+  ]
+}

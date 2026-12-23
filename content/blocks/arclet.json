@@ -1,0 +1,50 @@
+{
+  "type": "starlight.world.blocks.GridTurret",
+  "category": "turret",
+  "size": 2,
+  "health": 560,
+  "requirements": [
+    "pyrite/80",
+    "graphite/30",
+    "silicon/55",
+    "stardust/70"
+  ],
+  "range": 160,
+  "reload": 20,
+  "targetAir": true,
+  "targetGround": true,
+  "targetBlocks": true,
+  "rotateSpeed": 7.0,
+  "shootCone": 4,
+  "shootY": 7,
+  "shootSound": "shootArc",
+  "shootSoundVolume": 0.7,
+  "recoil": 1.1,
+  "recoilTime": 12.0,
+  "cooldownTime": 20,
+  "outlineIcon": false,
+  "outlineRadius": 0,
+  "consumeAmmoOnce": true,
+  "consumes": {
+    "power": 1.6
+  },
+  "heatColor": "76ccff",
+  "predictTarget": false,
+  "shootType": {
+    "type": "starlight.world.blocks.StrikeRound",
+    "damage": 36,
+    "speed": 0,
+    "lifetime": 1,
+    "collidesAir": true,
+    "collidesGround": true,
+    "collidesTiles": false,
+    "hitColor": "76ccff",
+    "shootEffect": "shootSmallColor",
+    "hitEffect": "hitSquaresColor",
+    "collides": false,
+    "hittable": false,
+    "absorbable": false,
+    "rangeOverride": 160,
+    "despawnEffect": "none"
+  }
+}

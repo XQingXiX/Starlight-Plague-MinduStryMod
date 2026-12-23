@@ -1,0 +1,10 @@
+{
+  "type": "Router",
+  "category": "distribution",
+  "health": 85,
+  "requirements": [
+    "pyrite/2",
+    "graphite/1"
+  ],
+  "speed": 7.5
+}

@@ -1,0 +1,22 @@
+{
+  "type": "starlight.world.blocks.OreSynthesizer",
+  "category": "crafting",
+  "size": 3,
+  "health": 540,
+  "requirements": [
+    "pyrite/90",
+    "silicon/60",
+    "stardust/80"
+  ],
+  "consumes": {
+    "power": 2,
+    "items": [
+      "pyrite/3",
+      "cosmic-dust/4",
+      "stardust/2"
+    ]
+  },
+  "craftTime": 120,
+  "itemCapacity": 20,
+  "outputItem": "nova-slag/4"
+}

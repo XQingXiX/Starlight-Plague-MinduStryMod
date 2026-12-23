@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-32 -32 64 64" shape-rendering="crispEdges">
+<g transform="rotate(0)">
+<polygon fill="#838f9f" points="-20 -6 -10 -21 7 -21 1 -11 -6 -5 -9 2"/>
+<polygon fill="#c8d1d7" points="-20 -6 -10 -21 7 -21 -2 -16 -11 -14 -16 -6"/>
+<polygon fill="#74d7ea" points="-16 -6 -11 -14 -2 -16 3 -19 -2 -12 -9 -10 -13 -5"/>
+</g>
+<g transform="rotate(90)">
+<polygon fill="#838f9f" points="-20 -6 -10 -21 7 -21 1 -11 -6 -5 -9 2"/>
+<polygon fill="#c8d1d7" points="-20 -6 -10 -21 7 -21 -2 -16 -11 -14 -16 -6"/>
+<polygon fill="#74d7ea" points="-16 -6 -11 -14 -2 -16 3 -19 -2 -12 -9 -10 -13 -5"/>
+</g>
+<g transform="rotate(180)">
+<polygon fill="#717e90" points="-20 -6 -10 -21 7 -21 1 -11 -6 -5 -9 2"/>
+<polygon fill="#a0aaba" points="-20 -6 -10 -21 7 -21 -2 -16 -11 -14 -16 -6"/>
+<polygon fill="#4b9fbd" points="-16 -6 -11 -14 -2 -16 3 -19 -2 -12 -9 -10 -13 -5"/>
+</g>
+<g transform="rotate(270)">
+<polygon fill="#717e90" points="-20 -6 -10 -21 7 -21 1 -11 -6 -5 -9 2"/>
+<polygon fill="#a0aaba" points="-20 -6 -10 -21 7 -21 -2 -16 -11 -14 -16 -6"/>
+<polygon fill="#4b9fbd" points="-16 -6 -11 -14 -2 -16 3 -19 -2 -12 -9 -10 -13 -5"/>
+</g>
+</svg>

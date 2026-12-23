@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
+<polygon fill="#815736" points="-14 -9 -6 -13 2 -9 2 -1 -6 3 -14 -1"/>
+<polygon fill="#c09043" points="-14 -9 -6 -5 -6 3 -14 -1"/>
+<polygon fill="#eac468" points="-14 -9 -6 -13 2 -9 -6 -5"/>
+<polygon fill="#fff0a7" points="-14 -9 -6 -13 -4 -12 -12 -8"/>
+<polygon fill="#815736" points="-1 -1 7 -5 15 -1 15 7 7 11 -1 7"/>
+<polygon fill="#c09043" points="-1 -1 7 3 7 11 -1 7"/>
+<polygon fill="#eac468" points="-1 -1 7 -5 15 -1 7 3"/>
+<polygon fill="#fff0a7" points="-1 -1 7 -5 9 -4 1 0"/>
+<polygon fill="#815736" points="-13 2 -4 -3 5 2 5 10 -4 15 -13 10"/>
+<polygon fill="#c09043" points="-13 2 -4 6 -4 15 -13 10"/>
+<polygon fill="#eac468" points="-13 2 -4 -3 5 2 -4 6"/>
+<polygon fill="#fff0a7" points="-13 2 -4 -3 -2 -2 -11 3"/>
+</svg>

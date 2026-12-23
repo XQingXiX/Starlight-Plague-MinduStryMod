@@ -1,0 +1,14 @@
+{
+  "type": "starlight.world.blocks.InstantConverter",
+  "category": "crafting",
+  "inputItem": "surge-alloy",
+  "outputItem": "stellar-flare-ore",
+  "size": 1,
+  "health": 240,
+  "itemCapacity": 20,
+  "requirements": [
+    "tungsten/40",
+    "silicon/60",
+    "nova-slag/30"
+  ]
+}

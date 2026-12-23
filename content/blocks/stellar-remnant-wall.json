@@ -1,0 +1,10 @@
+{
+  "type": "Wall",
+  "category": "defense",
+  "size": 1,
+  "autotile": true,
+  "health": 2600,
+  "requirements": [
+    "stellar-remnant/6"
+  ]
+}

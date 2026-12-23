@@ -1,0 +1,17 @@
+{
+  "type": "Battery",
+  "size": 2,
+  "health": 700,
+  "category": "power",
+  "requirements": [
+    "pyrite/80",
+    "tungsten/70",
+    "silicon/60",
+    "staralloy/20"
+  ],
+  "consumes": {
+    "powerBuffered": 120000
+  },
+  "emptyLightColor": "4a4b53",
+  "fullLightColor": "fbd367"
+}

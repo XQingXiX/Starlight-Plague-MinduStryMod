@@ -1,0 +1,14 @@
+{
+  "type": "starlight.world.blocks.ParticleCrafter",
+  "size": 2,
+  "health": 480,
+  "category": "production",
+  "requirements": ["pyrite/40", "solid-water/30", "graphite/15"],
+  "consumes": {"power": 0.5},
+  "outputItem": {"item": "cosmic-dust", "amount": 2},
+  "craftTime": 30,
+  "itemCapacity": 20,
+  "warmupSpeed": 0.05,
+  "ambientSound": "loopMachine2",
+  "ambientSoundVolume": 0.025
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="-32 -32 64 64" shape-rendering="crispEdges">
+<g stroke="#201932" stroke-width="1.7777777777777777" stroke-linejoin="round"><polygon fill="#573561" points="0 -15 10 -5 10 3 5 8 -5 8 -10 3 -10 -5"/>
+<polygon fill="#764574" points="0 -15 10 -5 10 0 0 -7"/>
+<polygon fill="#a06890" points="0 -15 5 -10 0 -10"/>
+<polygon fill="#ff9e54" points="0 -9 10 1 7 4 0 -3"/>
+<g transform="scale(-1 1)"><polygon fill="#764574" points="0 -15 10 -5 10 0 0 -7"/>
+<polygon fill="#a06890" points="0 -15 5 -10 0 -10"/>
+<polygon fill="#ff9e54" points="0 -9 10 1 7 4 0 -3"/>
+</g><polygon fill="#392348" points="0 -8 6 -2 0 4 -6 -2"/>
+<polygon fill="#36589b" points="0 -6 4 -2 0 2 -4 -2"/>
+<polygon fill="#548ff0" points="0 -6 4 -2 0 0 -4 -2"/>
+<polygon fill="#9cdeff" points="0 -6 0 -3 -4 -2"/>
+</g><polygon fill="#573561" points="0 -15 10 -5 10 3 5 8 -5 8 -10 3 -10 -5"/>
+<polygon fill="#764574" points="0 -15 10 -5 10 0 0 -7"/>
+<polygon fill="#a06890" points="0 -15 5 -10 0 -10"/>
+<polygon fill="#ff9e54" points="0 -9 10 1 7 4 0 -3"/>
+<g transform="scale(-1 1)"><polygon fill="#764574" points="0 -15 10 -5 10 0 0 -7"/>
+<polygon fill="#a06890" points="0 -15 5 -10 0 -10"/>
+<polygon fill="#ff9e54" points="0 -9 10 1 7 4 0 -3"/>
+</g><polygon fill="#392348" points="0 -8 6 -2 0 4 -6 -2"/>
+<polygon fill="#36589b" points="0 -6 4 -2 0 2 -4 -2"/>
+<polygon fill="#548ff0" points="0 -6 4 -2 0 0 -4 -2"/>
+<polygon fill="#9cdeff" points="0 -6 0 -3 -4 -2"/>
+</svg>

@@ -1,0 +1,14 @@
+{
+  "type": "Conduit",
+  "category": "liquid",
+  "size": 1,
+  "health": 100,
+  "liquidCapacity": 20,
+  "requirements": [
+    "solid-water/2",
+    "graphite/1"
+  ],
+  "junctionReplacement": "star-liquid-junction",
+  "bridgeReplacement": "star-liquid-bridge",
+  "leaks": true
+}

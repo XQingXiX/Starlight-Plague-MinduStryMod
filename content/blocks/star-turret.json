@@ -1,0 +1,33 @@
+{
+  "type": "starlight.world.blocks.StarTurret",
+  "size": 3,
+  "health": 900,
+  "category": "turret",
+  "requirements": [
+    "tungsten/80",
+    "silicon/70",
+    "staralloy/40",
+    "nova-slag/10"
+  ],
+  "range": 320,
+  "reload": 7.5,
+  "maxAmmo": 20,
+  "itemCapacity": 20,
+  "inaccuracy": 2,
+  "rotateSpeed": 6,
+  "recoil": 0.35,
+  "recoils": 3,
+  "shootCone": 8,
+  "shootSound": "shootDuo",
+  "shootWarmupSpeed": 0.08,
+  "shake": 0.35,
+  "consumes": {
+    "coolant": {
+      "amount": 0.1,
+      "maxTemp": 0.55,
+      "maxFlammability": 0.1
+    }
+  },
+  "recoilTime": 10,
+  "shootY": 20
+}

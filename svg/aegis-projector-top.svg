@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="-24 -24 48 48" shape-rendering="crispEdges">
+<path fill="#ffffff" d="M-12 0 A12 12 0 0 1 12 0 Q5 -15 -12 0Z"/><polygon fill="#ffffff" points="0 -5 1.5 -1.5 5 0 1.5 1.5 0 5 -1.5 1.5 -5 0 -1.5 -1.5"/>
+<g transform="rotate(0.0)">
+<polygon fill="#ffffff" points="-3 -24 3 -24 3 -24 3 -21 3 -21 -3 -21 -3 -21 -3 -24"/>
+<polygon fill="#ffffff" points="-2 -17 2 -17 2 -17 2 -15 2 -15 -2 -15 -2 -15 -2 -17"/>
+</g>
+<g transform="rotate(90.0)">
+<polygon fill="#ffffff" points="-3 -24 3 -24 3 -24 3 -21 3 -21 -3 -21 -3 -21 -3 -24"/>
+<polygon fill="#ffffff" points="-2 -17 2 -17 2 -17 2 -15 2 -15 -2 -15 -2 -15 -2 -17"/>
+</g>
+<g transform="rotate(180.0)">
+<polygon fill="#ffffff" points="-3 -24 3 -24 3 -24 3 -21 3 -21 -3 -21 -3 -21 -3 -24"/>
+<polygon fill="#ffffff" points="-2 -17 2 -17 2 -17 2 -15 2 -15 -2 -15 -2 -15 -2 -17"/>
+</g>
+<g transform="rotate(270.0)">
+<polygon fill="#ffffff" points="-3 -24 3 -24 3 -24 3 -21 3 -21 -3 -21 -3 -21 -3 -24"/>
+<polygon fill="#ffffff" points="-2 -17 2 -17 2 -17 2 -15 2 -15 -2 -15 -2 -15 -2 -17"/>
+</g>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "type": "starlight.world.blocks.MortarianCore",
+  "category": "effect",
+  "size": 7,
+  "health": 14500,
+  "itemCapacity": 47000,
+  "unitCapModifier": 24,
+  "unitType": "pilot-nova",
+  "isFirstTier": false,
+  "alwaysUnlocked": false,
+  "requirements": [
+    "tungsten/2500",
+    "silicon/1800",
+    "nova-slag/1600",
+    "staralloy/800"
+  ]
+}

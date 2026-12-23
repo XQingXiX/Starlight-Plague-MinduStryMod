@@ -1,0 +1,50 @@
+{
+  "type": "starlight.world.blocks.ShellTurret",
+  "category": "turret",
+  "size": 1,
+  "health": 260,
+  "requirements": [
+    "pyrite/25",
+    "graphite/15"
+  ],
+  "range": 136,
+  "reload": 12,
+  "targetAir": true,
+  "targetGround": true,
+  "targetBlocks": true,
+  "rotateSpeed": 13.0,
+  "shootCone": 4,
+  "shootY": 4,
+  "shootSound": "shootDuo",
+  "shootSoundVolume": 0.7,
+  "recoil": 0.55,
+  "recoilTime": 7.199999999999999,
+  "cooldownTime": 12,
+  "outlineIcon": false,
+  "outlineRadius": 0,
+  "consumeAmmoOnce": true,
+  "heatColor": "ffce68",
+  "maxAmmo": 36,
+  "ammoTypes": {
+    "pyrite": {
+      "type": "BasicBulletType",
+      "damage": 14,
+      "speed": 5,
+      "lifetime": 27.4,
+      "collidesAir": true,
+      "collidesGround": true,
+      "collidesTiles": true,
+      "hitColor": "ffce68",
+      "shootEffect": "shootSmallColor",
+      "hitEffect": "hitSquaresColor",
+      "frontColor": "fff9da",
+      "backColor": "ffce68",
+      "trailColor": "ffce68",
+      "trailLength": 6,
+      "trailWidth": 1.55,
+      "width": 6,
+      "height": 11,
+      "ammoMultiplier": 4
+    }
+  }
+}

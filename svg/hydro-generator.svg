@@ -1,0 +1,14 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-32 -32 64 64">
+<path fill="#565869" d="M-32-32H32V32H-32Z"/>
+<path fill="#787c8e" d="M-29-29H29V29H-29Z"/>
+<defs><g id="corner">
+<path fill="#afb9c5" d="M-30-30H-10V-24L-24-10H-30Z"/>
+<path fill="#9095a5" d="M-30-30L-21-21L-24-10H-30Z"/>
+<path fill="#636679" d="M-27-27H-20V-23L-23-20H-27Z"/>
+<path fill="#ffda84" d="M-26-26H-22V-22H-26Z"/>
+<path fill="#444759" d="M-6-32H6V-22H-6Z"/>
+<path fill="#5992df" d="M-4-32H4V-22H-4Z"/>
+<path fill="#93e5ee" d="M-4-28H4V-25H-4Z"/></g></defs>
+<use xlink:href="#corner"/><use xlink:href="#corner" transform="rotate(90)"/><use xlink:href="#corner" transform="rotate(180)"/><use xlink:href="#corner" transform="rotate(270)"/>
+<circle r="24" fill="#4c526b"/><circle r="21" fill="#386699"/><circle r="18" fill="#51a5d3"/>
+</svg>

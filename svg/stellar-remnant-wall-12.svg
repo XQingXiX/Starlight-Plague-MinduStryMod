@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
+<polygon fill="#726d9f" points="-16 -16 16 -16 16 -16 16 16 16 16 -16 16 -16 16 -16 -16"/>
+<defs><g id="grain"><path fill="#9993cb" d="M0 0H20L9 13L0 20Z M20 0H32V20Z"/>
+<path fill="#bfb6f3" d="M0 0H20L4 6Z"/>
+<path fill="#53517a" d="M9 13L20 0L16 15L0 20Z M20 32L32 20V32Z"/>
+<path fill="#8581b6" d="M0 20L16 15L9 25L0 32Z M20 0L32 20L16 15Z"/>
+<path fill="#484366" d="M9 25L16 15L32 20Z"/>
+<path fill="#a49dd8" d="M9 25L32 20L20 32Z"/>
+</g></defs><use xlink:href="#grain" x="-48" y="-48" xmlns:xlink="http://www.w3.org/1999/xlink"/><use xlink:href="#grain" x="-48" y="-16" xmlns:xlink="http://www.w3.org/1999/xlink"/><use xlink:href="#grain" x="-48" y="16" xmlns:xlink="http://www.w3.org/1999/xlink"/><use xlink:href="#grain" x="-16" y="-48" xmlns:xlink="http://www.w3.org/1999/xlink"/><use xlink:href="#grain" x="-16" y="-16" xmlns:xlink="http://www.w3.org/1999/xlink"/><use xlink:href="#grain" x="-16" y="16" xmlns:xlink="http://www.w3.org/1999/xlink"/><use xlink:href="#grain" x="16" y="-48" xmlns:xlink="http://www.w3.org/1999/xlink"/><use xlink:href="#grain" x="16" y="-16" xmlns:xlink="http://www.w3.org/1999/xlink"/><use xlink:href="#grain" x="16" y="16" xmlns:xlink="http://www.w3.org/1999/xlink"/><g transform="rotate(-180)">
+<g opacity="0.78"><polygon fill="#322d4b" points="10 -16 16 -16 16 16 10 16"/>
+</g></g>
+</svg>
