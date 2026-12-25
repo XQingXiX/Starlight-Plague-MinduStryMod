@@ -1,0 +1,14 @@
+{
+  "type": "starlight.world.blocks.CompactMender",
+  "category": "effect",
+  "size": 1,
+  "health": 260,
+  "requirements": ["pyrite/25", "silicon/15", "graphite/10", "solid-water/10"],
+  "consumes": {"power": 0.5},
+  "reload": 180,
+  "healPercent": 6,
+  "phaseBoost": 0,
+  "phaseRangeBoost": 0,
+  "baseColor": "75edb8",
+  "phaseColor": "75edb8"
+}

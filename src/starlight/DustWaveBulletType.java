@@ -1,6 +1,7 @@
 package starlight;
 
 import arc.graphics.Color;
+import starlight.world.blocks.FieldWall;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
 import arc.math.Angles;
@@ -48,6 +49,11 @@ public class DustWaveBulletType extends BulletType{
     }
 
     @Override public void update(Bullet b){
+        var field = FieldWall.firstField(b.team, b.lastX, b.lastY, b.x, b.y);
+        if(field != null){
+            field.collision(b);
+            return;
+        }
         if(Vars.net.client()) return;
         float radius=Math.min(rangeOverride,b.dst(b.originX,b.originY));
         float width=radius*.33f+2f;

@@ -74,6 +74,8 @@ public class StarlightTechTree{
             var pump = transport(pyrite, "starlight-star-pump");
             var hydro = node(planet, pump, "starlight-hydro-generator", "starlight-pyrite/25", "graphite/25");
             show(hydro.content, planet);
+            var mender = transport(hydro, "starlight-compact-mender");
+            transport(mender, "starlight-compact-shield");
             node(planet, hydro, "starlight-star-power-node", "starlight-pyrite/100", "graphite/60", "starlight-solid-water/60");
             transport(pump, "starlight-star-turbopump");
             var conduit = transport(pump, "starlight-star-conduit");
@@ -171,6 +173,7 @@ public class StarlightTechTree{
             wall(planet, "nova-slag-wall", "nova-slag");
             wall(planet, "staralloy-wall", "staralloy");
             wall(planet, "stellar-flare-ore-wall", "stellar-flare-ore");
+            wall(planet, "field-wall", "stellar-flare-ore-wall");
             wall(planet, "flare-alloy-wall", "flare-alloy");
             wall(planet, "stellar-remnant-wall", "stellar-remnant");
             gun(planet, "grit", "pyrite");
@@ -201,8 +204,9 @@ public class StarlightTechTree{
     private static void wall(Planet planet, String id, String parent){
         var branch = find("starlight-" + parent).techNodes.find(n -> n.planet == planet);
         var block = content.block("starlight-" + id);
-        var material = block.requirements[0];
-        node(planet, branch, block.name, material.item.name + "/" + (material.amount * 10));
+        var cost = ItemStack.copy(block.requirements);
+        for(var stack : cost) stack.amount *= 10;
+        new TechNode(branch, block, cost).planet = planet;
         show(block, planet);
     }
 

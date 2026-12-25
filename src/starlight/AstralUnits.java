@@ -31,6 +31,12 @@ public final class AstralUnits{
     public static final UnitType[] line = new UnitType[15];
     private static final UnitType[] infected = new UnitType[15];
 
+    public static boolean isPolluted(Unit unit){
+        if(unit.hasEffect(StarlightStatus.pollution) || unit.getDuration(StarlightStatus.pollution)>0f) return true;
+        for(UnitType type : infected) if(type==unit.type) return true;
+        return false;
+    }
+
     static UnitType infectedType(UnitType normal){
         for(int i=0;i<line.length;i++) if(line[i]==normal) return infected[i];
         return null;
@@ -156,6 +162,8 @@ public final class AstralUnits{
         };
         if(blight){
             infected[model-1] = u;
+            // Continuous factory reinforcements must not hold the wave or victory counter open.
+            u.isEnemy = false;
             u.hidden = true;
         }else line[model-1] = u;
         u.flying = model % 2 == 0;

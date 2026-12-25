@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
+<polygon fill="#466777" points="-16 -16 16 -16 16 -16 16 16 16 16 -16 16 -16 16 -16 -16"/>
+<g transform="translate(3 -19)"><polygon fill="#253345" points="0 7 4 2 22 0 28 5 25 13 4 17 1 15"/>
+<polygon fill="#446777" points="0 7 4 2 22 0 28 5 22 13 4 15 1 13"/>
+<polygon fill="#59818a" points="0 7 4 2 22 0 28 5 22 7 5 12"/>
+<polygon fill="#80a59e" points="0 7 4 2 22 0 5 4"/>
+</g><g transform="translate(-29 -1)"><polygon fill="#253345" points="0 10 2 2 24 0 31 7 28 19 2 23 1 21"/>
+<polygon fill="#446777" points="0 10 2 2 24 0 31 7 24 19 2 21 1 19"/>
+<polygon fill="#59818a" points="0 10 2 2 24 0 31 7 24 10 3 18"/>
+<polygon fill="#80a59e" points="0 10 2 2 24 0 3 4"/>
+</g><g transform="translate(12 -34)"><polygon fill="#253345" points="0 11 4 2 10 0 16 7 13 21 4 25 1 23"/>
+<polygon fill="#446777" points="0 11 4 2 10 0 16 7 10 21 4 23 1 21"/>
+<polygon fill="#59818a" points="0 11 4 2 10 0 16 7 10 11 5 20"/>
+<polygon fill="#80a59e" points="0 11 4 2 10 0 5 4"/>
+</g><g transform="translate(-48 5)"><polygon fill="#253345" points="0 5 10 2 28 0 32 3 29 9 10 13 1 11"/>
+<polygon fill="#446777" points="0 5 10 2 28 0 32 3 28 9 10 11 1 9"/>
+<polygon fill="#59818a" points="0 5 10 2 28 0 32 3 28 5 11 8"/>
+<polygon fill="#80a59e" points="0 5 10 2 28 0 11 4"/>
+</g><g transform="translate(-10 -12)"><polygon fill="#253345" points="0 9 7 2 17 0 23 6 20 16 7 20 1 18"/>
+<polygon fill="#446777" points="0 9 7 2 17 0 23 6 17 16 7 18 1 16"/>
+<polygon fill="#59818a" points="0 9 7 2 17 0 23 6 17 9 8 15"/>
+<polygon fill="#80a59e" points="0 9 7 2 17 0 8 4"/>
+</g><g transform="translate(0 -36)"><polygon fill="#253345" points="0 11 5 2 11 0 18 7 15 21 5 25 1 23"/>
+<polygon fill="#446777" points="0 11 5 2 11 0 18 7 11 21 5 23 1 21"/>
+<polygon fill="#59818a" points="0 11 5 2 11 0 18 7 11 11 6 20"/>
+<polygon fill="#80a59e" points="0 11 5 2 11 0 6 4"/>
+</g><g transform="translate(-3 -32)"><polyline points="0.0,0.0 -8.6,2.7 -17.3,11.0 -18.9,15.7" fill="none" stroke="#28273f" stroke-width="2" stroke-linejoin="bevel"/><polyline points="0.0,0.0 -8.6,2.7 -17.3,11.0 -18.9,15.7" fill="none" stroke="#427380" stroke-width="0.8" stroke-linejoin="bevel"/></g><g transform="translate(-2 -4)"><polyline points="0.0,0.0 4.9,-1.2 12.7,-10.2" fill="none" stroke="#28273f" stroke-width="2" stroke-linejoin="bevel"/><polyline points="0.0,0.0 4.9,-1.2 12.7,-10.2" fill="none" stroke="#427380" stroke-width="0.8" stroke-linejoin="bevel"/></g><g transform="translate(33 -57)"><polyline points="0.0,0.0 -11.0,-0.8 -17.7,1.3 -27.8,7.7 -32.1,17.8 -35.6,25.0 -38.0,32.6 -35.4,43.3 -34.7,53.3" fill="none" stroke="#28273f" stroke-width="4" stroke-linejoin="bevel"/><polyline points="0.0,0.0 -11.0,-0.8 -17.7,1.3 -27.8,7.7 -32.1,17.8 -35.6,25.0 -38.0,32.6 -35.4,43.3 -34.7,53.3" fill="none" stroke="#427380" stroke-width="1.7" stroke-linejoin="bevel"/><polyline points="-17.7,1.3 -27.8,7.7 -32.1,17.8" fill="none" stroke="#65b4ab" stroke-width="1" stroke-linejoin="bevel"/></g><g transform="translate(-8 18)"><polyline points="0.0,0.0 5.2,9.7 9.3,17.7 11.5,24.3 16.5,33.0" fill="none" stroke="#28273f" stroke-width="2" stroke-linejoin="bevel"/><polyline points="0.0,0.0 5.2,9.7 9.3,17.7 11.5,24.3 16.5,33.0" fill="none" stroke="#427380" stroke-width="0.8" stroke-linejoin="bevel"/></g><g transform="translate(10 30)"><polyline points="0.0,0.0 0.9,-9.0 3.1,-14.5" fill="none" stroke="#28273f" stroke-width="2" stroke-linejoin="bevel"/><polyline points="0.0,0.0 0.9,-9.0 3.1,-14.5" fill="none" stroke="#427380" stroke-width="0.8" stroke-linejoin="bevel"/></g><g transform="translate(-19 15)"><polyline points="0.0,0.0 6.0,-0.3 10.8,3.2 16.6,10.2 21.3,13.8 29.2,15.2 34.0,13.6 40.9,9.5 46.8,1.5" fill="none" stroke="#28273f" stroke-width="4" stroke-linejoin="bevel"/><polyline points="0.0,0.0 6.0,-0.3 10.8,3.2 16.6,10.2 21.3,13.8 29.2,15.2 34.0,13.6 40.9,9.5 46.8,1.5" fill="none" stroke="#427380" stroke-width="1.7" stroke-linejoin="bevel"/><polyline points="10.8,3.2 16.6,10.2 21.3,13.8" fill="none" stroke="#65b4ab" stroke-width="1" stroke-linejoin="bevel"/></g><g transform="translate(-19 15)"><polygon fill="#335270" points="-3 2 -2 -1 2 -3 3 2 0 3"/>
+<polygon fill="#2e9299" points="-2 1 0 -2 2 -2 1 1 -1 2"/>
+<polygon fill="#78d6df" points="0 -1 1 -1 1 -1 1 1 1 1 0 1 0 1 0 -1"/>
+</g><g transform="translate(-31 -1)"><polyline points="0.0,0.0 4.4,-4.1 7.5,-15.7 12.6,-25.4 11.1,-36.3 10.3,-43.3 2.9,-52.8 1.2,-59.6 -2.5,-69.9" fill="none" stroke="#28273f" stroke-width="4" stroke-linejoin="bevel"/><polyline points="0.0,0.0 4.4,-4.1 7.5,-15.7 12.6,-25.4 11.1,-36.3 10.3,-43.3 2.9,-52.8 1.2,-59.6 -2.5,-69.9" fill="none" stroke="#427380" stroke-width="1.7" stroke-linejoin="bevel"/><polyline points="7.5,-15.7 12.6,-25.4 11.1,-36.3" fill="none" stroke="#65b4ab" stroke-width="1" stroke-linejoin="bevel"/></g><g transform="translate(4 -15)"><polyline points="0.0,0.0 -3.4,7.2 -2.0,15.1" fill="none" stroke="#28273f" stroke-width="2" stroke-linejoin="bevel"/><polyline points="0.0,0.0 -3.4,7.2 -2.0,15.1" fill="none" stroke="#427380" stroke-width="0.8" stroke-linejoin="bevel"/></g><g transform="translate(11 -65)"><polyline points="0.0,0.0 -1.2,4.9 -5.9,12.5 -13.6,20.4 -17.3,23.7 -21.7,34.9 -19.7,41.6 -14.8,46.5 -7.4,49.6" fill="none" stroke="#28273f" stroke-width="4" stroke-linejoin="bevel"/><polyline points="0.0,0.0 -1.2,4.9 -5.9,12.5 -13.6,20.4 -17.3,23.7 -21.7,34.9 -19.7,41.6 -14.8,46.5 -7.4,49.6" fill="none" stroke="#427380" stroke-width="1.7" stroke-linejoin="bevel"/><polyline points="-5.9,12.5 -13.6,20.4 -17.3,23.7" fill="none" stroke="#65b4ab" stroke-width="1" stroke-linejoin="bevel"/></g><g transform="translate(-18 -7)"><polygon fill="#354458" points="0 0 3 0 3 0 3 1 3 1 0 1 0 1 0 0"/>
+</g><g transform="translate(10 -7)"><polygon fill="#8fb1a8" points="0 0 1 0 1 0 1 1 1 1 0 1 0 1 0 0"/>
+</g><g transform="translate(-16 -3)"><polygon fill="#8fb1a8" points="0 0 1 0 1 0 1 1 1 1 0 1 0 1 0 0"/>
+</g><g transform="translate(-8 -6)"><polygon fill="#8fb1a8" points="0 0 3 0 3 0 3 1 3 1 0 1 0 1 0 0"/>
+</g><g transform="translate(4 8)"><polygon fill="#8fb1a8" points="0 0 2 0 2 0 2 1 2 1 0 1 0 1 0 0"/>
+</g><g transform="translate(-6 13)"><polygon fill="#354458" points="0 0 1 0 1 0 1 1 1 1 0 1 0 1 0 0"/>
+</g><g transform="translate(14 -4)"><polygon fill="#8fb1a8" points="0 0 3 0 3 0 3 1 3 1 0 1 0 1 0 0"/>
+</g><g transform="translate(7 13)"><polygon fill="#8fb1a8" points="0 0 1 0 1 0 1 1 1 1 0 1 0 1 0 0"/>
+</g><g transform="translate(7 6)"><polygon fill="#354458" points="0 0 3 0 3 0 3 1 3 1 0 1 0 1 0 0"/>
+</g></svg>

@@ -136,6 +136,13 @@ public class StrikeRound extends BulletType{
                     (jump ? Mathf.dst2(cx,cy,u.x,u.y)<=jumpRange*jumpRange : inside(gun,u)),
                 t -> !struck.contains(t,true) &&
                     (jump ? Mathf.dst2(cx,cy,t.x,t.y)<=jumpRange*jumpRange : inside(gun,t)));
+            var field=FieldWall.firstField(b.team,px,py,next==null?cx:next.getX(),next==null?cy:next.getY());
+            if(field!=null){
+                if(rail) ((Vec2)b.data).set(field.x,field.y);
+                else link.at(px,py,1,hitColor,new Vec2(field.x,field.y));
+                field.intercept(shieldDamage(b)/(1<<i));
+                break;
+            }
             if(!(next instanceof Healthc victim)){
                 if(!jump && !rail){
                     discharge.at(px,py,name.endsWith("-fluxstorm")?1.55f:1f,hitColor,new Vec2(b.aimX,b.aimY));
@@ -164,6 +171,16 @@ public class StrikeRound extends BulletType{
         Units.nearbyBuildings(gun.x,gun.y,radius,t -> {
             if(t.team!=b.team && t.block.targetable && t.isValid() && inJet(gun,t)) targets.add(t);
         });
+        // Resolve all lines of sight before damaging a shield, so a breaking
+        // field still stops this pulse and is charged only once.
+        Seq<FieldWall.FieldWallBuild> blockers=new Seq<>();
+        targets.removeAll(target -> {
+            var field=FieldWall.firstField(b.team,b.x,b.y,target.getX(),target.getY());
+            if(field==null) return false;
+            blockers.addUnique(field);
+            return true;
+        });
+        for(var field:blockers) field.intercept(shieldDamage(b));
         for(var target:targets){
             hitEffect.at(target.getX(),target.getY(),0,hitColor);
             if(target instanceof Building building) building.damage(b,b.team,b.damage);

@@ -18,7 +18,10 @@ fi
 
 # Rasterize the SVG source artwork into PNG sprites and regenerate bundles.
 python3 "$ROOT/tools/gen_walls.py"
+python3 "$ROOT/tools/gen_compact.py"
 python3 "$ROOT/tools/gen_mortarian.py"
+python3 "$ROOT/tools/gen_mortarian_trees.py"
+python3 "$ROOT/tools/gen_mortarian_props.py"
 python3 "$ROOT/tools/gen_pollution.py"
 python3 "$ROOT/tools/gen_ore_synthesis.py"
 python3 "$ROOT/tools/render_svg.py" >/dev/null
@@ -39,8 +42,5 @@ python3 "$ROOT/tools/package_mod.py" "$BUILD/jar" "$OUT" "$ROOT/mod.hjson"
 echo "Built $OUT ($(du -h "$OUT" | cut -f1))"
 
 if [[ "${1:-}" == "--install" ]]; then
-  MODS_DIR="$GAME_DIR/saves/mods"
-  mkdir -p "$MODS_DIR"
-  cp "$OUT" "$MODS_DIR/starlight.jar"
-  echo "Installed to $MODS_DIR/starlight.jar"
+  GAME_DIR="$GAME_DIR" bash "$ROOT/tools/install_mod.sh"
 fi

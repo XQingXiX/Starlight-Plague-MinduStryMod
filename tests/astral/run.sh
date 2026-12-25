@@ -15,6 +15,14 @@ if [[ "${1:-}" = --with-mods || "${2:-}" = --with-mods ]]; then
     cp -a "$HOME/.local/share/Mindustry/mods/." "$testdir/data/mods/"
 fi
 cp "$root/dist/starlight.jar" "$testdir/data/mods/"
+if [[ -n "${T6_REFERENCE:-}" ]]; then
+    mkdir "$testdir/reference"
+    cp "$T6_REFERENCE"/Mortarian-*-T6.msav "$testdir/reference/"
+fi
+if [[ -n "${ORE_REFERENCE:-}" ]]; then
+    mkdir -p "$testdir/reference"
+    cp "$ORE_REFERENCE"/Mortarian-*-T[1-5].msav "$testdir/reference/"
+fi
 if [[ -n "${DRIVE_SAVE:-}" ]]; then cp "$DRIVE_SAVE" "$testdir/drive.msav"; fi
 cd "$testdir"
 javac -cp "$jarpath" TestClient.java
@@ -75,8 +83,10 @@ if [[ "${TANK_PREVIEW:-}" == mortarian ]]; then
     exit
 fi
 grep -E 'PASS MAT|SPREAD|PASS ALL|AssertionError|IMPACT|Error loading content' log
+grep -q 'PASS COMPACT SUPPORT' log
 grep -q 'PASS ALL TIERS' log
 grep -q "PASS COLONY PAYLOADS" log
+grep -q "PASS COLONY WAVES" log
 grep -q 'PASS MATERIAL GATES' log
 grep -q "PASS MAT" log
 grep -q "PASS ENEMY WAVES 15 serpulo" log
@@ -84,6 +94,9 @@ grep -q "PASS SERPULO T4 CAP" log
 grep -q "PASS PYRITE" log
 grep -q "PASS PROGRESSION" log
 grep -q "PASS CASCADE" log
+if [[ "${TANK_PREVIEW:-}" == cascade ]] && (( ${PREVIEW_FRAMES:-0} >= 77 )); then
+    grep -q "PASS CASCADE LANDINGS 6" log
+fi
 grep -q "PASS TUNGSTEN" log
 grep -q "PASS FLARE ORES" log
 grep -q "PASS SLAG CRACKER" log

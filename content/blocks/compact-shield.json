@@ -1,0 +1,15 @@
+{
+  "type": "starlight.world.blocks.CompactShield",
+  "category": "effect",
+  "size": 1,
+  "health": 350,
+  "requirements": ["pyrite/45", "silicon/30", "graphite/20", "solid-water/15", "stardust/15"],
+  "consumes": {"power": 1.5},
+  "radius": 48,
+  "shieldHealth": 600,
+  "cooldownNormal": 0.75,
+  "cooldownBrokenBase": 0.5,
+  "phaseShieldBoost": 0,
+  "phaseRadiusBoost": 0,
+  "sides": 6
+}

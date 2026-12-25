@@ -22,8 +22,37 @@ import mindustry.world.meta.Attribute;
 
 public final class Mortarian{
     public static Planet planet;
-    static Floor sand, grass, rock, water;
-    static StaticWall wall;
+    static Floor sand, grass, rock, water, taintedSand, bloomWater, sporeMoss, veinSlate;
+    static Floor shoal, bloomShoal, deepSea, bloomDeepSea;
+    static StaticWall wall, cystCrag, reefCrag;
+    static TreeBlock hollowTree, forkTree, crookedTree, giantTree, colossalTree;
+    static Prop[] vents, orbs, colonies, stones, remains;
+
+    private static Prop[] props(String... names){
+        Prop[] result=new Prop[names.length];
+        for(int i=0;i<names.length;i++){
+            Prop prop=new Prop("astral-prop-"+names[i]);
+            prop.variants=0;
+            prop.solid=false;
+            prop.shownPlanets.add(planet);
+            prop.databaseTabs.add(planet);
+            result[i]=prop;
+        }
+        return result;
+    }
+
+    private static TreeBlock tree(String name){
+        var tree=new TreeBlock("astral-"+name+"-tree"){
+            @Override public boolean canBreak(Tile tile){
+                return false;
+            }
+        };
+        tree.shadowOffset=-2.5f;
+        tree.solid=false;
+        tree.breakable=tree.instantDeconstruct=false;
+        tree.alwaysReplace=true;
+        return tree;
+    }
 
     // Only restrict vanilla drills while visiting Mortarian.
     private static final Seq<Drill> restricted = new Seq<>();
@@ -45,8 +74,20 @@ public final class Mortarian{
         }
     }
 
-    public static void load(){
-        water = new Floor("astral-water", 5);
+    // All patterned surfaces use the same 8x8 world-aligned texture grid.
+    private static int surfaceIndex(Tile tile){
+        return Math.floorMod(-tile.y,8)*8 + Math.floorMod(tile.x,8);
+    }
+
+    private static Floor surface(String name){
+        return new Floor("astral-"+name,64){
+            @Override public void drawMain(Tile tile){
+                Draw.rect(variantRegions[surfaceIndex(tile)],tile.worldx(),tile.worldy());
+            }
+        };
+    }
+
+    private static void shallows(Floor water){
         water.isLiquid = water.supportsOverlay = true;
         water.speedMultiplier = .5f;
         water.liquidDrop = Liquids.water;
@@ -54,33 +95,80 @@ public final class Mortarian{
         water.statusDuration = 90f;
         water.cacheLayer = CacheLayer.water;
         water.albedo = .9f;
+    }
+
+    private static Floor waterBand(String name, boolean deep){
+        Floor floor=surface(name);
+        shallows(floor);
+        floor.shallow=!deep;
+        if(deep){
+            var sea=Blocks.deepwater.asFloor();
+            floor.speedMultiplier=sea.speedMultiplier;
+            floor.drownTime=sea.drownTime;
+            floor.supportsOverlay=sea.supportsOverlay;
+        }else{
+            floor.speedMultiplier=.8f;
+        }
+        return floor;
+    }
+
+    private static class Crag extends StaticWall{
+        Crag(String name){
+            super("astral-"+name);
+            variants=64;
+            autotile=true;
+            autotileMidVariants=0;
+        }
+
+        @Override public boolean checkAutotileSame(Tile tile,Tile other){
+            return other!=null && other.block() instanceof Crag;
+        }
+
+        @Override public void drawBase(Tile tile){
+            Draw.rect(variantRegions[surfaceIndex(tile)],tile.worldx(),tile.worldy());
+            // Draw the exposed rim over the continuous rock field, including concave corners.
+            int mask = 0;
+            for(int i=0; i<8; i++){
+                if(checkAutotileSame(tile, tile.nearby(arc.math.geom.Geometry.d8[i]))) mask |= 1 << i;
+            }
+            if(mask != 255){
+                Draw.rect(autotileRegions[mindustry.world.blocks.TileBitmask.values[mask]], tile.worldx(), tile.worldy());
+            }
+            if(tile.overlay().wallOre) tile.overlay().drawBase(tile);
+
+        }
+    }
+
+    public static void load(){
+        water = new Floor("astral-water", 5);
+        shallows(water);
+        bloomWater = surface("bloom-water");
+        shallows(bloomWater);
+        shoal=waterBand("shoal",false);
+        bloomShoal=waterBand("bloom-shoal",false);
+        deepSea=waterBand("deep-sea",true);
+        bloomDeepSea=waterBand("bloom-deep-sea",true);
         sand = new Floor("astral-sand", 7);
         sand.attributes.set(Attribute.oil, .7f);
         rock = new Floor("astral-slate", 6);
         grass = new Floor("astral-grass", 9);
         grass.attributes.set(Attribute.water, .15f);
-        wall = new StaticWall("astral-cliff"){
-            // Match gen_mortarian.py. Image rows run opposite to world Y.
-            private static final int side = 8;
-            { variants = side * side; autotile = true; autotileMidVariants = 0; }
-
-            @Override
-            public void drawBase(Tile tile){
-                int index = Math.floorMod(-tile.y, side) * side + Math.floorMod(tile.x, side);
-                Draw.rect(variantRegions[index], tile.worldx(), tile.worldy());
-                // Draw the exposed rim over the continuous rock field, including concave corners.
-                int mask = 0;
-                for(int i=0; i<8; i++){
-                    if(checkAutotileSame(tile, tile.nearby(arc.math.geom.Geometry.d8[i]))) mask |= 1 << i;
-                }
-                if(mask != 255){
-                    Draw.rect(autotileRegions[mindustry.world.blocks.TileBitmask.values[mask]], tile.worldx(), tile.worldy());
-                }
-                if(tile.overlay().wallOre) tile.overlay().drawBase(tile);
-            }
-        };
-
+        taintedSand = surface("tainted-sand");
+        taintedSand.attributes.set(Attribute.oil,.7f);
+        sporeMoss = surface("spore-moss");
+        sporeMoss.attributes.set(Attribute.water,.15f);
+        veinSlate = surface("vein-slate");
+        wall = new Crag("cliff");
+        cystCrag = new Crag("cyst-crag");
+        reefCrag = new Crag("reef-crag");
         sand.wall = rock.wall = grass.wall = wall;
+        taintedSand.wall = sporeMoss.wall = cystCrag;
+        veinSlate.wall = reefCrag;
+        hollowTree=tree("hollow");
+        forkTree=tree("fork");
+        crookedTree=tree("crooked");
+        giantTree=tree("giant");
+        colossalTree=new ColossalTree();
 
         planet = new Planet("mortarian", Planets.sun, .86f, 2){
             @Override public void updateBaseCoverage(){
@@ -88,6 +176,14 @@ public final class Mortarian{
                 MortarianDefenses.updateThreat(this);
             }
         };
+        vents=props("ember-vent","twin-vent","rift-vent");
+        orbs=props("plum-orb","halo-orb","bud-orb");
+        colonies=props("star-colony","blister-clump","cup-cluster","quill-fan");
+        stones=props("shale","sandstone","cyst-stone","vein-stone","crystal-spur");
+        // The first chest retains the old skull key for existing saves and maps.
+        remains=props("horned-skull","rib-cage","marrow-shards","long-bone","vertebra",
+            "talons","shoulder-blade","rib-fan","curved-ribs");
+        for(var relic:remains)relic.clipSize=48f;
         planet.generator = new MortarianGenerator();
         planet.meshLoader = () -> new HexMesh(planet, 6);
         planet.cloudMeshLoader = () -> new MultiMesh(
@@ -179,7 +275,7 @@ public final class Mortarian{
         }
         Items.tungsten.shownPlanets.add(planet);
         Items.tungsten.databaseTabs.add(planet);
-        for(var tile : new mindustry.world.Block[]{mindustry.Vars.content.block("starlight-ore-mortarian-tungsten"),sand,grass,rock,water,wall,mindustry.Vars.content.block("starlight-ore-pyrite"),mindustry.Vars.content.block("starlight-ore-graphite"),mindustry.Vars.content.block("starlight-ore-solid-water")}){
+        for(var tile : new mindustry.world.Block[]{mindustry.Vars.content.block("starlight-ore-mortarian-tungsten"),sand,grass,rock,water,wall,taintedSand,bloomWater,shoal,bloomShoal,deepSea,bloomDeepSea,sporeMoss,veinSlate,cystCrag,reefCrag,hollowTree,forkTree,crookedTree,giantTree,colossalTree,mindustry.Vars.content.block("starlight-ore-pyrite"),mindustry.Vars.content.block("starlight-ore-graphite"),mindustry.Vars.content.block("starlight-ore-solid-water")}){
             tile.shownPlanets.add(planet);
             tile.databaseTabs.add(planet);
         }

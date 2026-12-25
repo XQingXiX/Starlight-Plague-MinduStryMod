@@ -57,10 +57,25 @@ EN = {
     "planet.starlight-mortarian.name": "Mortarian",
     "planet.starlight-mortarian.description": "A violet world of tidal basins, crystalline meadows and fractured slate.",
     "block.starlight-astral-water.name": "Astral Shallows",
+    "block.starlight-astral-bloom-deep-sea.name": "Spore Deep Sea",
+    "block.starlight-astral-deep-sea.name": "Astral Deep Sea",
+    "block.starlight-astral-bloom-shoal.name": "Spore Shoal",
+    "block.starlight-astral-shoal.name": "Astral Shoal",
     "block.starlight-astral-sand.name": "Astral Sand",
     "block.starlight-astral-grass.name": "Astral Grass",
     "block.starlight-astral-slate.name": "Astral Slate",
     "block.starlight-astral-cliff.name": "Astral Cliff",
+    "block.starlight-astral-tainted-sand.name": "Blighted Sand",
+    "block.starlight-astral-bloom-water.name": "Spore Shallows",
+    "block.starlight-astral-spore-moss.name": "Spore Moss",
+    "block.starlight-astral-vein-slate.name": "Veined Slate",
+    "block.starlight-astral-cyst-crag.name": "Cyst Crag",
+    "block.starlight-astral-reef-crag.name": "Mycelial Reef",
+    "block.starlight-astral-hollow-tree.name": "Hollow Blight Tree",
+    "block.starlight-astral-fork-tree.name": "Forked Blight Tree",
+    "block.starlight-astral-crooked-tree.name": "Crooked Blight Tree",
+    "block.starlight-astral-giant-tree.name": "Giant Blight Tree",
+    "block.starlight-astral-colossal-tree.name": "Colossal Plague Tree",
     "block.starlight-glint.name": "Glint",
     "block.starlight-glint.description": "Fires precise crystal bolts at ground and air targets. Each Lumen Crystal supplies two shots.",
     "block.starlight-duststorm.name": "Duststorm",
@@ -178,10 +193,25 @@ ZH = {
     "planet.starlight-mortarian.name": "莫塔里安",
     "planet.starlight-mortarian.description": "紫雾笼罩的星球。青蓝色的浅海穿过银紫沙洲，草原与断崖间散落着橙红和青色的晶簇。",
     "block.starlight-astral-water.name": "星幻浅水",
+    "block.starlight-astral-bloom-deep-sea.name": "孢沫深海",
+    "block.starlight-astral-deep-sea.name": "星幻深海",
+    "block.starlight-astral-bloom-shoal.name": "孢沫浅滩",
+    "block.starlight-astral-shoal.name": "星幻浅滩",
     "block.starlight-astral-sand.name": "星幻沙地",
     "block.starlight-astral-grass.name": "星幻草地",
     "block.starlight-astral-slate.name": "星幻板岩",
     "block.starlight-astral-cliff.name": "星幻岩壁",
+    "block.starlight-astral-tainted-sand.name": "疫染沙地",
+    "block.starlight-astral-bloom-water.name": "孢沫浅水",
+    "block.starlight-astral-spore-moss.name": "绯孢苔地",
+    "block.starlight-astral-vein-slate.name": "菌脉板岩",
+    "block.starlight-astral-cyst-crag.name": "囊生岩壁",
+    "block.starlight-astral-reef-crag.name": "青蚀岩壁",
+    "block.starlight-astral-hollow-tree.name": "空髓疫树",
+    "block.starlight-astral-fork-tree.name": "分杈疫树",
+    "block.starlight-astral-crooked-tree.name": "曲骨疫树",
+    "block.starlight-astral-giant-tree.name": "巨型疫树",
+    "block.starlight-astral-colossal-tree.name": "超巨大瘟疫树",
     "block.starlight-glint.name": "星芒",
     "block.starlight-glint.description": "将流明晶切削成晶梭，连续射击空中和地面目标。每颗流明晶可供两发。",
     "block.starlight-duststorm.name": "尘暴",
@@ -268,10 +298,51 @@ for wall_id, zh, en in [
     ZH[key + ".description"] = "与相邻的同阵营" + zh + "自动拼接。每格可独立修复。"
     EN[key + ".description"] = "Joins adjacent allied walls of the same material. Each tile can be repaired individually."
 
+for key, zh, en in [
+    ("ember-vent", "赤烬喷口", "Ember Vent"),
+    ("twin-vent", "双孔寒泉", "Twin Frost Vent"),
+    ("rift-vent", "绯裂喷口", "Crimson Rift Vent"),
+    ("plum-orb", "紫绒孢子树", "Velvet Spore Tree"),
+    ("halo-orb", "金环孢子树", "Halo Spore Tree"),
+    ("bud-orb", "子囊孢子树", "Budding Spore Tree"),
+    ("star-colony", "星芒孢子簇", "Star Spore Colony"),
+    ("blister-clump", "泡囊菌簇", "Blister Colony"),
+    ("cup-cluster", "蜜盏菌", "Honeycup Cluster"),
+    ("quill-fan", "青针菌扇", "Azure Quill Fan"),
+    ("shale", "碎层岩", "Shale Fragments"),
+    ("sandstone", "砂砾岩", "Sandstone Rubble"),
+    ("cyst-stone", "囊生岩块", "Cyst Boulder"),
+    ("vein-stone", "蓝脉岩块", "Blue Vein Boulder"),
+    ("crystal-spur", "紫晶岩簇", "Amethyst Spur"),
+    ("horned-skull", "孢蚀短胸骨", "Sporebound Barrel Chest"),
+    ("rib-cage", "孢蚀胸腔骨", "Sporebound Rib Cage"),
+    ("marrow-shards", "孢蚀碎骨", "Sporebound Fragments"),
+    ("long-bone", "孢蚀长骨", "Sporebound Long Bone"),
+    ("vertebra", "孢蚀椎骨", "Sporebound Vertebra"),
+    ("talons", "孢蚀爪骨", "Sporebound Talons"),
+    ("shoulder-blade", "孢蚀肩胛骨", "Sporebound Scapula"),
+    ("rib-fan", "孢蚀扇形残肋", "Sporebound Rib Fan"),
+    ("curved-ribs", "孢蚀弯胸骨", "Sporebound Curved Ribs"),
+]:
+    EN[f"block.starlight-astral-prop-{key}.name"] = en
+    ZH[f"block.starlight-astral-prop-{key}.name"] = zh
+
+EN["block.starlight-compact-mender.name"] = "Compact Mender"
+ZH["block.starlight-compact-mender.name"] = "小型修理器"
+EN["block.starlight-compact-mender.description"] = "Repairs 6% of allied building health every 3 seconds in a centered 5×5 square. Requires only power."
+ZH["block.starlight-compact-mender.description"] = "每 3 秒为自身周围 5×5 格方形区域内的友方建筑恢复 6% 最大生命值。仅需供电。"
+EN["block.starlight-compact-shield.name"] = "Compact Shield"
+ZH["block.starlight-compact-shield.name"] = "小型护盾"
+EN["block.starlight-compact-shield.description"] = "Projects a 600-point hexagonal shield with a radius of 6 tiles. Requires only power."
+ZH["block.starlight-compact-shield.description"] = "投射半径 6 格的六边形护盾，耐久 600。仅需供电。"
+EN["block.starlight-field-wall.name"] = "Micro Force Wall"
+ZH["block.starlight-field-wall.name"] = "微型力场墙"
+EN["block.starlight-field-wall.description"] = "Conducts power between adjacent walls of this type. Each powered wall projects a separate 1.4 × 1.4 tile field that stops piercing shots and lasers. Restores 30 of 500 shield points per second. Restarts at full strength after 15 powered seconds."
+ZH["block.starlight-field-wall.description"] = "同类墙体沿相邻边传电。通电后每格独立展开 1.4 × 1.4 格力场，可阻挡穿透弹和激光。护盾耐久 500，每秒恢复 30。破盾后需供电 15 秒才能满盾重启。"
 EN["block.starlight-interception-net.name"] = "Interception Net"
 ZH["block.starlight-interception-net.name"] = "拦截网"
-EN["block.starlight-interception-net.description"] = "Builds instantly. Immune to takeover by Blight Mat."
-ZH["block.starlight-interception-net.description"] = "瞬间建成。菌毯无法吞并拦截网。"
+EN["block.starlight-interception-net.description"] = "Builds instantly. Cannot be captured by Blight Mat. Takes 1 damage per hit from polluted units and defense nodes, and 1 per second in contact with enemy Blight Mat."
+ZH["block.starlight-interception-net.description"] = "瞬间建成。菌毯无法吞并拦截网。污染单位和防御节点每次命中仅造成 1 点伤害。接触敌方菌毯时每秒损失 1 点生命，多格接触不叠加。"
 EN["block.starlight-blight-node.name"] = "Blight Defense Node"
 EN["block.starlight-blight-node.description"] = "Fires two intertwined projectiles at air and ground targets within 30 tiles. Each deals 30 damage."
 ZH["block.starlight-blight-node.description"] = "向 30 格内的空地目标发射黄蓝双螺旋弹。每颗子弹造成 30 点伤害。"

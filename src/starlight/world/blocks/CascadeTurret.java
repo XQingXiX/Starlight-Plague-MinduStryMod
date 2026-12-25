@@ -5,7 +5,6 @@ import arc.graphics.g2d.*;
 import arc.math.*;
 import arc.math.geom.Vec2;
 import arc.util.Time;
-import mindustry.entities.bullet.ArtilleryBulletType;
 import mindustry.entities.bullet.BulletType;
 import mindustry.entities.pattern.ShootBarrel;
 import mindustry.gen.Bullet;
@@ -19,12 +18,6 @@ public class CascadeTurret extends GridTurret{
     public CascadeTurret(String name){
         super(name);
         buildType = CascadeBuild::new;
-    }
-
-    @Override public void init(){
-        super.init();
-        // BasicBulletType interpolates using remaining life. Expand clear of the sleeve.
-        ((ArtilleryBulletType)shootType).shrinkInterp = remaining -> Interp.smooth.apply(Mathf.clamp((1f-remaining)*16f));
     }
 
     public class CascadeBuild extends GridBuild{
@@ -61,7 +54,10 @@ public class CascadeTurret extends GridTurret{
                     tx = x+(tx-x)*scale;
                     ty = y+(ty-y)*scale;
                 }
-                b.vel.setAngle(b.angleTo(tx,ty));
+                b.aimX=tx;
+                b.aimY=ty;
+                float speed=b.vel.len();
+                b.vel.set(tx-b.x,ty-b.y).setLength(speed);
                 b.lifetime=b.dst(tx,ty)/b.vel.len();
                 TurretReach.limit(b,x,y,range());
                 break;
@@ -69,7 +65,7 @@ public class CascadeTurret extends GridTurret{
         }
 
         @Override public void updateTile(){
-            for(int i=0;i<pulse.length;i++) pulse[i]=Math.max(0f,pulse[i]-Time.delta/18f);
+            for(int i=0;i<pulse.length;i++) pulse[i]=Math.max(0f,pulse[i]-Time.delta/48f);
             super.updateTile();
         }
 
@@ -83,25 +79,22 @@ public class CascadeTurret extends GridTurret{
                 if(h<=0f) continue;
                 float dx=ports[3*i], dy=ports[3*i+1];
                 float px=x+Angles.trnsx(rot,dx,dy), py=y+Angles.trnsy(rot,dx,dy);
-                // The sleeve sinks into its own socket, then springs back into place.
-                float kick=Mathf.sin((1f-h)*Mathf.pi)*h*1.6f;
-                float cx=px-Angles.trnsx(rotation,kick), cy=py-Angles.trnsy(rotation,kick);
-                Draw.color(bore,h);
-                Fill.poly(px,py,8,4.5f,rot+22.5f);
-                Draw.color(steel,hot,h);
-                Draw.alpha(h);
-                Fill.poly(cx,cy,8,4.25f-kick,rot+22.5f);
-                Draw.color(bore,h);
-                Fill.poly(cx,cy,8,3.2f-kick,rot+22.5f);
-                Draw.color(hot,bright,h);
-                Fill.poly(cx,cy,8,1.6f+h,rot+22.5f);
-                float flash=Mathf.clamp((h-.55f)/.45f);
-                if(flash>0f){
-                    Draw.color(bright,Color.white,flash);
-                    Draw.alpha(flash);
+                // Spent tubes stay dark before the next nose rises into position.
+                float age=(1f-h)*48f, flash=Mathf.clamp(1f-age/7f);
+                Draw.color(bore);
+                Fill.poly(px,py,8,3f,rot+22.5f);
+                Draw.color(hot,bright,flash);
+                Fill.poly(px,py,8,1.6f*Mathf.clamp((age-31f)/17f)+2.7f*flash,rot+22.5f);
+                if(age<18f){
+                    float t=age/18f;
+                    Draw.color(steel,.42f*(1f-t));
+                    for(int j=0;j<6;j++){
+                        float angle=60*j+rot+12*i, d=2f+t*(6f+j%3);
+                        Fill.circle(px+Angles.trnsx(angle,d),py+Angles.trnsy(angle,d),.8f+1.8f*t);
+                    }
+                    Draw.color(bright,flash);
                     Lines.stroke(1.1f*flash);
-                    Lines.circle(px,py,3f+(1-flash)*4.5f);
-                    for(int j=0;j<4;j++) Drawf.tri(px,py,3f*flash,(j==0?12f:5f)*flash,rotation+90*j);
+                    Lines.circle(px,py,3f+5f*(1f-flash));
                     Drawf.light(px,py,22f,hot,.7f*flash);
                 }
             }

@@ -1,6 +1,7 @@
 package starlight;
 
 import arc.graphics.Color;
+import starlight.world.blocks.FieldWall;
 import arc.math.Angles;
 import arc.math.Mathf;
 import arc.util.Time;
@@ -118,6 +119,11 @@ public class EternalStarBulletType extends BulletType{
         }
         b.vel.setZero();
 
+        var field = FieldWall.firstField(b.team, b.lastX, b.lastY, b.x, b.y);
+        if(field != null){
+            field.collision(b);
+            return;
+        }
         // Distance thresholds prevent the slowdown or hover from adding extra hits.
         while(s.nextHit <= s.progress * s.totalDist && s.nextHit < s.totalDist - quietDistance){
             if(!mindustry.Vars.net.client()){

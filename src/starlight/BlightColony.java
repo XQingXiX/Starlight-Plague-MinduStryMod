@@ -6,6 +6,7 @@ import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
 import arc.graphics.g2d.TextureRegion;
 import arc.math.Mathf;
+import arc.math.geom.Geometry;
 import arc.util.Time;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
@@ -44,13 +45,14 @@ final class BlightColony{
         return b == mat || b == node || b instanceof Nest;
     }
 
-    // One contact owns the damage tick, even across the corners of a multiblock core.
-    private boolean firstContact(Building source, Building core){
-        int lo = -(core.block.size-1)/2 - 1, hi = core.block.size/2 + 1;
+    // One contact owns the damage tick. Only mats corrode nets by contact.
+    private boolean firstContact(Building source, Building target){
+        boolean netWall=target.block instanceof InterceptionNet;
+        int lo = -(target.block.size-1)/2 - 1, hi = target.block.size/2 + 1;
         for(int dx=lo;dx<=hi;dx++) for(int dy=lo;dy<=hi;dy++){
             if(dx!=lo && dx!=hi && dy!=lo && dy!=hi) continue;
-            Building other = world.build(core.tileX()+dx, core.tileY()+dy);
-            if(other != null && other.team != core.team && tissue(other.block)) return other == source;
+            Building other = world.build(target.tileX()+dx, target.tileY()+dy);
+            if(other != null && other.team != target.team && (netWall ? other.block==mat : tissue(other.block))) return other == source;
         }
         return false;
     }
@@ -90,7 +92,11 @@ final class BlightColony{
             if(t == null) continue;
             Building other = t.build;
             if(other != null){
-                if(other.team == source.team || tissue(other.block) || other.block instanceof InterceptionNet) continue;
+                if(other.team == source.team || tissue(other.block)) continue;
+                if(other.block instanceof InterceptionNet){
+                    if(source.block==mat && firstContact(source,other)) other.damage(state.rules.blockHealth(other.team));
+                    continue;
+                }
                 if(other.block instanceof CoreBlock){
                     if(touchedCores.add(other.pos()) && firstContact(source,other)) other.damagePierce(80f);
                     continue;
@@ -108,8 +114,17 @@ final class BlightColony{
         }
     }
 
-    boolean form(Building center){
-        if(atLimit(center,0)) return false;
+    // A full 3x3 always has an enclosed center. Only a live rim tile may initiate it.
+    boolean formFromEdge(Building edge){
+        if(atLimit(edge,0)) return false;
+        for(var dir : Geometry.d8){
+            Tile center = edge.tile.nearby(dir);
+            if(center != null && center.block()==mat && center.team()==edge.team && form(center.build)) return true;
+        }
+        return false;
+    }
+
+    private boolean form(Building center){
         int x = center.tileX(), y = center.tileY();
         for(int dx=-1;dx<=1;dx++) for(int dy=-1;dy<=1;dy++){
             Tile t = world.tile(x+dx,y+dy);

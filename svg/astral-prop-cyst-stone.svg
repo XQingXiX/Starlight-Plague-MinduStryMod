@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="-24 -24 48 48" shape-rendering="crispEdges">
+<g opacity=".36"><ellipse fill="#15101f" cx="0" cy="5" rx="18" ry="13"/>
+</g><polygon fill="#20182e" points="-17 4 -12 -9 -3 -15 11 -12 17 -2 12 11 1 15 -13 12"/>
+<polygon fill="#3b254e" points="-15 4 -10 -8 9 -10 15 -2 10 10 0 13 -11 10"/>
+<polygon fill="#653873" points="-15 4 -10 -8 9 -10 14 -3 5 6 -4 9"/>
+<polygon fill="#9955a0" points="-10 -8 -3 -13 10 -10 5 -1 -5 2 -13 -1"/>
+<polygon fill="#e493cd" points="-10 -8 -3 -13 7 -10 -4 -9 -11 -4"/>
+<g transform="translate(9 -7) rotate(0) scale(0.73)"><ellipse fill="#20182e" cx="0" cy="0" rx="10" ry="10"/>
+<ellipse fill="#542a46" cx="0" cy="-0.5" rx="9" ry="9"/>
+<path fill="#9c4756" d="M-8 1Q-9 -7 -2 -9Q7 -10 9 -2L6 3L2 2L-1 6L-6 5Z"/>
+<path fill="#ec834b" d="M-7 -1Q-6 -9 2 -8L6 -5L4 -2L0 -3L-3 1Z"/>
+<ellipse fill="#ffdb72" cx="-3" cy="-5" rx="2" ry="1.4"/>
+</g>
+<g transform="translate(-1 -10) rotate(0) scale(0.45)"><ellipse fill="#20182e" cx="0" cy="0" rx="10" ry="10"/>
+<ellipse fill="#542a46" cx="0" cy="-0.5" rx="9" ry="9"/>
+<path fill="#9c4756" d="M-8 1Q-9 -7 -2 -9Q7 -10 9 -2L6 3L2 2L-1 6L-6 5Z"/>
+<path fill="#ec834b" d="M-7 -1Q-6 -9 2 -8L6 -5L4 -2L0 -3L-3 1Z"/>
+<ellipse fill="#ffdb72" cx="-3" cy="-5" rx="2" ry="1.4"/>
+</g>
+<g transform="translate(13 3) rotate(0) scale(0.41)"><ellipse fill="#20182e" cx="0" cy="0" rx="10" ry="10"/>
+<ellipse fill="#542a46" cx="0" cy="-0.5" rx="9" ry="9"/>
+<path fill="#9c4756" d="M-8 1Q-9 -7 -2 -9Q7 -10 9 -2L6 3L2 2L-1 6L-6 5Z"/>
+<path fill="#ec834b" d="M-7 -1Q-6 -9 2 -8L6 -5L4 -2L0 -3L-3 1Z"/>
+<ellipse fill="#ffdb72" cx="-3" cy="-5" rx="2" ry="1.4"/>
+</g>
+</svg>

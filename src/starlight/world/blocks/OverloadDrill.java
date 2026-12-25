@@ -23,6 +23,8 @@ public class OverloadDrill extends Drill{
 
     public OverloadDrill(String name){
         super(name);
+        hasLiquids=false;
+        liquidCapacity=0;
         buildType = OverloadBuild::new;
         // All drills receive grid efficiency. Only the first active member requests power.
         consume(new ConsumePower(200f / 60f, 0f, false){

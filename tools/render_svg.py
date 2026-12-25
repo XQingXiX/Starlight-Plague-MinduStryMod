@@ -67,7 +67,7 @@ def main():
         if only and name not in only:
             continue
         size = svg_size(svg_path)
-        if re.fullmatch(r'(?:astral-(sand|water|grass|slate|cliff-?)|ore-(?:pyrite|graphite|solid-water|mortarian-tungsten|nova-slag|stellar-flare-ore))[0-9]+', name):
+        if name.startswith(('astral-prop-', 'astral-colossal-tree')) or re.fullmatch(r'(?:astral-(?:hollow|fork|crooked|giant)-tree(?:-shadow)?|(?:astral-(sand|water|shoal|bloom-shoal|deep-sea|bloom-deep-sea|grass|slate|cliff-?|tainted-sand|bloom-water|spore-moss|vein-slate|cyst-crag-?|reef-crag-?)|ore-(?:pyrite|graphite|solid-water|mortarian-tungsten|nova-slag|stellar-flare-ore))[0-9]+)', name):
             out = SPRITES / "blocks/environment" / (name + ".png")
         elif name == "icon":
             out = ROOT / "icon.png"

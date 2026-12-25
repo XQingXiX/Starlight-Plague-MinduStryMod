@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="-24 -24 48 48" shape-rendering="crispEdges">
+<g opacity=".36"><ellipse fill="#15101f" cx="0" cy="5" rx="18" ry="13"/>
+</g><g transform="translate(-6 -3) rotate(0) scale(0.9)"><polygon fill="#20182e" points="-17 4 -12 -9 -3 -15 11 -12 17 -2 12 11 1 15 -13 12"/>
+<polygon fill="#56404a" points="-15 4 -10 -8 9 -10 15 -2 10 10 0 13 -11 10"/>
+<polygon fill="#896068" points="-15 4 -10 -8 9 -10 14 -3 5 6 -4 9"/>
+<polygon fill="#b48273" points="-10 -8 -3 -13 10 -10 5 -1 -5 2 -13 -1"/>
+<polygon fill="#e5b28a" points="-10 -8 -3 -13 7 -10 -4 -9 -11 -4"/>
+</g>
+<g transform="translate(8 8) rotate(-14) scale(0.67)"><polygon fill="#20182e" points="-17 4 -12 -9 -3 -15 11 -12 17 -2 12 11 1 15 -13 12"/>
+<polygon fill="#56404a" points="-15 4 -10 -8 9 -10 15 -2 10 10 0 13 -11 10"/>
+<polygon fill="#896068" points="-15 4 -10 -8 9 -10 14 -3 5 6 -4 9"/>
+<polygon fill="#b48273" points="-10 -8 -3 -13 10 -10 5 -1 -5 2 -13 -1"/>
+<polygon fill="#e5b28a" points="-10 -8 -3 -13 7 -10 -4 -9 -11 -4"/>
+</g>
+</svg>

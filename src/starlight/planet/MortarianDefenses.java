@@ -10,6 +10,13 @@ final class MortarianDefenses{
     };
     private static final float[] threats={.15f,.35f,.6f,.85f,1f,1.2f};
 
+    static int oreCount(int id){
+        for(int tier=0;tier<sectors.length;tier++){
+            for(int target:sectors[tier]) if(id==target)return Math.min(6,3+tier);
+        }
+        return 0;
+    }
+
     static void plan(Planet planet){
         for(var sector:planet.sectors) sector.generateEnemyBase=false;
         for(var tier:sectors) for(int id:tier) planet.sectors.get(id).generateEnemyBase=true;

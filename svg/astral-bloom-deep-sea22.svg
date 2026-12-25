@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
+<polygon fill="#173345" points="-16 -16 16 -16 16 -16 16 16 16 16 -16 16 -16 16 -16 -16"/>
+<g transform="translate(-45 -6)"><polygon fill="#122a40" points="0 9 12 4 16 5 32 0 26 6 10 10 9 9"/>
+</g><g transform="translate(15 14)"><polygon fill="#122a40" points="0 9 12 4 45 5 61 0 55 6 39 10 9 9"/>
+</g><g transform="translate(14 13)"><polyline points="0.0,5.0 6.5,5.0 11.7,1.0 19.2,2.0 26.0,0.0" fill="none" stroke="#193e4e" stroke-width="3" stroke-linejoin="bevel"/><polyline points="6.5,5.0 11.7,1.0 19.2,2.0 26.0,0.0" fill="none" stroke="#23555e" stroke-width="1" stroke-linejoin="bevel"/></g></svg>

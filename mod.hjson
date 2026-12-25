@@ -1,9 +1,9 @@
 name: "starlight"
 displayName: "星辉瘟疫"
 author: "OpenCode"
-description: "收集凋星微尘，凝聚流明晶，冶炼辉合金并锻造恒星核心。使用星芒、尘暴、柯伊伯、双子座和曜日抵御敌人。\n新增行星莫塔里安、11 种物品、1 种液体、98 种建筑、18 种陆空单位、4 种核心机与 2 种状态效果。"
+description: "收集凋星微尘，凝聚流明晶，冶炼辉合金并锻造恒星核心。使用星芒、尘暴、柯伊伯、双子座和曜日抵御敌人。\n新增行星莫塔里安、11 种物品、1 种液体、100 种建筑、18 种陆空单位、4 种核心机与 2 种状态效果。"
 subtitle: "星辉科技主题模组 / Starlight tech content mod"
-version: "1.1.112"
+version: "1.1.143"
 minGameVersion: 160
 main: "starlight.StarlightMod"
 java: true
@@ -25,5 +25,5 @@ contentOrder: [
   "gravity-belt", "gravity-armored-belt", "gravity-junction", "gravity-bridge", "gravity-router", "gravity-sorter", "gravity-inverted-sorter", "gravity-overflow", "gravity-underflow",
   "pyrite-wall", "mortarian-tungsten-wall", "nova-slag-wall", "staralloy-wall", "stellar-flare-ore-wall", "flare-alloy-wall", "stellar-remnant-wall",
   "interception-net", "star-mender", "aegis-projector",
-  "core-pyrite", "core-tungsten", "core-nova", "core-flare"
+  "core-pyrite", "core-tungsten", "core-nova", "core-flare", "compact-mender", "compact-shield"
 ]

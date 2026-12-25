@@ -134,3 +134,12 @@ for name in 'grit shrike crag arclet rime splitter skyveil meltwave daybreak cas
     # Retain the transformations of each local emitter.
     mask=re.sub(r'<polygon fill="#(\w+)"[^>]*/>',lambda m:m[0].replace(m[1],white) if m[1] in (ice,sun) else '',art)
     save(name+'-heat',radius,mask)
+
+# Starfall VLS missile, nose up. Tail fins flank the recessed exhaust bell.
+missile=pair(poly('303040',0,-22,5,-14,5,5,9,12,9,20,4,17,4,22,0,22)
+    +poly(mid,4,7,8,13,8,18,4,15)+poly(gold,5,10,8,14,8,16,5,14))
+missile+=box(ink,-4,-13,8,32,1)+box(mid,-3,-12,6,28)+box(silver,-3,-12,4,25)
+missile+=box(white,-3,-11,1,20)+poly(gold,-4,-13,0,-20,4,-13,4,-10,-4,-10)
+missile+=poly(sun,-4,-13,0,-20,0,-11,-4,-11)+box(dark,-4,-6,8,3)
+missile+=box(ice,-3,-5,4,1)+box(dark,-4,9,8,2)+box(gold,-3,12,6,3)+box(sun,-3,19,6,2)
+save('cascade-missile',24,missile,96,40)

@@ -49,6 +49,8 @@ public class Preview extends mindustry.mod.Mod{
    for(int tier=1;tier<5;tier++)check(factory(tier).id<factory(tier+1).id,"foundry order "+tier);
    Log.info("PASS PROGRESSION @",list);
  }
+ record Landing(int frame,float x,float y){}
+ final arc.struct.Seq<Landing> landings=new arc.struct.Seq<>();
  final arc.struct.Seq<Time.DelayRun> cascadeRuns=new arc.struct.Seq<>();
  void checkDaybreakTargets(){
    var site=world.tile(50,100);
@@ -86,6 +88,13 @@ public class Preview extends mindustry.mod.Mod{
      }else check(wall.build.health<30000,"Daybreak building");
      for(var b:Groups.bullet.copy())if(b.owner==m)b.remove();
    }
+   var barrier=world.tile(78,100);
+   barrier.setBlock(content.block("starlight-field-wall"),Team.crux);
+   barrier.build.power.status=1;
+   float hp=wall.build.health;
+   gun.shootType.create(m,Team.sharded,m.x,m.y,0,-1,1,1,null,null,wall.build.x,wall.build.y).remove();
+   check(!barrier.build.absorbLasers() && barrier.build.health==1080 && wall.build.health==hp,"shielded Daybreak");
+   barrier.setAir();
    Time.time=clock;
    near.remove();beyond.remove();site.setAir();wall.setAir();
    Log.info("PASS DAYBREAK air, ground, buildings and range limits");
@@ -141,7 +150,7 @@ public class Preview extends mindustry.mod.Mod{
      if(fuel!=null){
        var fluid=content.liquid("starlight-lumina");
        check(m.acceptLiquid(m,fluid),"fluid "+id);
-       m.liquids.add(fluid,fuel.amount*gun.reload+.002f);
+       m.liquids.add(fluid,fuel.amount*(float)Math.ceil(gun.reload)+.002f);
      }
      m.target=victims[0];m.reloadCounter=0;
      var savedRuns=Time.getRuns();
@@ -162,11 +171,13 @@ public class Preview extends mindustry.mod.Mod{
          }
          var volley=Groups.bullet.copy().select(q->q.owner==m);
          check(volley.size==6 && m.queuedBullets==0,"six rounds");
+         check(Core.atlas.find("starlight-cascade-missile").found(),"missile sprite");
          for(int i=0;i<6;i++){
            var shot=volley.get(i);
            float dx=i<3?9:-1,dy=i<3?10-i*10:(i-4)*10;
            check(arc.math.Mathf.dst(shot.originX,shot.originY,m.x+dx,m.y+dy)<.02f,
               "cascade muzzle "+i+" "+(shot.originX-m.x)+" "+(shot.originY-m.y));
+           check(arc.math.Mathf.dst(shot.aimX,shot.aimY,shot.x+shot.vel.x*shot.lifetime,shot.y+shot.vel.y*shot.lifetime)<.02f,"cascade impact "+i);
          }
          Log.info("PASS CASCADE six origins, 4 tick delay, one payment");
        }finally{Time.setRuns(savedRuns);Time.setInternalTime(savedClock);}
@@ -184,7 +195,17 @@ public class Preview extends mindustry.mod.Mod{
        for(int j=0;j<victims.length;j++){
          check(victims[j].health==(j<14?29935:30000),"jet target "+j+" hp "+victims[j].health);
        }
-       Log.info("PASS MELTWAVE 14 full hits, off-axis and air excluded");
+       var fuse=(mindustry.world.blocks.defense.turrets.Turret)Blocks.fuse;
+       check(gun.shootSound==fuse.shootSound && gun.shootSoundVolume==fuse.shootSoundVolume,"meltwave fuse sound");
+       check(gun.reload==7.5f && fuel.amount==.05f,"meltwave reload and fuel");
+       // Top up only the fuel so optional coolant cannot accelerate the measured cadence.
+       for(int tick=9;tick<=60;tick++){
+         m.liquids.add(fuel.liquid,fuel.amount);
+         Time.time++;
+         m.update();
+         check(m.totalShots==tick*2/15,"meltwave tick "+tick+" shots "+m.totalShots);
+       }
+       Log.info("PASS MELTWAVE Fuse sound, 8 shots in 60 ticks, 14 full hits, off-axis and air excluded");
      }
      if(id.equals("arclet") || id.equals("fluxstorm") || id.equals("daybreak")){
        float[] hits=switch(id){
@@ -933,8 +954,68 @@ public class Preview extends mindustry.mod.Mod{
    tile.setAir();
    for(int x=30;x<=31;x++)for(int y=30;y<=31;y++)world.tile(x,y).clearOverlay();
  }
+ void checkCompactSupport(){
+   for(var block:content.blocks()){
+     if(block.name.startsWith("starlight-") && block.hasLiquids && !block.outputsLiquid)
+       check(content.liquids().contains(liquid->block.consumesLiquid(liquid)),"unused liquid slot "+block);
+   }
+   var site=world.tile(30,30);
+   for(String id:new String[]{"overload-drill","compact-mender","compact-shield"}){
+     var block=content.block("starlight-"+id);
+     block.checkStats();
+     site.setBlock(block,Team.sharded);
+     check(!block.hasLiquids && site.build.liquids==null,"liquid slot "+id);
+     for(var l:content.liquids())check(!site.build.acceptLiquid(site.build,l),"liquid input "+id);
+     site.setAir();
+     if(id.startsWith("compact")){
+       check(block.size==1 && block.region.width==32 && block.techNodes.size==2,"support art or research "+id);
+       for(var stack:block.requirements)check(java.util.Set.of("starlight-pyrite","silicon","graphite","starlight-solid-water","starlight-stardust").contains(stack.item.name),"material "+stack.item);
+     }
+   }
+   site.setBlock(content.block("starlight-compact-mender"),Team.sharded);
+   var m=(mindustry.world.blocks.defense.MendProjector.MendBuild)site.build;
+   var targets=new Tile[]{world.tile(28,28),world.tile(31,31),world.tile(33,30),world.tile(28,32)};
+   for(int i=0;i<targets.length;i++){
+     targets[i].setBlock(i==1?Blocks.thoriumWallLarge:Blocks.thoriumWall,i==3?Team.crux:Team.sharded);
+     targets[i].build.health=100;
+   }
+   m.charge=0;
+   m.power.status=0;
+   for(int n=0;n<180;n++){m.updateConsumption();m.updateTile();}
+   check(m.charge==0 && targets[0].build.health==100,"unpowered repair");
+   m.power.status=1;
+   for(int n=0;n<180;n++){m.updateConsumption();m.updateTile();}
+   for(int i=0;i<targets.length;i++){
+     var b=targets[i].build;
+     check(Math.abs(b.health-100-(i<2?.06f*b.maxHealth:0))<.01f,"square repair "+i+" "+b.health);
+     targets[i].setAir();
+   }
+   site.setAir();
+   site.setBlock(content.block("starlight-compact-shield"),Team.sharded);
+   var shield=(mindustry.world.blocks.defense.ForceProjector.ForceBuild)site.build;
+   shield.power.status=1;
+   for(int n=0;n<400;n++){shield.updateConsumption();shield.updateTile();}
+   check(!shield.broken && Math.abs(shield.realRadius()-48)<.1f,"small shield radius "+shield.realRadius());
+   var pellet=new mindustry.entities.bullet.BasicBulletType(1,20);
+   var enemy=pellet.create(null,Team.crux,shield.x+39,shield.y,180);
+   var outside=pellet.create(null,Team.crux,shield.x+50,shield.y,180);
+   var ally=pellet.create(null,Team.sharded,shield.x,shield.y,0);
+   Groups.bullet.updatePhysics();
+   shield.deflectBullets();
+   check(!enemy.isAdded() && outside.isAdded() && ally.isAdded() && shield.buildup>0,"small shield interception");
+   outside.remove();
+   ally.remove();
+   shield.buildup=605;
+   shield.updateTile();
+   check(shield.broken,"small shield break");
+   for(int n=0;n<1250;n++)shield.updateTile();
+   check(!shield.broken,"small shield recovery");
+   site.setAir();
+   Log.info("PASS COMPACT SUPPORT");
+ }
  void checkRegeneration(){
    var site=world.tile(30,30);
+   checkCompactSupport();
    var projector=(mindustry.world.blocks.defense.MendProjector)content.block("starlight-star-mender");
    site.setBlock(projector,Team.sharded);
    var node=(mindustry.world.blocks.defense.MendProjector.MendBuild)site.build;
@@ -1231,6 +1312,115 @@ public class Preview extends mindustry.mod.Mod{
  }
  mindustry.entities.bullet.BulletType[] helix=new mindustry.entities.bullet.BulletType[2];
  Bullet[] volley=new Bullet[2];
+ void checkNetDamage(Building wall,Block mat,Team team){
+   var near=wall.tile.nearby(-1,0);
+   var diagonal=wall.tile.nearby(1,1);
+   near.setBlock(mat,team);diagonal.setBlock(mat,team);
+   float start=wall.health;
+   for(int i=0;i<60;i++){near.build.updateTile();diagonal.build.updateTile();}
+   check(wall.health==start-1,"stacked mat corrosion "+wall.health);
+   near.setAir();diagonal.setAir();
+   for(int model=1;model<=15;model++){
+     var unit=content.unit("starlight-astral-"+model+"-blighted").create(team);
+     var shot=Bullet.create();
+     shot.owner=unit;shot.type=unit.type.weapons.first().bullet;shot.team=team;shot.damage=shot.type.damage;
+     shot.buildingDamageMultiplier=shot.type.buildingDamageMultiplier;
+     float before=wall.health;
+     wall.collision(shot);
+     check(wall.health==before-1,"infected hit "+model+" "+wall.health);
+     if(shot.type.splashDamage>0 && shot.type.splashDamageRadius>0){
+       wall.damage(shot,team,shot.type.splashDamage);
+       check(wall.health==before-1,"duplicate splash "+model);
+     }
+   }
+   // Exercise the engine's deferred splash pass against the direct and adjacent cells.
+   var oldRuns=Time.getRuns();
+   double oldClock=Time.getInternalTime();
+   float oldDelta=Time.delta;
+   Time.setRuns(new arc.struct.Seq<>());
+   try{
+     near.setBlock(wall.block,wall.team);
+     var tank=content.unit("starlight-astral-15-blighted").create(team);
+     var shell=tank.type.weapons.first().bullet.create(tank,team,wall.x,wall.y,0);
+     float direct=wall.health,adjacent=near.build.health;
+     wall.collision(shell);
+     shell.type.createSplashDamage(shell,wall.x,wall.y);
+     shell.hit=true;shell.remove();
+     Time.update();
+     check(wall.health==direct-1 && near.build.health==adjacent-1,
+       "net splash "+(direct-wall.health)+" adjacent "+(adjacent-near.build.health));
+     Log.info("PASS NET deferred splash and direct hit");
+   }finally{
+     near.setAir();
+     Time.setRuns(oldRuns);Time.setInternalTime(oldClock);Time.delta=oldDelta;
+   }
+   var ordinary=content.unit("starlight-astral-1").create(team);
+   var shot=Bullet.create();
+   shot.type=ordinary.type.weapons.first().bullet;shot.team=team;shot.owner=ordinary;shot.damage=40f;
+   shot.buildingDamageMultiplier=shot.type.buildingDamageMultiplier;
+   float before=wall.health;
+   wall.collision(shot);
+   check(wall.health==before-40,"normal projectile "+wall.health);
+   ordinary.apply(content.statusEffect("starlight-pollution"),60);
+   wall.collision(shot);
+   check(wall.health==before-41,"temporary pollution "+wall.health);
+   near.setBlock(Blocks.copperWall,wall.team);
+   float copper=near.build.health;
+   near.build.collision(shot);
+   check(near.build.health==copper-40,"other wall damage");
+   near.setAir();
+   var plane=content.unit("starlight-astral-8-blighted").create(team);
+   plane.set(wall.x,wall.y);
+   plane.elevation=1;plane.rotation=0;plane.vel.set(plane.type.speed,0);
+   before=wall.health;
+   for(var ability:plane.abilities)if(ability.getClass().getSimpleName().equals("AssaultLightning"))
+     for(int i=0;i<24;i++)ability.update(plane);
+   check(wall.health==before-1,"infected aircraft discharge "+before+" -> "+wall.health);
+   wall.health=start;
+   Log.info("PASS NET damage: 15 types, corrosion, discharge, normal and temporary pollution");
+ }
+ void checkColonyWaves(){
+   var rules=state.rules;
+   var wait=rules.waitEnemies;
+   int win=rules.winWave, wave=state.wave, enemies=state.enemies;
+   var swarm=new arc.struct.Seq<mindustry.gen.Unit>();
+   var regular=content.unit("starlight-astral-1").create(rules.waveTeam);
+   state.set(mindustry.core.GameState.State.paused);
+   try{
+     // The host recounts enemies even while paused, without simulating combat.
+     rules.waitEnemies=true;
+     state.wave=5;
+     rules.winWave=10;
+     for(int i=1;i<=15;i++){
+       var u=content.unit("starlight-astral-"+i+"-blighted").create(rules.waveTeam);
+       u.set(240,240);
+       u.add();
+       swarm.add(u);
+       check(u.targetable(rules.defaultTeam) && u.hittable(),"untargetable factory unit "+u.type);
+     }
+     regular.set(250,250);
+     regular.apply(content.statusEffect("starlight-pollution"),600f);
+     regular.add();
+     logic.update();
+     check(state.enemies==1 && logic.isWaitingWave(),"mixed wave enemies "+state.enemies);
+     regular.remove();
+     logic.update();
+     check(state.enemies==0 && !logic.isWaitingWave(),"factory units blocked wave");
+     rules.waitEnemies=false;
+     state.wave=rules.winWave+1;
+     logic.update();
+     check(state.enemies==0 && !logic.isWaitingWave() && swarm.count(u->u.isAdded())==15,"factory units blocked victory");
+     Log.info("PASS COLONY WAVES");
+   }finally{
+     if(regular.isAdded())regular.remove();
+     swarm.each(u->u.remove());
+     rules.waitEnemies=wait;
+     rules.winWave=win;
+     state.wave=wave;
+     state.enemies=enemies;
+     state.set(mindustry.core.GameState.State.playing);
+   }
+ }
  void checkColony(){
    var mat=content.block("starlight-blight-mat");
    var netBlock=content.block("starlight-interception-net");
@@ -1248,6 +1438,7 @@ public class Preview extends mindustry.mod.Mod{
    Build.beginPlace(UnitTypes.alpha.create(Team.sharded),netBlock,Team.sharded,67,52,0,null);
    check(world.tile(67,52).block()==netBlock && core.items.get(pyrite)==3,"net placement "+core.items.get(pyrite));
    state.rules.infiniteResources=infinite;
+   checkNetDamage(world.tile(67,52).build,mat,team);
    var a=world.tile(68,52);
    a.setBlock(mat,team);
    var captured=world.tile(69,52);
@@ -1270,12 +1461,29 @@ public class Preview extends mindustry.mod.Mod{
      check(nests[i].size==new int[]{3,3,5,7,9}[i] && nests[i].region.found(),"nest size/art");
    }
    state.wave=1;
+   // Only the center ticks. A closed patch must neither form a nest nor miss a diagonal breach.
+   var inside=world.tile(55,80);
+   for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++)inside.nearby(dx,dy).setBlock(mat,team);
+   for(int i=0;i<1200;i++)inside.build.updateTile();
+   check(inside.block()==mat,"enclosed mat formed a factory");
+   var hole=inside.nearby(1,-1);
+   hole.setAir();
+   for(int i=0;i<24000 && hole.block()==Blocks.air;i++)inside.build.updateTile();
+   check(hole.block()==mat && hole.team()==team,"diagonal breach did not wake mat");
+   for(int i=0;i<600;i++)inside.build.updateTile();
+   check(inside.block()==mat,"resealed mat formed a factory");
+   for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++)inside.nearby(dx,dy).setAir();
+   Log.info("PASS MAT enclosed, diagonal wake and reseal");
    for(int x:new int[]{35,42,43}){
      for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++)world.tile(x+dx,80+dy).setBlock(mat,team);
      var center=world.tile(x,80);
-     for(int i=0;i<299;i++)center.build.updateTile();
+     // Block outward growth so the footprint stays deterministic during the spacing test.
+     for(int dx=-1;dx<=1;dx++)center.nearby(dx,2).setBlock(Blocks.stoneWall);
+     var rim=center.nearby(0,1);
+     for(int i=0;i<299;i++)rim.build.updateTile();
      check(center.block()==mat,"early nest");
-     center.build.updateTile();
+     rim.build.updateTile();
+     for(int dx=-1;dx<=1;dx++)center.nearby(dx,2).setAir();
      check(center.block()==(x==42?mat:nests[0]),"nest spacing "+x+" "+center.block());
    }
    var nest=world.tile(35,80);
@@ -1305,6 +1513,11 @@ public class Preview extends mindustry.mod.Mod{
    check(pair.size==2 && victim.health==1000,"paired volley "+pair.size);
    for(int i=0;i<2;i++)helix[i]=pair.get(i).type;
    check(!helix[0].trailColor.equals(helix[1].trailColor),"two colors");
+   var barrierTest=world.tile(67,52).build;
+   float previousHp=barrierTest.health;
+   for(var bolt:pair)barrierTest.collision(bolt);
+   check(barrierTest.health==previousHp-2,"node bolts vs net");
+   Log.info("PASS NET two node bolts, two damage");
    float separation=0;
    for(int j=0;j<61;j++){
      Groups.bullet.updatePhysics(); Groups.unit.updatePhysics(); Groups.bullet.update(); Groups.bullet.collide();
@@ -1380,6 +1593,7 @@ public class Preview extends mindustry.mod.Mod{
           check(Math.abs(infected.bullet.range-normal.bullet.range*.5f)<.1f,"gun range "+plan.unit+" "+infected.bullet.range+" / "+normal.bullet.range);
        }
        check(spawned!=null && spawned.type==reduced,"timed hatch "+plan.unit+" "+ticks);
+       check(!spawned.isEnemy() && plan.unit.isEnemy,"wave count "+plan.unit);
        spawned.remove();
        bay.setAir();
        verified++;
@@ -2937,6 +3151,90 @@ public class Preview extends mindustry.mod.Mod{
      }
    }
  }
+ void checkFieldWall() throws Exception{
+   var wall=content.block("starlight-field-wall");
+   check(wall.drawDynamic && !wall.enableDrawStatus && wall.size==1 && wall.health==1080 && wall.requirements.length==3 && wall.techNodes.size==2 &&
+       Math.abs(wall.consPower.usage*60-10)<.001,"field wall definition");
+   for(var stack:wall.requirements)check(stack.amount==6,"wall price");
+   for(int x=40;x<=42;x++)world.tile(x,50).setBlock(wall,Team.sharded);
+   Building a=world.build(40,50),c=world.build(42,50);
+   var strength=a.getClass().getField("shield");
+   world.tile(40,51).setBlock(Blocks.copperWall,Team.sharded);
+   var rear=world.build(40,51);
+   var beam=new mindustry.entities.bullet.LaserBulletType();
+   beam.damage=80;beam.length=60;
+   a.power.status=0;
+   beam.create(null,Team.crux,a.x,a.y-32,90).remove();
+   check(!a.absorbLasers() && a.health<1080 && rear.health<rear.maxHealth,"unpowered laser");
+   a.heal();rear.heal();
+   world.tile(39,50).setBlock(Blocks.powerSource,Team.sharded);
+   for(int x=40;x<=42;x++)world.build(x,50).updateConsumption();
+   a.power.graph.update();
+   check(Math.abs(a.power.graph.getPowerNeeded()*60-30)<.001,"wall consumption "+a.power.graph.getPowerNeeded());
+   check(a.power.graph==c.power.graph && c.absorbLasers(),"wall conduction "+c.power.status);
+   beam.create(null,Team.crux,a.x,a.y-32,90).remove();
+   check(a.health==1080 && rear.health==rear.maxHealth && strength.getFloat(a)==420 && strength.getFloat(c)==500,
+       "powered laser "+a.health+" "+rear.health+" "+strength.getFloat(a));
+   for(int i=0;i<60;i++)a.updateTile();
+   check(strength.getFloat(a)==450,"regen "+strength.getFloat(a));
+   var round=new mindustry.entities.bullet.BasicBulletType(20,700);
+   round.pierceBuilding=true;round.absorbable=false;
+   var shot=round.create(null,Team.crux,a.x,a.y-10,90);
+   shot.update();
+   shot.update();
+   check(!shot.isAdded() && !a.absorbLasers() && a.health==1080 && rear.health==rear.maxHealth,"piercing impact "+shot.isAdded()+" "+shot.y+" "+a.health+" "+rear.health+" "+strength.getFloat(a));
+   var bytes=new java.io.ByteArrayOutputStream();
+   a.write(new Writes(new java.io.DataOutputStream(bytes)));
+   strength.setFloat(a,500);
+   a.read(new Reads(new java.io.DataInputStream(new java.io.ByteArrayInputStream(bytes.toByteArray()))),a.version());
+   a.power.status=0;
+   a.updateTile();
+   a.power.status=1;
+   for(int i=0;i<899;i++)a.updateTile();
+   check(!a.absorbLasers() && c.absorbLasers(),"independent cooldown");
+   a.updateTile();
+   check(a.absorbLasers() && strength.getFloat(a)==500,"field restart");
+   var laser=new mindustry.entities.bullet.ContinuousLaserBulletType();
+   laser.length=60;laser.damage=75;
+   var ray=laser.create(null,Team.crux,a.x,a.y-32,90);
+   laser.applyDamage(ray);
+   laser.applyDamage(ray);
+   check(ray.damage==75 && strength.getFloat(a)==350 && rear.health==rear.maxHealth,
+       "continuous "+ray.damage+" "+strength.getFloat(a)+" "+rear.health);
+   ray.remove();
+   var pellet=new mindustry.entities.bullet.BasicBulletType(1,20);
+   var edge=pellet.create(null,Team.crux,a.x-5.5f,a.y-5.5f,0);
+   var outside=pellet.create(null,Team.crux,a.x-5.7f,a.y,0);
+   var ally=pellet.create(null,Team.sharded,a.x,a.y,0);
+   Groups.bullet.updatePhysics();
+   a.updateTile();
+   check(!edge.isAdded() && outside.isAdded() && ally.isAdded() && strength.getFloat(a)==330.5f,"square boundary");
+   outside.remove();ally.remove();
+   world.tile(40,49).setBlock(wall,Team.sharded);
+   var front=world.build(40,49);
+   front.power.status=1;
+   var fast=round.create(null,Team.crux,a.x,a.y-16,90);
+   fast.update();
+   Groups.bullet.updatePhysics();
+   a.updateTile();
+   front.updateTile();
+   check(!fast.isAdded() && !front.absorbLasers() && a.absorbLasers(),"front shield first");
+   front.tile.setAir();
+   var graze=round.create(null,Team.crux,a.x-5.5f,a.y-10,90);
+   graze.update();
+   Groups.bullet.updatePhysics();
+   a.updateTile();
+   check(!graze.isAdded() && !a.absorbLasers(),"swept shield edge");
+   world.tile(41,50).setAir();
+   c.power.graph.update();
+   check(a.power.graph!=c.power.graph && !c.absorbLasers(),"wall split "+c.power.status);
+   world.tile(41,50).setBlock(wall,Team.sharded);
+   a.power.graph.update();
+   check(c.absorbLasers() && !a.absorbLasers(),"wall reconnection");
+   for(int x=39;x<=42;x++)world.tile(x,50).setAir();
+   rear.tile.setAir();
+   Log.info("PASS FIELD WALL");
+ }
  void checkMaterialWalls() throws Exception{
    var bits=mindustry.world.blocks.defense.Wall.WallBuild.class.getDeclaredField("autotileBits");
    bits.setAccessible(true);
@@ -2963,6 +3261,7 @@ public class Preview extends mindustry.mod.Mod{
  }
  void runChecks() throws Exception{
    checkMaterialWalls();
+   checkFieldWall();
    f=(UnitFactory)b.block;
    checkResearch();
    checkStockPanel();
@@ -3165,7 +3464,7 @@ public class Preview extends mindustry.mod.Mod{
      check(content.unit("starlight-aberration-"+tier)==null && content.unit("starlight-wild-"+tier)==null,"removed enemy "+tier);
    }
    state.set(mindustry.core.GameState.State.playing);
-   try{checkMat();checkEnemyWaves();checkColony();checkColonyPayloads();}finally{state.set(mindustry.core.GameState.State.menu);}
+   try{checkColonyWaves();checkMat();checkEnemyWaves();checkColony();checkColonyPayloads();}finally{state.set(mindustry.core.GameState.State.menu);}
    checkMaterialGate();
    Log.info("PASS ALL TIERS");
  }
@@ -3244,6 +3543,10 @@ public class Preview extends mindustry.mod.Mod{
           for(var gun:content.unit("starlight-pilot-nova").weapons)check(gun.shootSound==ember,"Ember shot sound");
           if(frame==0)ember.checkLazyLoad(()->{});
           clips.add(ember);
+          var daybreak=(mindustry.world.blocks.defense.turrets.Turret)content.block("starlight-daybreak");
+          check(daybreak.shootSound==tree.loadSound("starlight-daybreak"),"daybreak sound");
+          if(frame==0)daybreak.shootSound.checkLazyLoad(()->{});
+          clips.add(daybreak.shootSound);
           if(frame<120 && clips.stream().anyMatch(s -> !s.valid()))return;
           for(var sound:clips){
             check(sound.valid() && sound.getLength()>0f,"decode "+sound.file);
@@ -3449,6 +3752,18 @@ public class Preview extends mindustry.mod.Mod{
         // PowerNode caches its base in the map layer. The build draws links only.
         Draw.rect(relay.block().region,relay.build.x,relay.build.y);
         relay.build.draw();
+      }else if(frame==3 && "compact".equals(System.getProperty("tankPreview"))){
+        Draw.proj(160,393,80,45);
+        for(int i=0;i<2;i++){
+          var tile=world.tile(23+4*i,52);
+          tile.setBlock(content.block("starlight-compact-"+(i==0?"mender":"shield")),Team.sharded);
+          tile.build.power.status=1;
+          tile.build.updateConsumption();
+          tile.build.updateTile();
+          Draw.z(30);
+          Draw.rect(tile.block().region,tile.build.x,tile.build.y);
+          tile.build.draw();
+        }
       }else if(frame==3 && "shield-edge".equals(System.getProperty("tankPreview"))){
         Draw.proj(160,396,96,54);
         var tile=world.tile(25,52);
@@ -4186,28 +4501,79 @@ public class Preview extends mindustry.mod.Mod{
           live.time=age-90;
           live.draw();
         }
+      }else if(frame>=3 && "props".equals(System.getProperty("tankPreview"))){
+        String[] ids="ember-vent twin-vent rift-vent plum-orb halo-orb bud-orb star-colony blister-clump cup-cluster quill-fan shale sandstone cyst-stone vein-stone crystal-spur".split(" ");
+        Draw.proj(0,0,112,63);
+        Draw.z(0);Draw.color(.18f,.16f,.23f,1);Fill.rect(56,31.5f,112,63);Draw.reset();
+        for(int i=0;i<ids.length;i++){
+          var prop=content.block("starlight-astral-prop-"+ids[i]);
+          Draw.z(32);
+          Draw.rect(prop.region,16+20*(i%5),51.5f-20*(i/5));
+        }
+      }else if(frame>=3 && System.getProperty("tankPreview","").startsWith("field-wall")){
+        Draw.proj(668,770.75f,104,58.5f);
+        Draw.z(0);Draw.color(.16f,.17f,.22f,1);Fill.rect(720,800,104,58.5f);Draw.reset();
+        boolean animated=renderer.animateShields;
+        renderer.animateShields="field-wall".equals(System.getProperty("tankPreview"));
+        if(renderer.animateShields){
+          renderer.effectBuffer.resize(Core.graphics.getWidth(),Core.graphics.getHeight());
+          Draw.drawRange(mindustry.graphics.Layer.shields,1f,
+            ()->renderer.effectBuffer.begin(arc.graphics.Color.clear),
+            ()->{renderer.effectBuffer.end();renderer.effectBuffer.blit(mindustry.graphics.Shaders.shield);});
+        }
+        for(int y=98;y<=102;y++)for(int x=86;x<=94;x++){
+          if(y==100)continue;
+          var t=world.tile(x,y);
+          if(frame==3)t.setBlock(content.block("starlight-field-wall"),Team.sharded);
+          t.build.power.status=y>100?1:0;
+        }
+        for(int y=98;y<=102;y++)for(int x=86;x<=94;x++){
+          if(y==100)continue;
+          var wall=world.build(x,y);
+          Draw.z(30);wall.drawCached();wall.draw();wall.drawStatus();
+        }
+        renderer.animateShields=animated;
       }else if(frame>=3 && "cascade".equals(System.getProperty("tankPreview"))){
         var tile=world.tile(90,100);
         if(frame==3)tile.setBlock(content.block("starlight-cascade"),Team.sharded);
         var gun=(mindustry.world.blocks.defense.turrets.Turret.TurretBuild)tile.build;
-        Draw.proj(gun.x-37,gun.y-32,135,135*9f/16);
+        Draw.proj(gun.x-45,gun.y-44,288,162);
         if(frame==3){
           gun.items.add(content.item("starlight-nova-slag"),6);
           gun.liquids.add(content.liquid("starlight-lumina"),12);
-          gun.target=UnitTypes.dagger.spawn(Team.crux,gun.x+176,gun.y+50);
+          gun.target=UnitTypes.dagger.spawn(Team.crux,gun.x+176,gun.y+6);
           gun.rotation=gun.angleTo(gun.target);
-          gun.reloadCounter=115;
+          gun.reloadCounter=117;
           state.teams.updateTeamStats();Groups.unit.updatePhysics();
         }
         var prior=Time.getRuns();
         double clock=Time.getInternalTime();
         Time.setRuns(cascadeRuns);
         try{
-          for(var shot:Groups.bullet.copy())if(shot.owner==gun)shot.update();
+          for(var shot:Groups.bullet.copy())if(shot.owner==gun){
+            float tx=shot.aimX,ty=shot.aimY;
+            shot.update();
+            if(!shot.isAdded()){
+              check(shot.within(tx,ty,.02f),"missed cascade landing");
+              landings.add(new Landing(frame,tx,ty));
+            }
+          }
           gun.power.status=1;
+          gun.control(mindustry.logic.LAccess.shoot,(gun.x+176)/8f,(gun.y+6)/8f,1,0);
           Time.update();
           gun.update();
           Draw.z(40);gun.draw();
+          Draw.z(45);
+          Draw.rect(UnitTypes.dagger.fullIcon,gun.x+176,gun.y+6,90);
+          for(var impact:landings){
+            int t=frame-impact.frame();
+            if(t<Fx.blastExplosion.lifetime)
+              Fx.blastExplosion.render(impact.frame(),arc.graphics.Color.orange,t,Fx.blastExplosion.lifetime,0,impact.x(),impact.y(),null);
+          }
+          if(frame==80){
+            check(landings.size==6,"expected six landings, got "+landings.size);
+            Log.info("PASS CASCADE LANDINGS 6");
+          }
           Draw.z(110);
           for(var shot:Groups.bullet.copy())if(shot.owner==gun)shot.draw();
         }finally{Time.setRuns(prior);Time.setInternalTime(clock);}

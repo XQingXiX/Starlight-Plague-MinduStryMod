@@ -4,6 +4,7 @@ from wall_masks import wall_masks
 
 # Body, shadow, reflected light. All artwork is in texture pixels.
 materials = {
+    'field':               ('858f9f','3a3a50','c2d1e1'),
     'pyrite':              ('dca851','764326','ffec99'),
     'mortarian-tungsten':  ('798da6','394866','c2cfe0'),
     'nova-slag':           ('804d79','35213f','de9ac2'),
@@ -18,6 +19,16 @@ def path(c, d):
 
 def grain(kind):
     # Shapes crossing the 32px period are wrapped in both directions below.
+    if kind == 'field':
+        # Flat tungsten and silicon cleavage with small stellar ore inclusions.
+        return (path('768a9a','M-8 9L6 3L14 7L23 4L24 9L10 21L1 18Z')
+                +path('a0b0c8','M-8 9L6 3L14 7L4 8L-2 14Z M10 21L24 9L19 18L25 24Z')
+                +path('767a84','M-4 22L5 14L13 17L8 24L14 31L4 27L-2 29Z')
+                +path('8e9097','M-4 22L5 14L13 17L6 18L-1 25Z')
+                +path('4c5878','M5 14L10 10L18 9L24 4L19 12L12 13L9 17Z')
+                +path('795290','M5 14L11 10L18 9L22 6L18 12L11 12L9 16Z')
+                +path('bb475a','M6 14L11 10L18 9L22 6L17 11L12 12L9 15Z')
+                +path('ffac59','M8 13L11 10L18 9L12 11Z'))
     if kind == 'pyrite':
         # Terraced square cleavage in ochre, brass and pale gold.
         return (path('bd853e','M0 0H15V6H22V16H8V11H0Z M22 16H32V27H16V22H22Z')

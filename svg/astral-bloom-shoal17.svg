@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
+<polygon fill="#4b898a" points="-16 -16 16 -16 16 -16 16 16 16 16 -16 16 -16 16 -16 -16"/>
+<g transform="translate(0 8)"><polygon fill="#376971" points="0 3 3 1 7 1 5 4 2 5 -2 5"/>
+<polygon fill="#609b92" points="0 2 3 0 7 0 5 2 2 3 -2 3"/>
+<polygon fill="#82b6a2" points="1 0 5 0 5 0 5 1 5 1 1 1 1 1 1 0"/>
+</g><g transform="translate(17 -11)"><polygon fill="#376971" points="0 3 3 1 7 1 5 4 2 5 -2 5"/>
+<polygon fill="#609b92" points="0 2 3 0 7 0 5 2 2 3 -2 3"/>
+<polygon fill="#82b6a2" points="1 0 5 0 5 0 5 1 5 1 1 1 1 1 1 0"/>
+</g><g transform="translate(-20 1)"><polygon fill="#376971" points="0 3 3 1 7 1 5 4 2 5 -2 5"/>
+<polygon fill="#609b92" points="0 2 3 0 7 0 5 2 2 3 -2 3"/>
+<polygon fill="#82b6a2" points="1 0 5 0 5 0 5 1 5 1 1 1 1 1 1 0"/>
+</g><g transform="translate(17 0)"><polyline points="0.0,5.0 5.0,5.0 9.0,1.0 14.8,2.0 20.0,0.0" fill="none" stroke="#609b92" stroke-width="3" stroke-linejoin="bevel"/><polyline points="5.0,5.0 9.0,1.0 14.8,2.0 20.0,0.0" fill="none" stroke="#82b6a2" stroke-width="1" stroke-linejoin="bevel"/></g><g transform="translate(-3 -18)"><polyline points="0.0,5.0 5.0,5.0 9.0,1.0 14.8,2.0 20.0,0.0" fill="none" stroke="#609b92" stroke-width="3" stroke-linejoin="bevel"/><polyline points="5.0,5.0 9.0,1.0 14.8,2.0 20.0,0.0" fill="none" stroke="#82b6a2" stroke-width="1" stroke-linejoin="bevel"/></g><g transform="translate(-27 8)"><polyline points="0.0,5.0 10.5,5.0 18.9,1.0 31.1,2.0 42.0,0.0" fill="none" stroke="#609b92" stroke-width="3" stroke-linejoin="bevel"/><polyline points="10.5,5.0 18.9,1.0 31.1,2.0 42.0,0.0" fill="none" stroke="#82b6a2" stroke-width="1" stroke-linejoin="bevel"/></g><g transform="translate(-21 -10)"><polyline points="0.0,5.0 7.0,5.0 12.6,1.0 20.7,2.0 28.0,0.0" fill="none" stroke="#609b92" stroke-width="3" stroke-linejoin="bevel"/><polyline points="7.0,5.0 12.6,1.0 20.7,2.0 28.0,0.0" fill="none" stroke="#82b6a2" stroke-width="1" stroke-linejoin="bevel"/></g><g transform="translate(-3 -16)"><polyline points="0.0,5.0 9.8,5.0 17.6,1.0 28.9,2.0 39.0,0.0" fill="none" stroke="#609b92" stroke-width="3" stroke-linejoin="bevel"/><polyline points="9.8,5.0 17.6,1.0 28.9,2.0 39.0,0.0" fill="none" stroke="#82b6a2" stroke-width="1" stroke-linejoin="bevel"/></g></svg>

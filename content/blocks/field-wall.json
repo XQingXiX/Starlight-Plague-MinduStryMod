@@ -1,0 +1,9 @@
+{
+  "type": "starlight.world.blocks.FieldWall",
+  "category": "defense",
+  "size": 1,
+  "autotile": true,
+  "health": 1080,
+  "consumes": {"power": 0.16666667},
+  "requirements": ["stellar-flare-ore/6", "tungsten/6", "silicon/6"]
+}

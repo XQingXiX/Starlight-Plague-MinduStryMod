@@ -9,6 +9,10 @@ import mindustry.world.*;
 import static mindustry.Vars.*;
 
 public class DefenseCheck{
+    static boolean structure(Tile t){
+        return t.build!=null && !t.block().name.equals("starlight-astral-colossal-tree");
+    }
+
     static void check(boolean ok,String message){
         if(!ok)throw new AssertionError(message);
     }
@@ -47,6 +51,103 @@ public class DefenseCheck{
         }
     }
 
+    // With a reference map, preserve its ore layout, including deposits under former drills.
+    static void exportEmpty(Planet p,int id) throws Exception{
+        String number=String.format(java.util.Locale.ROOT,"%03d",id);
+        String file="Mortarian-"+number+"-T6.msav";
+        var out=new arc.files.Fi("frames/"+file);
+        var reference=new arc.files.Fi("reference/"+file);
+        var rules=state.rules;
+        rules.sector=null;
+        if(reference.exists()){
+            logic.reset();
+            editor.beginEdit(mindustry.io.MapIO.createMap(reference,true));
+        }
+        int n=world.width()*world.height();
+        var floors=new Block[n];
+        var blocks=new Block[n];
+        var overlays=new Block[n];
+        var ores=new java.util.HashSet<Block>();
+        int spawns=0;
+        for(var t:world.tiles){
+            floors[t.array()]=t.floor();
+            blocks[t.array()]=!structure(t)?t.block():Blocks.air;
+            overlays[t.array()]=t.overlay();
+            if(t.overlay()==Blocks.spawn)spawns++;
+            if(t.drop()!=null)ores.add(t.overlay());
+        }
+        check(ores.size()==6 && spawns>0,"missing ore or spawn "+id);
+        for(var t:world.tiles)if(structure(t) && t.isCenter())t.setAir();
+        state.rules=rules;
+        String title="T6 毁灭以上 · 莫塔里安 "+number;
+        var tags=arc.struct.StringMap.of("name",title,"description",title+" ｜ 威胁值 1.20",
+            "rules",mindustry.io.JsonIO.write(rules));
+        mindustry.io.MapIO.writeMap(out,new mindustry.maps.Map(out,world.width(),world.height(),tags,true));
+        logic.reset();
+        var map=mindustry.io.MapIO.createMap(out,true);
+        check(map.name().equals(title) && map.rules().planet==p && !map.rules().attackMode,"metadata");
+        editor.beginEdit(map);
+        for(var t:world.tiles){
+            int i=t.array();
+            check(!structure(t) && floors[i]==t.floor() && blocks[i]==t.block() && overlays[i]==t.overlay(),"changed tile "+t);
+        }
+        Log.info("FORT @ no buildings, @ ore types, @ tiles verified",id,ores.size(),n);
+    }
+
+    static boolean exportOres(int id,int tier) throws Exception{
+        String file=String.format(java.util.Locale.ROOT,"Mortarian-%03d-T%d.msav",id,tier);
+        var ref=new arc.files.Fi("reference/"+file);
+        if(!ref.exists())return false;
+        var out=new arc.files.Fi("frames/"+file);
+        var map=mindustry.io.MapIO.createMap(ref,true);
+        check(map.width==world.width() && map.height==world.height(),"size "+file);
+        int n=map.width*map.height;
+        var generated=new Block[n];
+        for(var t:world.tiles)if(t.drop()!=null)generated[t.array()]=t.overlay();
+        logic.reset();
+        editor.beginEdit(map);
+        state.rules=map.rules();
+        String raw=map.tags.get("genfilters","");
+        if(!raw.isEmpty()){
+            var filters=maps.readFilters(raw);
+            filters.removeAll(f->f instanceof mindustry.maps.filters.OreFilter);
+            map.tags.put("genfilters",mindustry.io.JsonIO.write(filters));
+        }
+        var blocks=new Block[n];
+        var floors=new Block[n];
+        var overlays=new Block[n];
+        var teams=new int[n];
+        int added=0, buildings=0;
+        for(var t:world.tiles){
+            int i=t.array();
+            blocks[i]=t.block();
+            floors[i]=t.floor();
+            teams[i]=t.team().id;
+            if(structure(t) && t.isCenter())buildings++;
+            if(generated[i]!=null && t.overlay()==Blocks.air && t.block()==Blocks.air && !t.floor().isLiquid){
+                t.setOverlay(generated[i]);
+                added++;
+            }
+            overlays[i]=t.overlay();
+        }
+        mindustry.io.MapIO.writeMap(out,new mindustry.maps.Map(out,map.width,map.height,map.tags,true));
+        logic.reset();
+        var saved=mindustry.io.MapIO.createMap(out,true);
+        check(saved.name().equals(map.name()) && saved.rules().planet==map.rules().planet,"metadata "+file);
+        check(saved.tags.get("genfilters","").equals(map.tags.get("genfilters","")),"filters "+file);
+        editor.beginEdit(saved);
+        var ores=new java.util.HashSet<Block>();
+        for(var t:world.tiles){
+            int i=t.array();
+            check(blocks[i]==t.block() && floors[i]==t.floor() && teams[i]==t.team().id
+                && overlays[i]==t.overlay(),"changed tile "+t);
+            if(t.drop()!=null)ores.add(t.overlay());
+        }
+        check(ores.size()==Math.min(6,tier+2),"minerals "+file);
+        Log.info("FORT ores @ types @ added @ buildings @",file,ores.size(),added,buildings);
+        return true;
+    }
+
     static void start(){
         try{
             var p=content.planet("starlight-mortarian");
@@ -62,12 +163,19 @@ public class DefenseCheck{
                 logic.reset();
                 world.loadSector(sector,new WorldParams());
                 check(!state.rules.attackMode && state.rules.winWave>0,"objective "+sector.id);
+                for(var t:world.tiles)check(!structure(t) || t.build==state.rules.defaultTeam.core(),"unexpected base "+t);
+                if(level==5)exportEmpty(p,sector.id);
+                if(level==5 || exportOres(sector.id,level+1)){
+                    logic.reset();
+                    world.loadSector(sector,new WorldParams());
+                }
+                for(var t:world.tiles)if(t.drop()!=null)t.clearOverlay();
                 var core=state.rules.defaultTeam.core();
                 check(core!=null && state.rules.waveTeam.core()==null,"cores");
                 core.tile.setAir();
                 for(var t:world.tiles){
                     if(t.overlay()==Blocks.spawn)t.clearOverlay();
-                    check(t.build==null && t.drop()==null && t.overlay()==Blocks.air,"non-terrain "+t);
+                    check(!structure(t) && t.drop()==null && t.overlay()==Blocks.air,"non-terrain "+t);
                 }
                 String name=String.format(java.util.Locale.ROOT,"Terrain-%d-%03d",level+1,sector.id);
                 var out=new arc.files.Fi("frames/"+name+".msav");
@@ -78,7 +186,7 @@ public class DefenseCheck{
                 mindustry.io.MapIO.writeMap(out,new mindustry.maps.Map(out,world.width(),world.height(),tags,true));
                 logic.reset();
                 editor.beginEdit(mindustry.io.MapIO.createMap(out,true));
-                for(var t:world.tiles) check(t.build==null && t.drop()==null && t.overlay()==Blocks.air,"roundtrip "+t);
+                for(var t:world.tiles) check(!structure(t) && t.drop()==null && t.overlay()==Blocks.air,"roundtrip "+t);
                 Log.info("FORT terrain @ threat @",sector.id,sector.threat);
             }
             for(int n:counts)check(n==5,"base coverage");

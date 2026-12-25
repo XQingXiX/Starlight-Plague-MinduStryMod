@@ -8,6 +8,8 @@ import mindustry.content.Fx;
 import mindustry.entities.Units;
 import mindustry.entities.abilities.Ability;
 import mindustry.gen.Call;
+import mindustry.gen.Building;
+import starlight.world.blocks.InterceptionNet;
 import mindustry.gen.Healthc;
 import mindustry.gen.Unit;
 import mindustry.graphics.Pal;
@@ -43,7 +45,9 @@ final class AssaultLightning extends Ability{
         Vec2 end = new Vec2(unit.x, unit.y - 18f);
         if(target instanceof Healthc victim){
             end.set(target);
-            victim.damage(damage * unit.damageMultiplier() * Vars.state.rules.unitDamage(unit.team));
+            if(victim instanceof Building wall && wall.block instanceof InterceptionNet && AstralUnits.isPolluted(unit)){
+                wall.damage(Vars.state.rules.blockHealth(wall.team));
+            }else victim.damage(damage * unit.damageMultiplier() * Vars.state.rules.unitDamage(unit.team));
         }
         // Call.effect only sends packets. Single-player and the host render locally.
         Fx.chainLightning.at(unit.x, unit.y, 0f, Pal.lancerLaser, end);

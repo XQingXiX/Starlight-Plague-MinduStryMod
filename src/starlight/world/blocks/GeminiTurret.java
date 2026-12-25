@@ -281,7 +281,7 @@ public class GeminiTurret extends BaseTurret{
             if(!headless){
                 float mx = bx + Angles.trnsx(aim, railLength), my = by + Angles.trnsy(aim, railLength);
                 beam.shootEffect.at(mx, my, aim, GOLD);
-                Sounds.shootLaser.at(mx, my, .84f, .95f);
+                Sounds.shootOmura.at(mx, my, .93f, .85f);
                 Effect.shake(3f, 9f, mx, my);
             }
         }

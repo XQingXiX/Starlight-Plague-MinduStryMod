@@ -1,6 +1,8 @@
 package starlight;
 
 import arc.Core;
+import arc.Events;
+import mindustry.game.EventType;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
 import arc.graphics.Color;
@@ -38,6 +40,28 @@ public class BlightMat extends Block{
         buildVisibility = BuildVisibility.hidden;
         buildType = MatBuild::new;
         colony = new BlightColony(this);
+        // Pre-change fires for each occupied tile, including the corners of large nests.
+        Events.on(EventType.TilePreChangeEvent.class, e -> {
+            if(colony.tissue(e.tile.block())) wakeAround(e.tile);
+        });
+        Events.on(EventType.BuildTeamChangeEvent.class, e -> {
+            if(colony.tissue(e.build.block)) e.build.tile.getLinkedTiles(this::wakeAround);
+        });
+    }
+
+    private void wakeAround(Tile changed){
+        for(var dir : Geometry.d8){
+            Tile neighbor = changed.nearby(dir);
+            if(neighbor != null && neighbor.build instanceof MatBuild patch) patch.enclosed = false;
+        }
+    }
+
+    private boolean surrounded(Tile center){
+        for(var dir : Geometry.d8){
+            Tile next = center.nearby(dir);
+            if(next == null || !colony.tissue(next.block()) || next.team() != center.team()) return false;
+        }
+        return true;
     }
 
     // A planet restriction applies only to the initial wild patch, never to spread.
@@ -159,6 +183,8 @@ public class BlightMat extends Block{
     }
 
     public class MatBuild extends Building{
+        // Derived from the live neighborhood. Never persist across a load.
+        private boolean enclosed;
         private float elapsed;
         private int seconds;
         private float born = Float.NEGATIVE_INFINITY;
@@ -190,13 +216,18 @@ public class BlightMat extends Block{
 
         @Override
         public void updateTile(){
-            if(net.client() || isPayload()) return;
+            if(enclosed || net.client() || isPayload()) return;
             elapsed += Time.delta;
             while(elapsed >= 60f){
                 elapsed -= 60f;
+                if(surrounded(tile)){
+                    enclosed = true;
+                    elapsed = 0f;
+                    return;
+                }
                 seconds = (seconds+1)%10;
                 colony.spread(this,seconds%2==0);
-                if(seconds%5==0 && colony.form(this)) return;
+                if(seconds%5==0 && !surrounded(tile) && colony.formFromEdge(this)) return;
             }
         }
 
@@ -242,6 +273,7 @@ public class BlightMat extends Block{
         public void read(Reads r, byte revision){
             super.read(r, revision);
             born = Float.NEGATIVE_INFINITY;
+            enclosed = false;
             elapsed = r.f();
             seconds = revision >= 1 ? r.b() : 0;
         }

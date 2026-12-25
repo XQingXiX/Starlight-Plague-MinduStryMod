@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
+<polygon fill="#162944" points="-16 -16 16 -16 16 -16 16 16 16 16 -16 16 -16 16 -16 -16"/>
+<g transform="translate(-49 4)"><polygon fill="#12243d" points="0 9 12 4 29 5 45 0 39 6 23 10 9 9"/>
+</g><g transform="translate(-46 -13)"><polygon fill="#12243d" points="0 9 12 4 23 5 39 0 33 6 17 10 9 9"/>
+</g><g transform="translate(-67 14)"><polygon fill="#12243d" points="0 9 12 4 47 5 63 0 57 6 41 10 9 9"/>
+</g><g transform="translate(-45 -27)"><polygon fill="#12243d" points="0 9 12 4 44 5 60 0 54 6 38 10 9 9"/>
+</g><g transform="translate(-51 -10)"><polyline points="0.0,5.0 10.8,5.0 19.4,1.0 31.8,2.0 43.0,0.0" fill="none" stroke="#1b324f" stroke-width="3" stroke-linejoin="bevel"/><polyline points="10.8,5.0 19.4,1.0 31.8,2.0 43.0,0.0" fill="none" stroke="#203e5c" stroke-width="1" stroke-linejoin="bevel"/><polyline points="10.8,5.0 19.4,1.0" fill="none" stroke="#315570" stroke-width="1.2" stroke-linejoin="bevel"/></g><g transform="translate(-55 14)"><polyline points="0.0,5.0 10.2,5.0 18.4,1.0 30.3,2.0 41.0,0.0" fill="none" stroke="#1b324f" stroke-width="3" stroke-linejoin="bevel"/><polyline points="10.2,5.0 18.4,1.0 30.3,2.0 41.0,0.0" fill="none" stroke="#203e5c" stroke-width="1" stroke-linejoin="bevel"/></g></svg>
