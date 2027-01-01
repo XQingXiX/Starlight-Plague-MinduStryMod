@@ -249,7 +249,6 @@ blade=repeat(tooth,3)+ring('27273c',4)+ring('796780',3)+ring('f57258',2)+ring('f
 save('mat-harvester-bed',24,deck)
 save('mat-harvester-blade',10,blade)
 save('mat-harvester',24,deck+repeat(at(0,-12,blade),3))
-save('spore-sprayer',16,utility_body(16)+repeat(turn(plate(-3,-17,6,9,1)+box(teal,-2,-16,4,3),45))+ring(K,9)+ring(fold,7)+ring(teal,5)+ring(abyss,4)+ring(G,2))
 b=utility_body(32,G)+ring(S,27)+ring(abyss,25)+ring(fold,22)+ring(skin,19)
 b+=repeat(at(0,-23,bud(0,0,5,teal)),8)+ring(abyss,15)+ring(cap,13)+ring(G,10)+ring(Y,7)
 save('myco-reactor',32,b)

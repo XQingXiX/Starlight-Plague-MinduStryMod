@@ -72,6 +72,7 @@ public class StarlightTechTree{
             casting.objectives.add(new Research(find("starlight-lumina")));
             var ingot = node(planet, casting, "starlight-flare-alloy");
             transport(ingot, "starlight-flare-relay");
+            transport(ingot, "starlight-flare-battery");
             transport(ingot, "starlight-gravity-stack-belt");
             transport(ingot, "starlight-wormhole");
             node(planet, ingot, "starlight-flare-drill", "starlight-stellar-flare-ore/150",
@@ -94,7 +95,8 @@ public class StarlightTechTree{
             transport(conduit, "starlight-star-armored-conduit");
             transport(transport(conduit, "starlight-star-liquid-junction"), "starlight-star-liquid-bridge");
             var splitter = transport(conduit, "starlight-star-liquid-router");
-            transport(transport(splitter, "starlight-star-liquid-container"), "starlight-star-liquid-tank");
+            var tank = transport(transport(splitter, "starlight-star-liquid-container"), "starlight-star-liquid-tank");
+            transport(tank, "starlight-particle-field-emitter");
 
             TechNode harvester = node(planet, root, "starlight-dust-harvester",
                 "starlight-pyrite/200", "starlight-solid-water/150", "graphite/75");
@@ -261,7 +263,6 @@ public class StarlightTechTree{
         transport(sap,"starlight-miasma");
         var purge=node(planet, transport(spores,"starlight-purge-mixer"),"starlight-purge-fluid");
         transport(purge,"starlight-purge-mist");
-        transport(spores,"starlight-spore-sprayer");
     }
 
     private static void oreSynthesis(TechNode ore, String id){

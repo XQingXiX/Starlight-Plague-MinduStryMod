@@ -11,13 +11,13 @@ import mindustry.world.blocks.defense.MendProjector;
 import static mindustry.Vars.*;
 
 public class CompactMender extends MendProjector{
-    private static final int reach=2;
+    private static final int reach=5;
 
     public CompactMender(String name){
         super(name);
         hasItems=hasLiquids=false;
         liquidCapacity=0;
-        range=(reach+.5f)*tilesize;
+        range=reach*tilesize;
         buildType=CompactBuild::new;
     }
 
@@ -27,14 +27,14 @@ public class CompactMender extends MendProjector{
     }
 
     @Override public void drawPlace(int x,int y,int rotation,boolean valid){
-        Drawf.dashSquare(baseColor,x*tilesize,y*tilesize,range*2);
+        Drawf.dashCircle(x*tilesize,y*tilesize,range,baseColor);
     }
 
     public class CompactBuild extends MendBuild{
         private final Seq<Building> repaired=new Seq<>();
 
         @Override public void drawSelect(){
-            Drawf.dashSquare(baseColor,x,y,range*2);
+            Drawf.dashCircle(x,y,range,baseColor);
         }
 
         @Override public void updateTile(){
@@ -44,8 +44,9 @@ public class CompactMender extends MendProjector{
             charge+=edelta();
             if(charge<reload)return;
             charge%=reload;
-            // All four corners count. A building overlapping several tiles gets one pulse.
+            // Count each multi-tile building once when any occupied tile falls in the disk.
             for(int dx=-reach;dx<=reach;dx++)for(int dy=-reach;dy<=reach;dy++){
+                if(dx*dx+dy*dy>reach*reach)continue;
                 Building b=world.build(tile.x+dx,tile.y+dy);
                 if(b==null || b.team!=team || !b.damaged() || b.isHealSuppressed() || repaired.contains(b,true))continue;
                 repaired.add(b);

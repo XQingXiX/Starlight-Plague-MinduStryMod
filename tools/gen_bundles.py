@@ -8,6 +8,10 @@ BUNDLES = ROOT / "bundles"
 BUNDLES.mkdir(exist_ok=True)
 
 EN = {
+    "block.starlight-flare-battery.name": "Flare Energy Array",
+    "block.starlight-flare-battery.description": "Stores up to 1,000,000 power. The cell lights indicate its charge.",
+    "block.starlight-particle-field-emitter.name": "Particle Field Emitter",
+    "block.starlight-particle-field-emitter.description": "Feed one liquid through a conduit. Tap to link compatible factories or other emitters. Tap the emitter again to auto-link or clear its links. Red channels carry particles matching the liquid. Each link transfers up to 120 units/s.",
     "block.starlight-gravity-stack-belt.name": "Gravity Stack Conveyor",
     "block.starlight-gravity-stack-belt.description": "Loads 32 identical items per stack. Moves stacks at gravity belt speed and distributes items at the end. Full throughput: 240 items per second.",
     "block.starlight-flare-relay.name": "Pulse Relay",
@@ -138,9 +142,9 @@ EN = {
     "item.starlight-living-hypha.name": "Living Hyphae",
     "item.starlight-living-hypha.description": "Self-repairing strands woven from fungal mass and lumen fiber.",
     "liquid.starlight-eclipse-sap.name": "Fungal Cell Fluid",
-    "liquid.starlight-eclipse-sap.description": "Feeds spore sprayers and Miasma turrets.",
+    "liquid.starlight-eclipse-sap.description": "Feeds Miasma turrets.",
     "liquid.starlight-purge-fluid.name": "Purging Fluid",
-    "liquid.starlight-purge-fluid.description": "Powers spore sprayers and Cleansing Mist turrets.",
+    "liquid.starlight-purge-fluid.description": "Powers Cleansing Mist turrets.",
     "block.starlight-spore-inducer.name": "Spore Inducer",
     "block.starlight-spore-inducer.description": "Uses heat from nova slag to form dormant spores from dust and water.",
     "block.starlight-tissue-vat.name": "Fungal Culture Vat",
@@ -148,7 +152,7 @@ EN = {
     "block.starlight-hypha-loom.name": "Hypha Loom",
     "block.starlight-hypha-loom.description": "Weaves fungal mass and lumen fiber into living hyphae.",
     "block.starlight-sap-extractor.name": "Fungal Cell Fluid Extractor",
-    "block.starlight-sap-extractor.description": "Presses fungal cell fluid from fungal mass for spore sprayers.",
+    "block.starlight-sap-extractor.description": "Presses fungal cell fluid from fungal mass for Miasma turrets.",
     "block.starlight-tissue-recycler.name": "Fungal Recycler",
     "block.starlight-tissue-recycler.description": "Reclaims 3 silicon, 3 graphite and 1 tungsten from 6 fungal mass.",
     "block.starlight-purge-mixer.name": "Inhibitor Mixer",
@@ -179,8 +183,6 @@ EN = {
     "block.starlight-miasma.description": "Condenses 60 units of fungal cell fluid into a drifting cloud with a 5-tile radius. Range is 110 tiles. Enemy units and buildings touched by the mist take 300 damage per second for 30 seconds. Further clouds refresh the duration.",
     "status.starlight-erosion.name": "Erosion",
     "status.starlight-erosion.description": "Deals 300 damage per second for 30 seconds. Does not stack.",
-    "block.starlight-spore-sprayer.name": "Spore Sprayer",
-    "block.starlight-spore-sprayer.description": "Sprays within 7 tiles. Fungal cell fluid marks hostile units. Purging fluid suppresses hostile growth and wears down enemy mats. Use one fluid at a time.",
     "block.starlight-cultivated-mat.name": "Cultivated Mat",
     "block.starlight-cultivated-mat.description": "Spreads twice as often as wild mats on empty land. Never converts buildings or grows factories or defense nodes.",
     "block.starlight-star-smelter.name": "Lumina Synthesizer",
@@ -225,6 +227,10 @@ EN = {
 }
 
 ZH = {
+    "block.starlight-flare-battery.name": "炫星储能阵列",
+    "block.starlight-flare-battery.description": "储存 100 万电力。电芯亮度随蓄电量变化。",
+    "block.starlight-particle-field-emitter.name": "粒子场发射器",
+    "block.starlight-particle-field-emitter.description": "用导管输入一种液体。选中后点击工厂或其他发射器建立或断开连接。再次点击自身可自动连接或清空连线。每条红色光道每秒最多输送 120 单位液体，粒子颜色表示正在输送的液体。配方不符时停止输送。",
     "block.starlight-gravity-stack-belt.name": "引力堆叠传送带",
     "block.starlight-gravity-stack-belt.description": "每盘装满 32 件同类物品后，以引力带的速度整盘运输，在末端分流卸货。满载时每秒输送 240 件。",
     "block.starlight-flare-relay.name": "脉冲中继站",
@@ -355,9 +361,9 @@ ZH = {
     "item.starlight-living-hypha.name": "活性菌丝",
     "item.starlight-living-hypha.description": "将菌质与流明纤维编织成的自愈材料。",
     "liquid.starlight-eclipse-sap.name": "真菌细胞液",
-    "liquid.starlight-eclipse-sap.description": "可供星蚀喷洒器施加星蚀，或供蚀雾炮台凝聚侵蚀性雾团。",
+    "liquid.starlight-eclipse-sap.description": "供蚀雾炮台凝聚侵蚀性雾团。",
     "liquid.starlight-purge-fluid.name": "净蚀液",
-    "liquid.starlight-purge-fluid.description": "为星蚀喷洒器和净雾炮台提供净化介质。",
+    "liquid.starlight-purge-fluid.description": "为净雾炮台提供净化介质。",
     "block.starlight-spore-inducer.name": "孢子诱导器",
     "block.starlight-spore-inducer.description": "利用新星熔渣的热量，在水中诱导凋星微尘形成休眠孢子。",
     "block.starlight-tissue-vat.name": "菌质培养舱",
@@ -365,7 +371,7 @@ ZH = {
     "block.starlight-hypha-loom.name": "菌丝编织机",
     "block.starlight-hypha-loom.description": "将菌质与流明纤维交错编成活性菌丝。",
     "block.starlight-sap-extractor.name": "真菌细胞液提取器",
-    "block.starlight-sap-extractor.description": "从菌质中压榨真菌细胞液，供应星蚀喷洒器。",
+    "block.starlight-sap-extractor.description": "从菌质中压榨真菌细胞液，供应蚀雾炮台。",
     "block.starlight-tissue-recycler.name": "菌质分解器",
     "block.starlight-tissue-recycler.description": "每批分解 6 菌质，回收 3 硅、3 石墨和 1 钨。",
     "block.starlight-purge-mixer.name": "抑制剂合成厂",
@@ -396,8 +402,6 @@ ZH = {
     "block.starlight-miasma.description": "射程 110 格。每发消耗 60 真菌细胞液，在炮口凝聚出半径 5 格的雾团，向敌人飘移。接触雾气的敌方单位与建筑每秒受到 300 点侵蚀伤害，持续 30 秒。再次命中刷新持续时间。",
     "status.starlight-erosion.name": "侵蚀",
     "status.starlight-erosion.description": "每秒受到 300 点伤害，持续 30 秒。重复施加刷新时间，伤害不叠加。",
-    "block.starlight-spore-sprayer.name": "星蚀喷洒器",
-    "block.starlight-spore-sprayer.description": "半径 7 格。通入真菌细胞液对敌方单位施加星蚀。通入净蚀液抑制敌方菌群扩张，逐步清除普通菌毯。两种液体分开使用。",
     "block.starlight-cultivated-mat.name": "人工菌毯",
     "block.starlight-cultivated-mat.description": "每秒尝试向空地扩散一次，频率为普通菌毯的两倍。可收割，不会同化建筑，也不会生成工厂或防御节点。",
     "block.starlight-star-smelter.name": "辉合成器",
@@ -489,12 +493,12 @@ for key, zh, en in [
     EN[f"block.starlight-astral-prop-{key}.name"] = en
     ZH[f"block.starlight-astral-prop-{key}.name"] = zh
 
-EN["block.starlight-compact-mender.name"] = "Compact Mender"
-ZH["block.starlight-compact-mender.name"] = "小型修理器"
-EN["block.starlight-compact-mender.description"] = "Repairs 6% of allied building health every 3 seconds in a centered 5×5 square. Requires only power."
-ZH["block.starlight-compact-mender.description"] = "每 3 秒为自身周围 5×5 格方形区域内的友方建筑恢复 6% 最大生命值。仅需供电。"
-EN["block.starlight-compact-shield.name"] = "Compact Shield"
-ZH["block.starlight-compact-shield.name"] = "小型护盾"
+EN["block.starlight-compact-mender.name"] = "Small Regeneration Node"
+ZH["block.starlight-compact-mender.name"] = "小型再生节点"
+EN["block.starlight-compact-mender.description"] = "Repairs 6% of allied building health every 3 seconds within a 5-tile radius. Requires only power."
+ZH["block.starlight-compact-mender.description"] = "每 3 秒为半径 5 格内的友方建筑恢复 6% 最大生命值。仅需供电。"
+EN["block.starlight-compact-shield.name"] = "Troposphere"
+ZH["block.starlight-compact-shield.name"] = "对流层"
 EN["block.starlight-compact-shield.description"] = "Projects a 600-point hexagonal shield with a radius of 6 tiles. Requires only power."
 ZH["block.starlight-compact-shield.description"] = "投射半径 6 格的六边形护盾，耐久 600。仅需供电。"
 EN["block.starlight-field-wall.name"] = "Micro Force Wall"

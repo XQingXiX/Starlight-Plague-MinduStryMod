@@ -1,32 +1,31 @@
-"""One-tile field equipment. Separate emissive masks for the vanilla projector renderers."""
-from gen_block_sprites import save, repeat, box, poly, ring, K, D, S, M, L, H, W
+"""One-tile projectors. Projector top layers are tinted by the engine."""
+from gen_block_sprites import box, poly, ring, facet, turn, repeat, save, W
 
-def housing(accent):
-    jaw=(poly(D,-12,-14,-7,-16,7,-16,12,-14,7,-9,-7,-9)
-        +poly(M,-11,-14,-8,-16,8,-16,11,-14,7,-11,-7,-11)
-        +poly(L,-10,-14,-7,-16,6,-16,4,-14)
-        +box(K,-5,-16,10,5,1)+box(accent,-3,-15,6,2)
-        +poly(S,-16,-10,-10,-16,-6,-12,-12,-6)
-        +poly(L,-15,-10,-10,-15,-8,-13,-13,-8)
-        +poly(H,-15,-10,-10,-15,-11,-12)
-        +poly('bd8448',-13,-9,-9,-13,-8,-11,-11,-8)
-        +poly('ffda86',-13,-10,-10,-13,-9,-12,-12,-9))
-    return box(K,-16,-16,32,32,4)+repeat(jaw)+ring(K,10)
+deep,side,steel,lit='4a4b53 6e7080 989aa4 b0b9c0'.split()
+brass,pyrite,glint='b67e41 e6b158 ffdb82'.split()
+ice,blue,crystal='bce9f5 6faccb 6ce0ea'.split()
+rim=(lit,'c8d3dc',lit,steel,side,deep,side,steel)
+base=box(side,-16,-16,32,32)+poly(lit,-16,-16,16,-16,16,16)+box(steel,-12,-12,24,24,4)
 
-def cross(c):
-    return box(c,-2,-7,4,14)+box(c,-7,-2,14,4)
+# Recessed split bearing and two oblique jaws, with ice-blue repair lenses.
+mender=base+ring(deep,12)+facet(12,9,(side,deep,side,steel,lit,steel,lit,steel))
+mender+=ring(steel,7)+facet(7,4,rim)+ring(blue,4)+ring(ice,3)
+for i in range(2):
+    shoe=poly(brass,-16,-7,-7,-16,1,-16,-5,-10,-10,-5,-16,1)
+    shoe+=poly(pyrite,-16,-7,-7,-16,-2,-16,-16,-2)
+    shoe+=poly(glint,-16,-7,-7,-16,-5,-16,-16,-5)
+    mender+=turn(shoe,180*i)
+lens=poly(ice,5,-16,12,-16,16,-12,16,-5,12,-5,12,-9,9,-12,5,-12)
+save('compact-mender',16,mender+repeat(lens,2),32)
+save('compact-mender-top',16,ring(W,3)+repeat(lens,2),32)
 
-mender=(housing('79dec0')+ring('26564e',9)+ring('367f6b',8)+ring('193f3e',7)
-        +cross('84eec2')+box('d0ffda',-2,-5,2,7)+box('d0ffda',-6,-2,12,2))
-save('compact-mender',16,mender,32)
-save('compact-mender-top',16,cross(W)+repeat(box(W,-3,-15,6,2)),32)
-
-def hexagon(c,r):
-    return poly(c,0,-r,.87*r,-.5*r,.87*r,.5*r,0,r,-.87*r,.5*r,-.87*r,-.5*r)
-
-shield=(housing('68baf4')+hexagon('3374af',11)+hexagon('87dbff',10)+hexagon('263650',8)
-        +poly('3676ae',0,-6,5,-3,5,2,0,7,-5,2,-5,-3)
-        +poly('5cbaf7',0,-6,5,-3,0,0,-5,-3)+poly('a1edff',-5,-3,0,0,0,6,-5,2)
-        +poly('defaff',0,-6,3,-4,-2,-2,-5,-3))
+# Four separated vanes surround a luminous crystal, without a painted badge.
+shield=base+ring(deep,13)+facet(13,10,rim)+ring(side,8)+ring(deep,6)
+for i in range(4):
+    band=poly(glint if i<2 else pyrite,-6,-16,6,-16,3,-12,-3,-12)
+    band+=poly(pyrite if i<2 else brass,-3,-12,3,-12,2,-10,-2,-10)
+    shield+=turn(band,90*i)
+arc=poly(crystal,-4,-8,4,-8,3,-6,-3,-6)
+shield+=repeat(arc)+ring(crystal,4)+poly(ice,-4,-2,-2,-4,2,-4,4,-2,0,0,-4,1)
 save('compact-shield',16,shield,32)
-save('compact-shield-top',16,hexagon(W,9)+repeat(box(W,-3,-15,6,2)),32)
+save('compact-shield-top',16,repeat(arc)+ring(W,2),32)

@@ -481,7 +481,7 @@ public class Preview extends mindustry.mod.Mod{
  }
  static final String[] tungstenLine={"dust-compressor","lumen-spinner","gel-mixer","lumen-grower","alloy-mill"};
  static final String[] mycoLine={"spore-inducer","tissue-vat","hypha-loom","sap-extractor","tissue-recycler","purge-mixer",
-     "culture-bed","mat-harvester","myco-reactor","hypha-wall","spore-sprayer"};
+     "culture-bed","mat-harvester","myco-reactor","hypha-wall"};
  void checkMiasma(){
    float clock=Time.time;
    var site=world.tile(40,90);
@@ -842,15 +842,7 @@ public class Preview extends mindustry.mod.Mod{
      Log.info("PASS HARVEST sandbox, power, storage and reach");
    }finally{state.rules=savedRules;}
    site.setAir();node.setAir();friendly.setAir();
-   site.setBlock(content.block("starlight-spore-sprayer"),Team.sharded);
-   var spray=site.build;
-   enemy.setBlock(wild,Team.crux);
-   check(spray.acceptLiquid(spray,sap) && spray.acceptLiquid(spray,purge) && !spray.acceptLiquid(spray,Liquids.water),"spray filter");
-   spray.liquids.add(purge,15);
-   check(!spray.acceptLiquid(spray,sap),"mixed spray");
-   for(int i=0;i<65;i++){spray.power.status=1;spray.update();}
-   check(enemy.build.health<enemy.build.maxHealth && enemy.build.isHealSuppressed(),"purge field");
-   site.setAir();enemy.setAir();
+   check(content.block("starlight-spore-sprayer")==null,"retired spore sprayer");
    var wall=content.block("starlight-hypha-wall");
    site.setBlock(wall,Team.sharded);site.nearby(1,0).setBlock(wall,Team.sharded);
    var w=site.build;
@@ -886,7 +878,7 @@ public class Preview extends mindustry.mod.Mod{
    reactor.update();
    check(reactor.getPowerProduction()==0,"reactor dry stop");
    site.setAir();
-   Log.info("PASS MYCO harvest, spray, regeneration, power");
+   Log.info("PASS MYCO harvest, regeneration, power");
  }
  void checkTungstenGuns(){
    float saved=Time.time;
@@ -1540,7 +1532,7 @@ public class Preview extends mindustry.mod.Mod{
    }
    site.setBlock(content.block("starlight-compact-mender"),Team.sharded);
    var m=(mindustry.world.blocks.defense.MendProjector.MendBuild)site.build;
-   var targets=new Tile[]{world.tile(28,28),world.tile(31,31),world.tile(33,30),world.tile(28,32)};
+   var targets=new Tile[]{world.tile(27,26),world.tile(31,31),world.tile(35,30),world.tile(28,32),world.tile(34,34),world.tile(35,31),world.tile(24,30)};
    for(int i=0;i<targets.length;i++){
      targets[i].setBlock(i==1?Blocks.thoriumWallLarge:Blocks.thoriumWall,i==3?Team.crux:Team.sharded);
      targets[i].build.health=100;
@@ -1553,7 +1545,7 @@ public class Preview extends mindustry.mod.Mod{
    for(int n=0;n<180;n++){m.updateConsumption();m.updateTile();}
    for(int i=0;i<targets.length;i++){
      var b=targets[i].build;
-     check(Math.abs(b.health-100-(i<2?.06f*b.maxHealth:0))<.01f,"square repair "+i+" "+b.health);
+     check(Math.abs(b.health-100-(i<3?.06f*b.maxHealth:0))<.01f,"circular repair "+i+" "+b.health);
      targets[i].setAir();
    }
    site.setAir();
@@ -1582,6 +1574,13 @@ public class Preview extends mindustry.mod.Mod{
  void checkRegeneration(){
    var site=world.tile(30,30);
    checkCompactSupport();
+   var array=content.block("starlight-flare-battery");
+   check(array.size==6 && array.consPower.buffered && array.consPower.capacity==1000000f,"storage array");
+   for(var p:new mindustry.type.Planet[]{Planets.serpulo,Planets.erekir,content.planet("starlight-mortarian")}){
+     int[] links={0};
+     p.techTree.each(n->{if(n.content==array && n.parent.content==content.item("starlight-flare-alloy"))links[0]++;});
+     check(links[0]==1 && array.shownPlanets.contains(p),"array research "+p);
+   }
    var projector=(mindustry.world.blocks.defense.MendProjector)content.block("starlight-star-mender");
    site.setBlock(projector,Team.sharded);
    var node=(mindustry.world.blocks.defense.MendProjector.MendBuild)site.build;
@@ -4620,6 +4619,48 @@ public class Preview extends mindustry.mod.Mod{
             live.draw();
           }
         }
+      }else if(frame>=3 && "particle-field".equals(System.getProperty("tankPreview"))){
+        Draw.proj(128,336,160,90);
+        mindustry.core.Renderer.laserOpacity=1;
+        var emitter=content.block("starlight-particle-field-emitter");
+        var feed=world.tile(19,50);
+        var middle=world.tile(26,48);
+        var second=world.tile(19,44);
+        var refinery=world.tile(33,50);
+        var smelter=world.tile(33,44);
+        if(frame==3){
+          check(emitter.region.found() && emitter.region.width==64 && emitter.configurable,"emitter icon and links");
+          for(var planet:new mindustry.type.Planet[]{Planets.serpulo,Planets.erekir,content.planet("starlight-mortarian")}){
+            int[] count={0};
+            planet.techTree.each(n->{if(n.content==emitter && n.parent.content==fluid("liquid-tank"))count[0]++;});
+            check(count[0]==1 && emitter.shownPlanets.contains(planet),"emitter research "+planet);
+          }
+          for(var t:new Tile[]{feed,middle,second})t.setBlock(emitter,Team.sharded);
+          refinery.setBlock(content.block("starlight-star-refinery"),Team.sharded);
+          smelter.setBlock(content.block("starlight-star-smelter"),Team.sharded);
+          feed.build.liquids.add(Liquids.water,1f);
+          feed.build.onConfigureBuildTapped(feed.build);
+          var nearby=(arc.math.geom.Point2[])feed.build.config();
+          check(nearby.length>0,"auto-link");
+          for(var pt:nearby)check(world.build(feed.x+pt.x,feed.y+pt.y)!=smelter.build,"auto-link liquid filter");
+          feed.build.onConfigureBuildTapped(feed.build);
+          check(((arc.math.geom.Point2[])feed.build.config()).length==0,"clear links");
+          feed.build.onConfigureBuildTapped(middle.build);
+          middle.build.configured(null,refinery.pos());
+          second.build.configured(null,smelter.pos());
+        }
+        var fluid=content.liquid("starlight-lumina");
+        Time.time=frame-3;
+        feed.build.liquids.set(Liquids.water,100);
+        second.build.liquids.set(fluid,100);
+        refinery.build.liquids.clear();
+        smelter.build.liquids.clear();
+        for(var t:new Tile[]{feed,middle,second})t.build.updateTile();
+        check(refinery.build.liquids.get(Liquids.water)>0 && smelter.build.liquids.get(fluid)>0,"emitter delivery");
+        for(var t:new Tile[]{feed,middle,second,refinery,smelter}){
+          Draw.z(30);
+          t.build.draw();
+        }
       }else if(frame>=3 && "pulse".equals(System.getProperty("tankPreview"))){
         Draw.proj(128,336,208,117);
         Core.camera.position.set(232,394);
@@ -4662,6 +4703,21 @@ public class Preview extends mindustry.mod.Mod{
         // PowerNode caches its base in the map layer. The build draws links only.
         Draw.rect(relay.block().region,relay.build.x,relay.build.y);
         relay.build.draw();
+      }else if(frame>=3 && "storage-array".equals(System.getProperty("tankPreview"))){
+        Draw.proj(0,0,192,108);
+        for(int i=0;i<3;i++){
+          for(int k=0;k<2;k++){
+            var block=content.block(k==0?"starlight-star-battery":"starlight-flare-battery");
+            var cell=world.tile(125+i*9,30+k*9);
+            if(frame==3)cell.setBlock(block,Team.sharded);
+            var battery=cell.build;
+            battery.x=32+i*64;
+            battery.y=k==0?79:36;
+            battery.power.status=i*.5f;
+            Draw.z(30);
+            battery.draw();
+          }
+        }
       }else if(frame==3 && "compact".equals(System.getProperty("tankPreview"))){
         Draw.proj(160,393,80,45);
         for(int i=0;i<2;i++){

@@ -376,31 +376,61 @@ def wormhole():
     save('wormhole',32,repeat(key,8))
 
 def lumen_storage():
-    name='star-battery'
-    base=plate(-16,-16,32,32,2,(L,S,D))+box(K,-14,-14,28,28,4)
-    corner=poly(M,-15,-8,-15,-13,-13,-15,-6,-15,-6,-12,-11,-7)
-    corner+=poly(L,-15,-10,-15,-13,-13,-15,-7,-15,-7,-13,-12,-8)
-    corner+=poly(S,-13,-11,-11,-13,-8,-13,-12,-9)
-    base+=repeat(corner)
-    base+=repeat(box(D,-15,-6,3,12,1)+box(G,-16,-4,3,8,1)+box(Y,-16,-3,1,6),2)
-    # Grayscale facets multiply the native DrawPower charge tint.
-    power=preview=''
-    for x,w,h in [(-8.5,2.5,7),(0,4,10),(8.5,2.5,7)]:
-        a=h-w
-        cell=poly('82a6c4',x,-h,x+w,-a,x+w,a,x,h,x-w,a,x-w,-a)
-        cell+=poly('c5e9ff',x,-h,x,w-a,x,2,x-w,5,x-w,-a)
-        cell+=poly('51779c',x,w-a,x+w,-a,x+w,a,x,h)
-        cell+=poly('374e70',x-w,a,x,h,x+w,a,x,h-2*w)
-        cell+=poly(W,x,-h,x+w,-a,x,w-a,x-w,-a)
-        power+=cell
-        preview+=cell.replace(W,I).replace('c5e9ff',C).replace('82a6c4',B).replace('51779c','28506e')
-    cap=box(D,-6,-16,12,5,1)+box(M,-5,-16,10,3,1)
-    cap+=poly(R,-11,-9,-8,-12,8,-12,11,-9,8,-8,6,-10,-6,-10,-8,-8)
-    cap+=poly(G,-11,-10,-8,-13,8,-13,11,-10,8,-10,7,-11,-7,-11,-8,-10)
-    cap+=box(Y,-4,-14,8,3,1)+box(G,-3,-12,6,1)
-    save(name,16,base+preview)
-    save(name+'-power',16,power)
-    save(name+'-top',16,repeat(cap,2))
+    # Native Battery draws the charge mask between the casting and its rim.
+    bright,mid,low,recess='b0b9c0 989aa4 6e7080 4a4b53'.split()
+    for large in (False,True):
+        name='flare-battery' if large else 'star-battery'
+        r=96 if large else 32
+        cell='ffad60' if large else '86dbe9'
+        gold=('ffdc8b','f7b75d','db8f4b','a56138')
+        shell=box(mid,-r,-r,r*2,r*2)+poly(bright,-r,-r,r,-r,r,r)
+        shell+=poly(low,-r,-r,r,r,-r,r)
+        bevel=11 if large else 5
+        shell+=box(mid,bevel-r,bevel-r,(r-bevel)*2,(r-bevel)*2,bevel)
+        cap=''
+        for i in range(4):
+            lit=i<2
+            h,m,s=(gold[:3] if lit else gold[1:])
+            # Folded copper busbars flank each inlet and fan out to the banks.
+            for sign in (-1,1):
+                def strip(c,*xy):
+                    return poly(c,*(v*sign if j%2==0 else v for j,v in enumerate(xy)))
+                if large:
+                    part=strip(s,7,-96,22,-96,22,-81,44,-59,34,-49,7,-76)
+                    part+=strip(m,7,-96,22,-96,22,-85,46,-61,37,-52,7,-82)
+                    part+=strip(h,7,-96,13,-96,13,-84,40,-57,36,-53,7,-82)
+                else:
+                    part=strip(s,3,-32,10,-32,10,-26,16,-20,11,-15,3,-23)
+                    part+=strip(m,3,-32,10,-32,10,-28,17,-21,12,-16,3,-25)
+                    part+=strip(h,3,-32,6,-32,6,-27,14,-19,12,-17,3,-26)
+                cap+=turn(part,i*90)
+            if large:
+                # One continuous brace per corner, separate from both busbars.
+                shade=(bright,mid,low,mid)[i]
+                corner=poly(shade,29,-88,63,-88,88,-63,88,-29,78,-29,29,-78)
+                corner+=poly('c9d2dd' if i==0 else mid,29,-88,63,-88,88,-63,88,-56,56,-80,29,-80)
+                corner+=poly(recess,40,-78,54,-78,78,-54,78,-40)
+                corner+=poly('769fc6',48,-76,53,-76,76,-53,76,-48)
+                corner+=poly('b1dcf5',48,-76,53,-76,65,-64,60,-64)
+                cap+=turn(corner,90*i)
+        if large:
+            # Four banks of six cells around a larger, independently framed hub.
+            shell+=ring(low,70)+facet(70,62,(bright,'c7d0da',bright,mid,low,recess,low,mid))
+            shell+=ring(recess,62)
+            group=box('747a89',-25,-59,50,34,5)+box('9299a6',-23,-57,46,30,4)
+            group+=box('586173',-21,-55,42,28,4)
+            shell+=repeat(group)
+            cap+=repeat(box(recess,-5,-96,10,27)+box('7795b6',-3,-96,6,21))
+            shell+=ring(mid,24)+facet(24,19,(bright,'c7d0da',bright,mid,low,recess,low,mid))+ring(recess,18)
+            slots=[(x,y,6) for x in (-14,0,14) for y in (-48,-34)]
+            power=repeat(''.join(box(W,x-k,y-k,2*k,2*k,4) for x,y,k in slots))+ring(W,14)
+        else:
+            shell+=ring(low,22)+facet(22,18,(bright,'c9d0d8',bright,mid,low,recess,low,mid))+ring('787d8c',18)
+            shell+=ring(recess,15)
+            power=ring(W,6)+repeat(box(W,-3,-14,6,6,2))
+        save(name,r,shell+cap+power.replace(W,cell),2*r)
+        save(name+'-power',r,power,2*r)
+        save(name+'-top',r,cap,2*r)
 
 # stardust-collector is authored in art/stardust-collector/collector.aseprite.
 def blocks():

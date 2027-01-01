@@ -1,0 +1,18 @@
+{
+  "type": "Battery",
+  "size": 6,
+  "health": 4800,
+  "category": "power",
+  "requirements": [
+    "tungsten/450",
+    "silicon/400",
+    "stardust/240",
+    "staralloy/150",
+    "flare-alloy/120"
+  ],
+  "consumes": {
+    "powerBuffered": 1000000
+  },
+  "emptyLightColor": "533e54",
+  "fullLightColor": "ffb962"
+}

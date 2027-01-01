@@ -1,9 +1,9 @@
 name: "starlight"
 displayName: "星辉瘟疫"
 author: "XQingXiX"
-description: "收集凋星微尘，凝聚流明晶，冶炼辉合金并锻造恒星核心。使用星芒、尘暴、柯伊伯、双子座和曜日抵御敌人。\n新增行星莫塔里安、16 种物品、3 种液体、124 种建筑、22 种陆空单位、4 种核心机与 7 种状态效果。"
+description: "收集凋星微尘，凝聚流明晶，冶炼辉合金并锻造恒星核心。使用星芒、尘暴、柯伊伯、双子座和曜日抵御敌人。\n新增行星莫塔里安、16 种物品、3 种液体、125 种建筑、22 种陆空单位、4 种核心机与 7 种状态效果。"
 subtitle: "星辉科技主题模组 / Starlight tech content mod"
-version: "1.2.16"
+version: "1.2.17"
 minGameVersion: 160
 main: "starlight.StarlightMod"
 java: true
@@ -19,10 +19,10 @@ contentOrder: [
   "pyrite-converter", "water-solidifier", "dust-separator", "tungsten-converter", "star-refinery",
   "dust-compressor", "lumen-spinner", "gel-mixer", "lumen-grower", "star-smelter", "alloy-mill",
   "slag-converter", "slag-synthesizer", "flare-converter", "flare-synthesizer", "flare-alloy-synthesizer", "stellar-forge",
-  "spore-inducer", "tissue-vat", "hypha-loom", "sap-extractor", "tissue-recycler", "purge-mixer", "culture-bed", "mat-harvester", "myco-reactor", "hypha-wall", "spore-sprayer",
-  "hydro-generator", "star-power-node", "stardust-generator", "star-battery", "slag-cracker", "corona-generator",
+  "spore-inducer", "tissue-vat", "hypha-loom", "sap-extractor", "tissue-recycler", "purge-mixer", "culture-bed", "mat-harvester", "myco-reactor", "hypha-wall",
+  "hydro-generator", "star-power-node", "stardust-generator", "star-battery", "flare-battery", "slag-cracker", "corona-generator",
   "star-pump", "star-turbopump", "star-water-pump", "star-conduit", "star-armored-conduit",
-  "star-liquid-junction", "star-liquid-bridge", "star-liquid-router", "star-liquid-container", "star-liquid-tank",
+  "star-liquid-junction", "star-liquid-bridge", "star-liquid-router", "star-liquid-container", "star-liquid-tank", "particle-field-emitter",
   "traction-belt", "traction-armored-belt", "traction-junction", "traction-bridge", "traction-router", "traction-sorter", "traction-inverted-sorter", "traction-overflow", "traction-underflow",
   "gravity-belt", "gravity-armored-belt", "gravity-junction", "gravity-bridge", "gravity-router", "gravity-sorter", "gravity-inverted-sorter", "gravity-overflow", "gravity-underflow",
   "pyrite-wall", "mortarian-tungsten-wall", "nova-slag-wall", "staralloy-wall", "stellar-flare-ore-wall", "flare-alloy-wall", "stellar-remnant-wall",

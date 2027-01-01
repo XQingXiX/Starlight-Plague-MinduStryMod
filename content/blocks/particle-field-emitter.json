@@ -1,0 +1,13 @@
+{
+  "type": "starlight.world.blocks.ParticleFieldEmitter",
+  "category": "liquid",
+  "size": 2,
+  "health": 760,
+  "liquidCapacity": 120,
+  "rangeTiles": 35,
+  "maxLinks": 8,
+  "flowRate": 120,
+  "requirements": [
+    "tungsten/60", "silicon/80", "stardust/60", "staralloy/35"
+  ]
+}
