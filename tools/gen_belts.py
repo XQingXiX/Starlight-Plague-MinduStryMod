@@ -1,4 +1,5 @@
 """Conveyor decks, facing east. The straight and the bend share a 32px phase."""
+from math import cos, sin, pi, ceil
 from gen_block_sprites import save, poly, box, turn
 
 frames=16
@@ -16,30 +17,6 @@ def deck(fast,shape,frame,armored=False):
         shade,light,lamp = GRAVITY_VEIN,GRAVITY_TIP,GRAVITY_GLOW
     else:
         ink,track,step,steel,edge,shade,light,lamp='30303c 464858 5b6070 798092 b6bfca c28a48 ffce70 fff0aa'.split()
-    if shape==1:
-        # Top input, east output. A short 45-degree chamfer leaves straight
-        # sides flush with their neighbours. Only the treads move.
-        def outline(c,r):
-            a=16-r
-            t=round(r*.28)
-            return poly(c,a,-16,16,-16,16,-a,a+t,-a,a,-a-t)
-        def arrow(w):
-            return poly('605370' if fast else '696e7d',-5,-w,-1,-w,5,0,-1,w,-5,w,1,0)
-        art=outline(ink,32)+outline(steel,31)+outline(edge,30)+outline(steel,29)
-        if armored:
-            art+=outline(ink,27)+outline(edge,26)+outline(steel,25)
-        span=8 if armored else 11
-        art+=outline(ink,17+span)+outline(track,16+span)
-        # Follow a quadratic bend, tangent to both straight portions.
-        # Clip at the tile mouths so that mirrored turns use the same frame.
-        art+='<defs><clipPath id="tile"><rect x="-16" y="-16" width="32" height="32"/></clipPath></defs><g clip-path="url(#tile)">'
-        for x in range(-32+(frame%8)*2,32,16):
-            ang=90 if x<=-8 else 0 if x>=8 else 45-45*x/8
-            px,py=(0,x) if x<=-8 else (x,0) if x>=8 else ((x+8)**2/32,-(x-8)**2/32)
-            art+=f'<g transform="translate({px} {py}) rotate({ang})">'+arrow(span)+'</g>'
-        art+='</g>'
-        art+=outline(ink,16-span)+outline(steel,15-span)+outline(edge,13-span)+outline(ink,12-span)
-        return art
     def surface(c,*xy):
         # Clip in longitudinal coordinates before wrapping the moving tread.
         points=list(zip(xy[::2],xy[1::2]))
@@ -52,7 +29,16 @@ def deck(fast,shape,frame,armored=False):
                 if side*x<=16:clipped.append((x,y))
             points=clipped
         if len(points)<3:return ''
-        return poly(c,*(v for p in points for v in p))
+        if shape!=1:return poly(c,*(v for p in points for v in p))
+        path=[]
+        for i,(x,y) in enumerate(points):
+            a,b=points[i-1]
+            count=max(1,ceil(abs(x-a)/2))
+            for j in range(count):
+                angle=(16+a+(x-a)*j/count)*pi/64
+                radius=16+b+(y-b)*j/count
+                path.extend([round(16-radius*cos(angle),3),round(-16+radius*sin(angle),3)])
+        return poly(c,*path)
     def band(c,x,y,w,h):
         return surface(c,x,y,x+w,y,x+w,y+h,x,y+h)
     art=band(track,-16,-16,32,32)
@@ -77,6 +63,7 @@ def deck(fast,shape,frame,armored=False):
         a=band(ink,-16,side*8,32,side*8)
         a+=band(shadow,-16,side*10,32,side*5)
         a+=band(plate,-16,side*12,32,side*2)
+        if shape==1 and side<0:return a
         for x in (-8,8):
             a+=facet(ink,x-8,15,x-4,9,x+4,9,x+8,15)
             a+=facet(plate,x-7,15,x-4,10,x+3,10,x+7,15)
@@ -90,8 +77,9 @@ def deck(fast,shape,frame,armored=False):
         a=band(ink,-16,side*11,32,side*5)
         a+=band(steel,-16,side*12,32,side*3)
         a+=band(edge,-16,side*14,32,side)
-        a+=surface(ink,-7,side*11,7,side*11,4,side*16,-4,side*16)
-        a+=band(GRAVITY_HOT if fast else shade,-4,side*12,8,side*3)+band(lamp,-3,side*13,6,side*2)
+        if shape!=1 or side>0:
+            a+=surface(ink,-7,side*11,7,side*11,4,side*16,-4,side*16)
+            a+=band(GRAVITY_HOT if fast else shade,-4,side*12,8,side*3)+band(lamp,-3,side*13,6,side*2)
         return a
     if shape<2 or shape>4:
         return art+rail(-1)+rail(1)
