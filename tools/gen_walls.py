@@ -29,70 +29,51 @@ def grain(kind):
                 +path('795290','M5 14L11 10L18 9L22 6L18 12L11 12L9 16Z')
                 +path('bb475a','M6 14L11 10L18 9L22 6L17 11L12 12L9 15Z')
                 +path('ffac59','M8 13L11 10L18 9L12 11Z'))
-    if kind == 'pyrite':
-        # Terraced square cleavage in ochre, brass and pale gold.
-        return (path('bd853e','M0 0H15V6H22V16H8V11H0Z M22 16H32V27H16V22H22Z')
-                +path('f2c868','M0 0H14V4H20V12H10V8H0Z M22 16H32V24H18V20H22Z')
-                +path('ffdf87','M0 0H14V3H5V6H0Z M22 16H32V19H22Z')
-                +path('eec065','M0 18H7V23H13V32H0Z M26 5H32V11H26Z'))
-    if kind == 'mortarian-tungsten':
-        # Cold-rolled interlocking slabs with broad, offset scarf joints.
-        return (path('546583','M-8 24L3 13H10L27 -4H35L14 17H7L0 24Z')
-                +path('99aec5','M-8 20L3 9H10L27 -8H35L14 13H7L0 20Z')
-                +path('899eb4','M4 32L14 22H21L30 13H37L23 27H17L12 32Z')
-                +path('b4c6d5','M10 9L17 2H21L14 9Z'))
-    if kind == 'nova-slag':
-        # Broken violet crust, a hot seam and cooler teal inclusions.
-        return (path('603960','M0 8L8 6L15 12L25 11L32 8V18L24 22L13 19L7 15L0 18Z')
-                +path('b979a1','M0 5L9 1L20 9L14 10L8 6L0 8Z M25 8L32 5V8Z M12 22L25 24L20 30L6 26Z')
-                +path('377787','M18 20L26 14L33 14L25 19Z')
-                +path('c74e62','M0 11L8 9L16 14L26 13L32 11V15L25 15L15 18L8 13L0 15Z')
-                +path('ff9250','M2 12L8 10L17 15L22 15L15 16L8 12Z')
-                +path('ffe18b','M5 11L8 10L12 13Z'))
-    if kind == 'staralloy':
-        # Brushed silver-blue faces with deep amber laminations.
-        return (path('597e97','M-10 32L22 0H30L-2 32Z')
-                +path('cce5e7','M-18 32L14 0H21L-11 32Z')
-                +path('effaff','M-6 20L8 6L16 4L2 18Z')
-                +path('b37548','M-8 32L24 0H30L-2 32Z')
-                +path('edaa54','M-8 32L24 0H28L-4 32Z')
-                +path('ffdb91','M1 23L11 13L15 13L5 23Z'))
-    if kind == 'stellar-flare-ore':
-        # Turquoise fracture planes beneath a branching incandescent fault.
-        return (path('225472','M0 0H32V13L22 20L17 7L7 18L0 13Z')
-                +path('20bcc8','M0 13L7 18L14 13L11 25L0 29Z M22 20L32 13V29L28 24L18 27Z')
-                +path('67e9ec','M7 18L11 25L3 27Z M22 20L32 13L28 19Z')
-                +path('307887','M11 25L18 27L25 32H8Z')
-                +path('694066','M0 3L10 8L20 0H26L14 14L7 11L0 13Z')
-                +path('ce5053','M0 6L10 9L20 2L27 4L32 6V10L22 7L13 13L7 10H0Z')
-                +path('ff9a44','M0 7L11 10L20 3L32 7V9L21 6L12 12Z')
-                +path('ffec9c','M13 9L20 3L24 6L20 5Z'))
-    if kind == 'flare-alloy':
-        # Swept yellow melt folds through cobalt. Curves meet at the same
-        # tangent across the period, with a thin ice-blue reflection.
-        def fold(c, start, end, skew):
-            # Rise one full tile per period. Horizontal tangents at the
-            # boundary let each stratum fan out towards the middle.
-            return path(c, f'M0 {start}C{skew} {start} {32-skew} {start-32} 32 {start-32}'
-                           f'V{end-32}C{32-skew} {end-32} {skew} {end} 0 {end}Z')
-        return (fold('2e53a1',29,42,16)
-                +fold('6bb7ef',20,33,14)
-                +fold('aaeaff',24,31,14)
-                +fold('ee902a',29,41,16)
-                +fold('ffcc45',28,39,16)
-                +fold('ffef94',28,33,16)
-                +fold('fffcde',27,29,16)
-                +path('ffdd67','M9 13Q14 4 27 -6Q19 -3 9 13Z')
-                +path('c1f2ff','M3 18Q10 17 15 9Q11 18 3 18Z'))
-    # Amethyst fracture planes. Adjacent tiles share their boundary vertices.
-    return (path('9993cb','M0 0H20L9 13L0 20Z M20 0H32V20Z')
-            +path('bfb6f3','M0 0H20L4 6Z')
-            +path('53517a','M9 13L20 0L16 15L0 20Z M20 32L32 20V32Z')
-            +path('8581b6','M0 20L16 15L9 25L0 32Z M20 0L32 20L16 15Z')
-            +path('484366','M9 25L16 15L32 20Z')
-            +path('a49dd8','M9 25L32 20L20 32Z'))
+
+# Inset castings, with the raised plate lit from the top right. The outer
+# six pixels are reserved for the game's 47 exposed-edge combinations.
+plates = {
+    # recessed lip, plate, bevel, material inlay, corner cut
+    'pyrite':             ('af743a','e8b961','f9d580','ffd97c',3),
+    'mortarian-tungsten': ('536682','899db5','a9bed2','647895',5),
+    'nova-slag':          ('5f3960','965c85','ba80a1','ff9969',4),
+    'staralloy':          ('63839a','a4c7d6','c8e5ed','ffca72',6),
+    'stellar-flare-ore':  ('245b79','30a4b3','60c8cf','ffad66',4),
+    'flare-alloy':        ('295293','548ad6','8cbaf1','ffbd5e',5),
+    'stellar-remnant':    ('514e7b','827db0','aba2d8','ddd4ff',6),
+}
+
+def armour(kind):
+    low,face,light,inlay,cut=plates[kind]
+    base=box(materials[kind][0],-16,-16,32,32)
+    base+=box(low,-10,-10,20,20,cut)
+    base+=poly(light,-10,10-cut,-10+cut,10,10-cut,10,10,10-cut,10,-10+cut)
+    base+=box(face,-8,-8,16,16,cut-1)
+    # Interlocking shoulders and a distinct material seam on advanced walls.
+    if kind=='pyrite':
+        base+=box(light,-6,-8,12,3)+box(low,-8,5,10,3)
+    elif kind=='mortarian-tungsten':
+        base+=poly(light,-8,0,0,-8,4,-8,-8,4)
+        base+=poly(inlay,-4,8,8,-4,8,0,0,8)
+    elif kind=='nova-slag':
+        base+=path(low,'M-8 -6L0 -1L8 -4V1L1 5L-8 0Z')
+        base+=path(inlay,'M-8 -4L0 0L6 -2L0 2L-8 -1Z')
+    elif kind=='staralloy':
+        base+=poly(light,-8,2,2,-8,6,-6,-6,6)
+        base+=poly(inlay,-6,6,6,-6,8,-4,-4,8)
+    elif kind=='stellar-flare-ore':
+        base+=path(low,'M-8 -3L-3 -8H3L-2 1L3 8H-3L-8 3Z')
+        base+=path(inlay,'M-5 -2L2 -8L-1 -1L4 3L-3 8L0 3Z')
+    elif kind=='flare-alloy':
+        base+=path(light,'M-8 1L1 -8H4L-8 4Z M-4 8L8 -4V0L0 8Z')
+        base+=path(inlay,'M-7 5L5 -7L7 -5L-5 7Z')
+    else:
+        base+=path(low,'M-8 0L0 -8L8 0L0 8Z')
+        base+=path(inlay,'M-6 0L0 -6L4 -2L0 -3Z M6 0L0 6L-4 2L0 3Z')
+    return base
 
 def surface(kind):
+    if kind!='field':return armour(kind)
     pattern = grain(kind)
     # A single periodic sheet, clipped only at the canvas boundary.
     return (box(materials[kind][0],-16,-16,32,32)

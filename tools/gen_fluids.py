@@ -67,38 +67,50 @@ def casing(r):
     return box(shade,-r,-r,2*r,2*r)+poly(lit,-r,-r,r,-r,r,r)
 
 def tank(name,r):
-    # Common 64-unit drawing space keeps the ports aligned on both sizes.
+    # The bottom shows through the glass while empty. LiquidRouter overlays
+    # the actual liquid between the bottom and the transparent upper casting.
     large=r==48
-    layer(name+'-bottom',box('49526a',-r,-r,2*r,2*r),r)
-    shell=casing(32)
-    shell+=box(steel,-27,-27,54,54,10)
-    shell+=poly(lit,-23,-13,-13,-23,13,-23,23,-13,23,13,13,23,-13,23,-23,13)
-    shell+=poly(lit,-18,-18,-13,-23,13,-23,23,-13,23,13,18,18)
-    shell+=box('64697e',-18,-18,36,36,8)
-    # Four split-tone inlets and matching corner accents.
+    w=28 if large else 17
+    k=w-(10 if large else 6)
+    bottom=box('393e52',-r,-r,2*r,2*r)+box('49546a',-w+3,-w+3,2*w-6,2*w-6,w-k-1)
+    layer(name+'-bottom',bottom,r)
+    shell=casing(r)+box('555a6e',3-r,3-r,2*r-6,2*r-6,6)
+    shell+=box('797e91',6-r,6-r,2*r-12,2*r-12,8)
     for i in range(4):
-        lightSide=i<2
-        pale,mid,dark=('83caee','61a2d5','4577ab') if lightSide else ('5485b7','4273a4','355482')
-        inlet=poly(pale,-6,-32,6,-32,5,-27,-5,-27)
-        inlet+=box(mid,-5,-27,10,6)
-        inlet+=poly(dark,-5,-21,5,-21,5,-17,2,-14,-2,-14,-5,-17)
-        for sign in [-1,1]:
-            inlet+=poly(pale,sign*9,-32,sign*14,-32,sign*9,-27,sign*6,-27)
+        hi,mid,lo=('c9d3de','aab4c1','7c8395') if i<2 else ('a2acba','818798','62687b')
+        a=21 if large else 14
+        clamp=poly(lo,0,0,a,0,a,7,7,a,0,a)
+        clamp+=poly(mid,0,0,a,0,a,4,4,a,0,a)
+        clamp+=poly(hi,0,0,a,0,a,3,3,3,3,a,0,a)
         if large:
-            inlet+=box(steel,-8,-27,16,3)+box(pale,-4,-27,8,3)
-        shell+=turn(inlet,90*i)
-    if large:
-        shell+=repeat(poly(steel,-32,-24,-24,-32,-19,-32,-32,-19))
-    # A clear aperture exposes LiquidRouter's native fill. The highlights sit on the glass.
-    w=14 if large else 13
-    k=w-6
+            clamp+=box('575f75',3,3,8,8,2)+box('818da1',5,5,4,4,1)
+            clamp+=poly('89cef2',4,17,17,4,20,4,4,20)
+        shell+=turn(f'<g transform="translate({-r} {-r})">{clamp}</g>',90*i)
+    shell+=box('464d64',-w-8,-w-8,2*w+16,2*w+16,w-k+5)
+    shell+=box('b0bdca',-w-6,-w-6,2*w+12,2*w+12,w-k+4)
+    shell+=box('66748d',-w-3,-w-3,2*w+6,2*w+6,w-k+2)
+    shell+=box('364159',-w-2,-w-2,2*w+4,2*w+4,w-k+1)
+    width=13 if large else 8
+    for i in range(4):
+        port=box('475068',-width,-r,width*2,r-w-2,3)
+        port+=box('477aa5',2-width,-r,width*2-4,r-w-5,2)
+        port+=box('81b9e1' if i<2 else '6695c2',2-width,-r,width*2-4,6)
+        port+=box('addffc',4-width,1-r,width*2-8,2)
+        if large:
+            port+=box('43566c',-3,-r,6,r-w-3)
+            port+=box('98d9ec',-8,10-r,16,2)
+        shell+=turn(port,i*90)
     hole=f'M {-k} {-w} H {k} L {w} {-k} V {k} L {k} {w} H {-k} L {-w} {k} V {-k} Z'
-    clip=f'<defs><clipPath id="rim"><path clip-rule="evenodd" d="M-32 -32H32V32H-32Z {hole}"/></clipPath><clipPath id="glass"><path d="{hole}"/></clipPath></defs>'
+    clip=f'<defs><clipPath id="rim"><path clip-rule="evenodd" d="M{-r} {-r}H{r}V{r}H{-r}Z {hole}"/></clipPath><clipPath id="glass"><path d="{hole}"/></clipPath></defs>'
     frame=clip+'<g clip-path="url(#rim)">'+shell+'</g>'
-    gloss=poly('f5faff',-12,-18,-8,-18,18,8,18,12)+poly('f5faff',-18,-14,-18,-10,10,18,14,18)
-    if large: gloss+=poly('f5faff',-18,-6,-18,-3,3,18,6,18)
-    frame+='<g clip-path="url(#glass)" opacity=".9">'+gloss+'</g>'
-    layer(name,f'<g transform="scale({r/32})">'+frame+'</g>',r)
+    gloss=poly('e4f8ff',-w,-w+4,-w,-w+10,w-10,w,w-4,w)
+    gloss+=poly('e4f8ff',-w+6,-w,-w+10,-w,w,w-10,w,w-6)
+    frame+='<g clip-path="url(#glass)" opacity=".42">'+gloss+'</g>'
+    if large:
+        # Opposing stays connect the centre of the sight glass to its rim.
+        frame+=repeat(poly('57657d',-3,-w-3,3,-w-3,2,-4,-2,-4)+box('91a1b6',-1,-w,2,w-4))
+        frame+=ring('3f5067',8)+ring('9baec1',6)+ring('5685a8',4)
+    layer(name,frame,r)
 
 tank('liquid-container',32)
 tank('liquid-tank',48)

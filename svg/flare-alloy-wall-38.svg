@@ -1,15 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
 <polygon fill="#4273c8" points="-16 -16 16 -16 16 -16 16 16 16 16 -16 16 -16 16 -16 -16"/>
-<defs><g id="grain"><path fill="#2e53a1" d="M0 29C16 29 16 -3 32 -3V10C16 10 16 42 0 42Z"/>
-<path fill="#6bb7ef" d="M0 20C14 20 18 -12 32 -12V1C18 1 14 33 0 33Z"/>
-<path fill="#aaeaff" d="M0 24C14 24 18 -8 32 -8V-1C18 -1 14 31 0 31Z"/>
-<path fill="#ee902a" d="M0 29C16 29 16 -3 32 -3V9C16 9 16 41 0 41Z"/>
-<path fill="#ffcc45" d="M0 28C16 28 16 -4 32 -4V7C16 7 16 39 0 39Z"/>
-<path fill="#ffef94" d="M0 28C16 28 16 -4 32 -4V1C16 1 16 33 0 33Z"/>
-<path fill="#fffcde" d="M0 27C16 27 16 -5 32 -5V-3C16 -3 16 29 0 29Z"/>
-<path fill="#ffdd67" d="M9 13Q14 4 27 -6Q19 -3 9 13Z"/>
-<path fill="#c1f2ff" d="M3 18Q10 17 15 9Q11 18 3 18Z"/>
-</g></defs><use xlink:href="#grain" x="-48" y="-48" xmlns:xlink="http://www.w3.org/1999/xlink"/><use xlink:href="#grain" x="-48" y="-16" xmlns:xlink="http://www.w3.org/1999/xlink"/><use xlink:href="#grain" x="-48" y="16" xmlns:xlink="http://www.w3.org/1999/xlink"/><use xlink:href="#grain" x="-16" y="-48" xmlns:xlink="http://www.w3.org/1999/xlink"/><use xlink:href="#grain" x="-16" y="-16" xmlns:xlink="http://www.w3.org/1999/xlink"/><use xlink:href="#grain" x="-16" y="16" xmlns:xlink="http://www.w3.org/1999/xlink"/><use xlink:href="#grain" x="16" y="-48" xmlns:xlink="http://www.w3.org/1999/xlink"/><use xlink:href="#grain" x="16" y="-16" xmlns:xlink="http://www.w3.org/1999/xlink"/><use xlink:href="#grain" x="16" y="16" xmlns:xlink="http://www.w3.org/1999/xlink"/><g transform="rotate(0)">
+<polygon fill="#295293" points="-5 -10 5 -10 10 -5 10 5 5 10 -5 10 -10 5 -10 -5"/>
+<polygon fill="#8cbaf1" points="-10 5 -5 10 5 10 10 5 10 -5"/>
+<polygon fill="#548ad6" points="-4 -8 4 -8 8 -4 8 4 4 8 -4 8 -8 4 -8 -4"/>
+<path fill="#8cbaf1" d="M-8 1L1 -8H4L-8 4Z M-4 8L8 -4V0L0 8Z"/>
+<path fill="#ffbd5e" d="M-7 5L5 -7L7 -5L-5 7Z"/>
+<g transform="rotate(0)">
 <g opacity="0.78"><polygon fill="#c7f2ff" points="10 -10 16 -16 16 16 10 10"/>
 </g></g>
 <g transform="rotate(-90)">

@@ -1,4 +1,5 @@
-"""Stellar flare ingots, twin-die casting press and four cutting shoes."""
+"""Stellar flare ingots, twin-die casting press and six cutting shoes."""
+from gen_mining_heads import draw_drill
 from gen_block_sprites import save, poly, box, ring, repeat, turn, crystal, plate
 ink,pit,dark,mid,face,hi='242039 302644 51365c 79527a ab7e9e dfb6cc'.split()
 steel,alloy,edge='485774 7c91aa b4c8d6'.split()
@@ -85,37 +86,4 @@ die+=poly(alloy,-6,-5,-2,-8,2,-6,2,6,-2,8,-6,5)
 die+=box(deep,-4,-6,4,12,1)+box(gold,-4,-4,2,8)
 save(name+'-die',12,die,width=24)
 
-name='flare-drill'
-navy,well,shadow,body,lit,shine='10283e 163753 205681 327fb4 59b1e4 a4e4ff'.split()
-ochre,orange,amber,sun='ab511e f77a21 ffba32 ffe482'.split()
-base=box(shadow,-32,-32,64,64)+poly(body,-32,-32,32,-32,32,32)
-base+=repeat(box(well,-9,-32,18,9)+box(shadow,-7,-32,14,6,1)+box(navy,-6,-31,12,4))
-base+=repeat(''.join(box(orange,x,-30,2,2) for x in (-5,-1,3)))
-for i,c in enumerate([lit,shine,lit,body]):
-    corner=poly(well,-32,-10,-32,-27,-27,-32,-10,-32,-10,-25,-25,-10)
-    corner+=poly(c,-32,-11,-32,-27,-27,-32,-11,-32,-11,-28,-28,-11)
-    corner+=poly([body,lit,body,shadow][i],-30,-14,-30,-26,-26,-30,-14,-30)
-    corner+=poly(ochre,-31,-22,-22,-31,-14,-31,-31,-14)
-    corner+=poly(amber,-31,-22,-22,-31,-16,-31,-31,-16)
-    corner+=poly(sun,-31,-22,-22,-31,-20,-31,-31,-20)
-    corner+=poly(navy,-26,-13,-13,-26,-11,-24,-24,-11)
-    corner+=poly(orange,-23,-15,-15,-23,-14,-22,-22,-14)
-    base+=turn(corner,90*i)
-base+=ring(lit,26)+poly(shadow,-26,-11,-11,-26,11,-26,26,-11,26,11,18,18,-18,-18)
-base+=ring(navy,24)+ring(shadow,21)+ring(well,19)
-base+=repeat(poly(ochre,-7,-27,7,-27,4,-22,-4,-22)+poly(amber,-7,-27,7,-27,4,-24,-4,-24)+box(sun,-5,-27,10,1))
-save(name,32,base)
-# Swept steel arms with inset gold rails and stepped orange cutting teeth.
-blade=poly(shadow,-6,-4,-13,-14,-6,-22,7,-22,14,-16,8,-13,3,-12,0,-6)
-blade+=poly(body,-6,-4,-12,-14,-5,-21,6,-21,1,-15,-3,-12)
-blade+=poly(lit,-12,-14,-6,-22,7,-22,4,-18,-4,-18,-10,-11)
-blade+=poly(shine,-12,-14,-6,-22,7,-22,4,-20,-5,-20)
-blade+=poly(ochre,-6,-7,-6,-13,0,-19,9,-19,14,-16,9,-12,5,-13,2,-10,-1,-11)
-blade+=poly(orange,-6,-8,-6,-13,0,-19,9,-19,14,-16,8,-14,3,-15,-1,-12)
-blade+=poly(amber,-6,-12,0,-19,9,-19,14,-16,1,-16)
-blade+=poly(sun,-2,-17,0,-19,9,-19,11,-18,1,-18)
-blade+=poly(navy,-10,-14,-7,-17,-5,-17,-9,-12)
-save(name+'-rotator',32,repeat(blade)+ring(navy,11)+ring(body,10)+ring(lit,9))
-cap=ring(shadow,8)+crystal(orange,12,4)+crystal(sun,10,4)+ring(navy,5)
-save(name+'-top',32,cap)
-save(name+'-item',32,ring('ffffff',4))
+draw_drill(True)
