@@ -3,6 +3,40 @@
 local id="gravity-stack-belt"
 local path="art/"..id.."/tiles.aseprite"
 local names={"icon","0","1","2","edge","stack"}
+-- Half profile, nose to the right. Lower thruster is in shadow.
+local function paintCart(im)
+ local rows={
+  "................................",
+  "................................",
+  "................................",
+  "....###################.........",
+  "...#LLLLLLLLLLLLLLLLLLM#........",
+  "..#LMMMMMMMMMMMMMMMMMMMS#.......",
+  "..#MMSS###########SSSMMMS#......",
+  ".##MS#cccccccccccc#SSSSSS##.....",
+  ".#c#S#tttttttttttt#SS###LLL#....",
+  ".#t#SS############SS#SMLLLLA#...",
+  ".#t#SSS#DDDDDDDDDDDD#SSMLLLAA#..",
+  ".#c####DDDDDDDDDDDDDD#SSMLLAAA#.",
+  "..#SML#DDDDDDDDDDDDDDD#SSMLLLL#.",
+  "..#SML#DDDDDDDDDDDDDDD#SSSMLLL#.",
+  "..#SSM#DDDDDDDDDDDDDDD####SSSS#.",
+  "..#SSM#DDDDDDDDDDDDDDD#########."
+ }
+ local top={L=0xc4bfd9,M=0x918aa9,S=0x605878}
+ local bottom={L=0x948eaf,M=0x736b8a,S=0x494361}
+ local common={["#"]=0x201c34,D=0x38334e,c=0x388694,t=0x77e5dd,A=0xffb762}
+ im:clear()
+ for y=0,31 do
+  local row=rows[math.min(y,31-y)+1]
+  assert(#row==32,row)
+  for x=0,31 do
+   local k=row:sub(x+1,x+1)
+   local c=common[k] or (y<16 and top or bottom)[k]
+   if c then im:drawPixel(x,y,Color{r=c>>16,g=(c>>8)&255,b=c&255}) end
+  end
+ end
+end
 if app.params.init and not app.fs.isFile(path) then
  local s=Sprite(32,32,ColorMode.RGB)
  local ink,base,rail,metal,light,cold,ice,warm,hot=0x211c35,0x38314e,0x50425f,0x716180,0x9992aa,0x397988,0x79e1d6,0xf57258,0xffbd7c
@@ -33,21 +67,26 @@ if app.params.init and not app.fs.isFile(path) then
    pixel(icon,y,31-x,c)
    pixel(icon,y,x,c)
   end
-  local side=math.max(a,b)
-  if side<14 and a+b<=22 then
-   local c=ink
-   if side<12 and a+b<=18 then c=rail end
-   if side>=10 and a+b<=19 then c=u>v and light or metal end
-   if a>=11 and b<5 then c=u>0 and hot or cold end
-   if b>=11 and a<5 then c=ice end
-   pixel(stack,x,y,c)
-  end
  end end
+ paintCart(stack)
  for _,l in ipairs(s.layers) do l.isVisible=l.name=="icon" end
  s:saveAs(path)
  s:close()
 end
 local s=app.open(path)
+-- Pass --script-param repaint=1 to replace just the vehicle layer.
+if app.params.repaint then
+ for _,l in ipairs(s.layers) do
+  if l.name=="stack" then
+   local cel=l:cel(1)
+   local im=Image(s.spec)
+   paintCart(im)
+   cel.image=im
+   cel.position=Point(0,0)
+  end
+ end
+ s:saveAs(path)
+end
 for _,key in ipairs(names) do
  for _,l in ipairs(s.layers) do l.isVisible=l.name==key end
  local image=Image(s.spec)
