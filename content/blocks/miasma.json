@@ -1,0 +1,30 @@
+{
+  "type": "starlight.world.blocks.MiasmaTurret",
+  "category": "turret",
+  "size": 4,
+  "health": 2350,
+  "requirements": [
+    "nova-slag/180", "tungsten/150", "silicon/160",
+    "living-hypha/60", "staralloy/90"
+  ],
+  "range": 880,
+  "reload": 600,
+  "rotateSpeed": 3.6,
+  "targetAir": true,
+  "targetGround": true,
+  "targetBlocks": true,
+  "predictTarget": false,
+  "shootCone": 4,
+  "shootY": 16,
+  "recoil": 0,
+  "shootSound": "shootSap",
+  "shootSoundVolume": 0.75,
+  "loopSound": "none",
+  "outlineIcon": false,
+  "outlineRadius": 0,
+  "consumeAmmoOnce": true,
+  "hasLiquids": true,
+  "liquidCapacity": 180,
+  "heatColor": "eb86be",
+  "shootType": {"type": "starlight.world.blocks.MiasmaCloud"}
+}

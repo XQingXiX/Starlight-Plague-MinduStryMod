@@ -1,0 +1,5 @@
+{
+  "type": "starlight.world.blocks.CultivatedMat",
+  "health": 90,
+  "buildVisibility": "hidden"
+}

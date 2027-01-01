@@ -1,19 +1,10 @@
 package starlight.world.blocks;
 
-import arc.Core;
 import arc.scene.ui.layout.Table;
 import mindustry.ui.ReqImage;
 import mindustry.world.consumers.ConsumeItemDynamic;
 import mindustry.core.UI;
-import arc.graphics.g2d.Draw;
-import arc.graphics.g2d.Fill;
-import arc.graphics.Color;
-import arc.math.Interp;
 import arc.graphics.g2d.TextureRegion;
-import arc.math.Angles;
-import arc.math.Mathf;
-import arc.util.Eachable;
-import mindustry.entities.units.BuildPlan;
 import mindustry.content.Items;
 import mindustry.gen.Building;
 import mindustry.world.consumers.ConsumeLiquid;
@@ -28,8 +19,6 @@ import starlight.RepairCraft;
 import static mindustry.Vars.content;
 
 public class AstralFoundry extends UnitFactory{
-    private TextureRegion arm, forearm, torch, cap, rest;
-    private static final Color arcBlue = Color.valueOf("73deff"), hot = Color.valueOf("ff913c");
     public int tier;
     public float luminaPerUnit;
 
@@ -53,7 +42,7 @@ public class AstralFoundry extends UnitFactory{
         removeConsumer(local);
         consume(new CoreMaterials(local));
         buildType = AstralBuild::new;
-        noUpdateDisabled = false; // Allow the arms to fold when disabled.
+        noUpdateDisabled = false;
     }
 
     private static class CoreMaterials extends ConsumeItemDynamic{
@@ -121,101 +110,18 @@ public class AstralFoundry extends UnitFactory{
         }
     }
 
-    @Override public void load(){
-        super.load();
-        arm = Core.atlas.find(name + "-arm");
-        forearm = Core.atlas.find(name + "-forearm");
-        torch = Core.atlas.find(name + "-torch");
-        cap = Core.atlas.find(name + "-cap");
-        rest = Core.atlas.find(name + "-rest");
-    }
-
     @Override public TextureRegion[] icons(){
-        return new TextureRegion[]{region, outRegion, topRegion, rest};
-    }
-
-    @Override public void drawPlanRegion(BuildPlan plan, Eachable<BuildPlan> plans){
-        super.drawPlanRegion(plan, plans);
-        Draw.rect(rest, plan.drawx(), plan.drawy());
+        return new TextureRegion[]{region, outRegion, topRegion};
     }
 
     public class AstralBuild extends UnitFactoryBuild{
-        // Use actual production ticks, so the weld pauses even when an output is blocked.
-        private float extension, weldTime;
-        private boolean working;
-
         @Override public boolean shouldConsume(){
             return !campaignRestricted() && super.shouldConsume();
         }
 
         @Override public void updateTile(){
             if(campaignRestricted()) return;
-            float before = progress;
             super.updateTile();
-            working = enabled && payload == null && progress > before;
-            if(working) weldTime = progress;
-            extension = Mathf.approachDelta(extension, working ? 1f : 0f, 1f / 16f);
-        }
-
-        @Override public void draw(){
-            super.draw();
-            if(extension == 0f){
-                Draw.rect(rest, x, y);
-                return;
-            }
-            float scale = size * mindustry.Vars.tilesize / 112f;
-            for(int i = 0; i < 4; i++) drawArm(i, scale, Interp.smooth.apply(extension));
-            Draw.rect(cap, x, y);
-        }
-
-        private void drawArm(int i, float scale, float reach){
-            float turn = i * 90f;
-            float phase = weldTime / 14f + i * Mathf.pi / 2f;
-            float bearing = 135f + 18f * Mathf.sin(phase);
-            float radius = 25f + 3f * Mathf.cos(phase * 2f);
-            float wx = Mathf.lerp(-31f, Angles.trnsx(bearing, radius), reach);
-            float wy = Mathf.lerp(26f, Angles.trnsy(bearing, radius), reach);
-
-            // The elbow is the outer intersection of two radius-21 circles.
-            float dx = wx + 41f, dy = wy - 41f;
-            float h = Mathf.sqrt(Math.max(0f, 441f / (dx * dx + dy * dy) - .25f));
-            float ex = -41f + dx * .5f - dy * h, ey = 41f + dy * .5f + dx * h;
-            float span = 56f * scale;
-            Draw.rect(arm, x + scale * Angles.trnsx(turn,-41f,41f), y + scale * Angles.trnsy(turn,-41f,41f),
-                span, span, turn + Mathf.angle(ex + 41f, ey - 41f));
-            Draw.rect(forearm, x + scale * Angles.trnsx(turn,ex,ey), y + scale * Angles.trnsy(turn,ex,ey),
-                span, span, turn + Mathf.angle(wx - ex, wy - ey));
-            float tx = x + scale * Angles.trnsx(turn,wx,wy), ty = y + scale * Angles.trnsy(turn,wx,wy);
-            float aim = turn + Mathf.angle(-wx,-wy);
-            Draw.rect(torch, tx, ty, span, span, aim);
-            if(working && extension >= 1f){
-                float t = weldTime + i * 13f;
-                if(t % 36f < 29f) weld(tx + Angles.trnsx(aim,10f*scale), ty + Angles.trnsy(aim,10f*scale), scale, t);
-            }
-        }
-
-        // Draw short-lived streaks locally, without spawning entities or running while paused.
-        private void weld(float cx, float cy, float scale, float t){
-            float flash = scale * (2.4f + .7f * Mathf.sin(t * 2.3f));
-            Draw.color(arcBlue, .38f);
-            Fill.circle(cx, cy, flash * 1.85f);
-            Draw.color(arcBlue);
-            Fill.circle(cx, cy, flash);
-            Draw.color(Color.white);
-            Fill.circle(cx, cy, flash * .66f);
-            for(int j = 0; j < 5; j++){
-                float cycle = (t + j * 1.6f) / 8f;
-                float age = cycle - (int)cycle;
-                float angle = j * 137f + (int)cycle * 71f;
-                float vx = Angles.trnsx(angle, scale), vy = Angles.trnsy(angle, scale);
-                float distance = 2f + age * (7f + j * 1.4f);
-                float sx = cx + vx * distance, sy = cy + vy * distance;
-                float width = 1.15f * (1f - age * age);
-                Draw.color(Color.white, hot, age);
-                Fill.tri(sx - vy*width, sy + vx*width, sx + vy*width, sy - vx*width,
-                    sx + vx*4.6f, sy + vy*4.6f);
-            }
-            Draw.color();
         }
 
         @Override public byte version(){ return 4; }
@@ -288,7 +194,9 @@ public class AstralFoundry extends UnitFactory{
             plans.add(new UnitPlan(RepairCraft.line[tier-1], switch(tier){case 1 -> 720f; case 2 -> 1440f; default -> 2640f;}, cost));
         }
         if(luminaPerUnit > 0){
-            liquidCapacity = luminaPerUnit;
+            // Conduits equalize fill ratios. At 100% the last transfer can round
+            // away (999.99854 / 1000), so keep the recipe below tank capacity.
+            liquidCapacity = luminaPerUnit + luminaPerUnit / 10f;
             // UnitFactory triggers consumers only once, when the payload is created.
             consume(new ConsumeLiquid(content.liquid("starlight-lumina"), luminaPerUnit){
                 @Override public float efficiency(Building build){

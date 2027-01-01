@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
+<polygon fill="#414350" points="-3 -6 3 -6 6 -3 6 3 3 6 -3 6 -6 3 -6 -3"/>
+<polygon fill="#a2a9bc" points="-2 -5 2 -5 5 -2 5 2 2 5 -2 5 -5 2 -5 -2"/>
+<g transform="rotate(0.0)">
+<polygon fill="#585b6b" points="-2 -5 1 -5 0 -2 -2 -2"/>
+</g>
+<g transform="rotate(90.0)">
+<polygon fill="#585b6b" points="-2 -5 1 -5 0 -2 -2 -2"/>
+</g>
+<g transform="rotate(180.0)">
+<polygon fill="#585b6b" points="-2 -5 1 -5 0 -2 -2 -2"/>
+</g>
+<g transform="rotate(270.0)">
+<polygon fill="#585b6b" points="-2 -5 1 -5 0 -2 -2 -2"/>
+</g>
+<polygon fill="#292a36" points="-1 -3 1 -3 3 -1 3 1 1 3 -1 3 -3 1 -3 -1"/>
+<polygon fill="#f0ac57" points="-1 -2 1 -2 2 -1 2 1 1 2 -1 2 -2 1 -2 -1"/>
+<polygon fill="#ffe18b" points="-1 -2 1 -2 1 -2 1 0 1 0 -1 0 -1 0 -1 -2"/>
+</svg>

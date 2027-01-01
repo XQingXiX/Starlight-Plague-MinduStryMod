@@ -1,0 +1,23 @@
+{
+  "type": "starlight.world.blocks.MycoCrafter",
+  "category": "crafting",
+  "size": 3,
+  "health": 1280,
+  "requirements": [
+    "nova-slag/80",
+    "tungsten/75",
+    "silicon/90",
+    "lumen-fiber/45"
+  ],
+  "craftTime": 120,
+  "craftEffect": "none",
+  "itemCapacity": 40,
+  "consumes": {
+    "power": 3.5,
+    "items": [
+      "fungal-mass/4",
+      "lumen-fiber/3"
+    ]
+  },
+  "outputItem": "living-hypha/6"
+}

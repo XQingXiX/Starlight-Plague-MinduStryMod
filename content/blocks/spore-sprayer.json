@@ -1,0 +1,16 @@
+{
+  "type": "starlight.world.blocks.SporeSprayer",
+  "category": "effect",
+  "size": 2,
+  "health": 620,
+  "requirements": [
+    "nova-slag/60",
+    "tungsten/50",
+    "silicon/75",
+    "lumen-fiber/25"
+  ],
+  "consumes": {
+    "power": 2.0
+  },
+  "liquidCapacity": 30
+}

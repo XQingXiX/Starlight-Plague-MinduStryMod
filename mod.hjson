@@ -1,23 +1,25 @@
 name: "starlight"
 displayName: "星辉瘟疫"
 author: "OpenCode"
-description: "收集凋星微尘，凝聚流明晶，冶炼辉合金并锻造恒星核心。使用星芒、尘暴、柯伊伯、双子座和曜日抵御敌人。\n新增行星莫塔里安、11 种物品、1 种液体、100 种建筑、18 种陆空单位、4 种核心机与 2 种状态效果。"
+description: "收集凋星微尘，凝聚流明晶，冶炼辉合金并锻造恒星核心。使用星芒、尘暴、柯伊伯、双子座和曜日抵御敌人。\n新增行星莫塔里安、16 种物品、3 种液体、124 种建筑、22 种陆空单位、4 种核心机与 7 种状态效果。"
 subtitle: "星辉科技主题模组 / Starlight tech content mod"
-version: "1.1.143"
+version: "1.2.11"
 minGameVersion: 160
 main: "starlight.StarlightMod"
 java: true
 contentOrder: [
-  "pyrite", "solid-water", "cosmic-dust", "stardust", "nova-slag", "staralloy", "stellar-flare-ore", "fission-product", "flare-alloy", "starcore", "stellar-remnant",
-  "lumina",
+  "pyrite", "solid-water", "cosmic-dust", "stardust", "lumen-fiber", "lumen-gel", "nova-slag", "dormant-spore", "fungal-mass", "living-hypha", "staralloy", "stellar-flare-ore", "fission-product", "flare-alloy", "starcore", "stellar-remnant",
+  "lumina", "eclipse-sap", "purge-fluid",
   "ore-pyrite", "ore-graphite", "ore-solid-water", "ore-mortarian-tungsten", "ore-nova-slag", "ore-stellar-flare-ore",
   "grit", "glint", "rime", "duststorm", "crag", "arclet", "shrike",
-  "star-turret", "splitter", "skyveil", "meltwave", "meteor", "gemini",
+  "star-turret", "gel-mortar", "splitter", "skyveil", "lightweaver", "meltwave", "miasma", "purge-mist", "meteor", "gemini",
   "fluxstorm", "cascade", "arbalest", "daybreak", "sundrop", "eternal-turret",
   "astral-foundry-t1", "astral-foundry-t2", "astral-foundry-t3", "astral-foundry-t4", "astral-foundry",
   "hydraulic-drill", "dust-harvester", "stardust-collector", "tractor-drill", "overload-drill", "slag-drill", "flare-drill", "star-extractor",
   "pyrite-converter", "water-solidifier", "dust-separator", "tungsten-converter", "star-refinery",
-  "slag-converter", "slag-synthesizer", "star-smelter", "flare-converter", "flare-synthesizer", "flare-alloy-synthesizer", "stellar-forge",
+  "dust-compressor", "lumen-spinner", "gel-mixer", "lumen-grower", "star-smelter", "alloy-mill",
+  "slag-converter", "slag-synthesizer", "flare-converter", "flare-synthesizer", "flare-alloy-synthesizer", "stellar-forge",
+  "spore-inducer", "tissue-vat", "hypha-loom", "sap-extractor", "tissue-recycler", "purge-mixer", "culture-bed", "mat-harvester", "myco-reactor", "hypha-wall", "spore-sprayer",
   "hydro-generator", "star-power-node", "stardust-generator", "star-battery", "slag-cracker", "corona-generator",
   "star-pump", "star-turbopump", "star-water-pump", "star-conduit", "star-armored-conduit",
   "star-liquid-junction", "star-liquid-bridge", "star-liquid-router", "star-liquid-container", "star-liquid-tank",

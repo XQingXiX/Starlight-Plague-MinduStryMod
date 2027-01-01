@@ -3,7 +3,7 @@ from gen_block_sprites import SVG, save, poly, box
 from random import Random
 import re
 
-ink, flesh, ridge = '201932 573561 87537b'.split()
+ink, flesh, ridge = '211c35 50425f 786780'.split()
 # NE corner. Bits are east, northeast, north. The edge ends match across
 # rotated quarters, including the inside of a one-cell hole.
 paths = [
@@ -51,30 +51,30 @@ for n in range(12):
         crown+=layers[5]
     else:
         for x,y in rng.sample([(5,6),(13,4),(26,6),(26,21),(9,25),(21,27),(4,17)],rng.randint(2,4)):
-            crown+=box('ff8145',x,y,rng.choice((2,3)),3)
+            crown+=box('f57258',x,y,rng.choice((2,3)),3)
     save('blight-mat-bud-'+str(n),16,'<g transform="translate(-16 -16)">'+crown+'</g>',32)
 
 # Small transverse scales across a shared border, never reaching the sockets.
 def scale(x,y,r):
-    return (poly('392349',x-r,y,x-1,y-r,x+r,y-2,x+2,y+r,x-2,y+r-1)
-        +poly('77436f',x-r+1,y,x,y-r+1,x+r-1,y-2,x+1,y+r-2)
-        +poly('aa6489',x-r+1,y,x,y-r+1,x+r-1,y-2,x,y-2))
+    return (poly('372d49',x-r,y,x-1,y-r,x+r,y-2,x+2,y+r,x-2,y+r-1)
+        +poly('675674',x-r+1,y,x,y-r+1,x+r-1,y-2,x+1,y+r-2)
+        +poly('95869e',x-r+1,y,x,y-r+1,x+r-1,y-2,x,y-2))
 
 def spine(x,y):
-    return (poly('23415c',x-3,y+3,x-2,y-2,x+4,y-6,x+1,y+1)
-        +poly('218998',x-2,y+2,x-1,y-2,x+4,y-6,x,y+1)
-        +poly('40e5df',x-1,y-2,x+4,y-6,x,y-1))
+    return (poly('303e59',x-3,y+3,x-2,y-2,x+4,y-6,x+1,y+1)
+        +poly('397988',x-2,y+2,x-1,y-2,x+4,y-6,x,y+1)
+        +poly('79e1d6',x-1,y-2,x+4,y-6,x,y-1))
 
 def seed(x,y):
-    return (box('903655',x-2,y-2,5,5,1)+box('ff8145',x-1,y-1,3,3)
-        +box('ffd083',x-1,y-1,1.5,1.5))
+    return (box('913e59',x-2,y-2,5,5,1)+box('f57258',x-1,y-1,3,3)
+        +box('ffbd7c',x-1,y-1,1.5,1.5))
 
 for i,art in enumerate([
     scale(-1,3,5)+scale(1,-3,4)+spine(0,0),
     scale(1,-2,5)+scale(-2,4,4)+seed(0,-1),
     scale(-2,-3,4)+scale(1,2,5)+poly(ridge,-4,7,1,4,4,5,1,6),
     scale(0,1,6)+spine(-2,3)+spine(1,0),
-    scale(1,3,4)+scale(-1,-2,5)+seed(1,3)+box('ff8145',-3,-4,2,2),
-    scale(2,-3,4)+scale(-1,2,5)+spine(-1,1)+box('ff8145',2,3,2,2)
+    scale(1,3,4)+scale(-1,-2,5)+seed(1,3)+box('f57258',-3,-4,2,2),
+    scale(2,-3,4)+scale(-1,2,5)+spine(-1,1)+box('f57258',2,3,2,2)
 ]):
     save('blight-mat-scale-'+str(i),8,art,16)

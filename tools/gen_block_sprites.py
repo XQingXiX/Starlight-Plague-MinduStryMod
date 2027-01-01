@@ -46,6 +46,42 @@ def chassis(r):
     return (plate(-r,-r,r*2,r*2,3,(M,S,D))+box(K,2-r,2-r,2*r-4,2*r-4,4)
             +repeat(box(D,-5,-r,10,4,1)+box(S,-3,-r,6,2)))
 
+# Factory castings use a single upper-right light, even on opposing faces.
+def facet(r,inner,colors,cut=.58):
+    def outline(a):
+        b=a-round(a*cut)
+        return [(-b,-a),(b,-a),(a,-b),(a,b),(b,a),(-b,a),(-a,b),(-a,-b)]
+    outer,inside=outline(r),outline(inner)
+    art=''
+    for i,c in enumerate(colors):
+        j=(i+1)%8
+        art+=poly(c,*outer[i],*outer[j],*inside[j],*inside[i])
+    return art
+
+def casting(r):
+    light,mid,shade,edge='b0b9c0 989aa4 6e7080 545764'.split()
+    base=box(mid,-r,-r,2*r,2*r)
+    base+=poly(light,-r,-r,r,-r,r,r,r-4,r-4,r-4,4-r,4-r,4-r)
+    base+=poly(shade,-r,-r,4-r,4-r,4-r,r-4,r-4,r-4,r,r,-r,r)
+    return base+ring(edge,r-1)+facet(r-1,r-4,(light,'c0c7cf',light,mid,shade,edge,shade,mid))
+
+def collar(r,c):
+    return (ring('494b58',r)+facet(r,r-3,('a8b0bd','bcc5cf','a8b0bd',M,'646777',S,'646777',M))
+            +ring(c,r-3)+facet(r-4,r-6,(D,K,D,S,M,L,M,S)))
+
+def furnace_shell(r,trim,accent):
+    shell=casting(r)
+    for i,tone in enumerate((M,L,M,S)):
+        block=box(tone,1-r,1-r,10,10,2)+box(D,3-r,3-r,6,6,1)
+        block+=box(accent,4-r,4-r,4,4,1)
+        shell+=turn(block,90*i)
+    shell+=collar(r-3,trim)+ring('353642',r-8)
+    for i,tone in enumerate((L,L,M,M)):
+        lug=box(S,-5,-r,10,7,2)+box(tone,-5,-r,10,5,1)
+        lug+=box(D,-3,1-r,6,3,1)+box(accent,-2,1-r,4,2)
+        shell+=turn(lug,i*90)
+    return shell
+
 def bearing(r,c=C):
     return ring(S,r)+ring(K,r-1)+ring(c,r-3)+ring(D,r-4)
 
@@ -56,14 +92,37 @@ def rotor(r,c):
     return repeat(poly(M,1,-2,2,-r+2,5,-r+3,4,-3,2,0)+poly(c,2,-r+2,5,-r+3,4,-r+5,2,-r+5))+ring(K,4)+ring(L,3)+ring(c,2)
 
 
-def turret_shell(art):
-    # At two texture pixels per drawing unit the outer half-stroke is 3px.
-    return '<g stroke="#565666" stroke-width="3" stroke-linejoin="round">'+art+'</g>'+art
+def turret_base(r):
+    # Diagonal lighting on the stationary casting. Keep the bearing quieter
+    # than the weapon, especially on the small inventory icons.
+    if r<=16:
+        return (box('6e7080',-r,-r,2*r,2*r)+poly('b0b9c0',-r,-r,r,-r,r,r)
+                +box('989aa4',2-r,2-r,2*r-4,2*r-4,3)
+                +ring('757785',r-3)+ring('60616f',r-5))
+    base=casting(r)+ring('707282',r-5)+ring('5c5e6b',r-8)
+    return base+repeat(box('868997',-6,-r,12,5,2)+box('686a78',-4,-r,8,3,1)
+                       +box('a3a8b1',-3,-r,6,1.5))
+
+def turret_shell(art,metals=(),accents=None):
+    # The dark silhouette is shared by both halves. Split the lighting in
+    # turret coordinates, after local translations and reflections of parts.
+    edge='<g stroke="#30313c" stroke-width="3" stroke-linejoin="round">'+art+'</g>'
+    if not metals:
+        return edge+art
+    import re
+    def face(tones,side):
+        palette=dict(zip(metals,tones.split(),strict=True))
+        palette.update({c:pair[side] for c,pair in (accents or {}).items()})
+        return re.sub(r'#([0-9a-f]{6})',lambda m:'#'+palette.get(m[1],m[1]),art)
+    shade=face('383945 464753 565766 70717f 878997',0)
+    light=face('41424e 565866 797b87 9599a5 aeb5bf',1)
+    return (edge+shade+'<clipPath id="lit"><rect x="0" y="-80" width="80" height="160"/></clipPath>'
+            +'<g clip-path="url(#lit)">'+light+'</g>')
 
 def gemini():
     """Up-facing turret. Each logical unit is two pixels or half a world unit."""
-    edge,shade,steel,light='484854 656576 858593 a3a3ad'.split()
-    amber,sun,azure,ice='d99d73 f3e979 588acb 84d9ff'.split()
+    edge,shade,steel,light='41424e 565766 797b87 989ca8'.split()
+    amber,sun,azure,ice='d89f6b f2e878 588acb 84d9ff'.split()
     mount=box('707080',-24,-24,48,48)+poly('afb8c0',-24,-24,24,-24,24,24)
     mount+=box('979ca5',-21,-21,42,42,4)+ring('737481',19)+ring(shade,16)
     mount+=repeat(box('646571',-4,-24,8,4,1)+box('8e919e',-3,-24,6,2))
@@ -122,8 +181,8 @@ def gemini():
 def kuiper():
     """Three identical slides, aligned with ShootAlternate and shootY."""
     name='star-turret'
-    edge,shade,steel,lit='484854 656576 858593 a0a0ad'.split()
-    bronze,gold='d99d73 f3e979'.split()
+    edge,shade,steel,lit='41424e 565766 797b87 989ca8'.split()
+    bronze,gold='d89f6b f2e878'.split()
 
     # Keep the muzzle at -40 and leave a gap even between the thick collars.
     tube=box(shade,-1.5,-38,3,40,1)
@@ -286,19 +345,74 @@ def projectors():
     save('aegis-projector-top',24,path(W,cap)+crystal(W,5,1.5)+repeat(box(W,-3,-24,6,3)+box(W,-2,-17,4,2)))
 
 
+def large_refinery():
+    name='large-lumen-refinery'
+    # Four glass reservoirs with diagonal intake manifolds around the impeller.
+    vat=plate(-22,-22,15,19,4,(H,L,M))+box(K,-20,-20,11,15,3)
+    vat+=box(B,-19,-19,9,13,3)+box(C,-18,-18,7,10,2)+box(I,-17,-17,3,6,1)
+    vat+=box(S,-22,-10,15,3,1)+box(M,-22,-10,15,1)
+    port=plate(-7,-23,14,11,2)+box(K,-5,-22,10,8,2)
+    port+=''.join(box(L,-3,y,6,1) for y in (-21,-19,-17))
+    base=casting(24)+repeat(vat)+repeat(port)+collar(15,B)+ring(K,10)+ring(B,8)+ring(D,7)
+    base+=repeat(plate(-4,-17,8,6,1,(H,L,S))+box(D,-2,-16,4,3)+box(C,-1,-16,2,2))
+    blade=poly(B,-2,-3,0,-10,4,-9,6,-6,3,-6,1,-2)
+    blade+=poly(C,-2,-3,0,-10,4,-9,1,-7,0,-3)
+    save(name,24,base)
+    save(name+'-rotor',24,repeat(blade,6)+ring(K,5)+ring(L,4)+ring(B,3)+crystal(I,3,1))
+    save(name+'-glow',24,repeat(box(W,-17,-17,3,6,1)+box(W,-1,-16,2,2)))
+
+def wormhole():
+    purple,shade,violet,lit='7956a9','332748','574078','b495ed'
+    tower=plate(-31,-31,20,20,4,(lit,purple,violet))+plate(-29,-29,16,16,4)
+    tower+=box(shade,-27,-27,12,12,3)+box(violet,-25,-25,8,8,2)+box(K,-24,-24,6,6,2)+box(C,-23,-23,4,4,1)
+    vent=plate(-8,-32,16,14,3,(lit,purple,violet))+box(shade,-6,-31,12,13,2)+box(K,-4,-30,8,10,2)
+    vent+=''.join(box(C,-3,y,6,1.5) for y in (-29,-26,-23))
+    shell=chassis(32)+repeat(tower)+bearing(26,purple)+repeat(vent)
+    shell+=ring(shade,21)+ring(violet,19)+ring(K,18)+ring(shade,15)+ring('201932',13)
+    shell+=crystal('574078',10,3)+crystal(lit,6,2)+crystal(I,3,1)
+    save('wormhole-base',32,shell)
+    key=box(shade,-4,-22,8,9,2)+plate(-3.5,-21.5,7,7,1.5,(Y,G,R))+box(K,-2,-20,4,4,1)
+    key+=poly(C,4,-19,6,-18,6,-16,4,-16)
+    save('wormhole',32,repeat(key,8))
+
+def lumen_storage():
+    name='star-battery'
+    base=plate(-16,-16,32,32,2,(L,S,D))+box(K,-14,-14,28,28,4)
+    corner=poly(M,-15,-8,-15,-13,-13,-15,-6,-15,-6,-12,-11,-7)
+    corner+=poly(L,-15,-10,-15,-13,-13,-15,-7,-15,-7,-13,-12,-8)
+    corner+=poly(S,-13,-11,-11,-13,-8,-13,-12,-9)
+    base+=repeat(corner)
+    base+=repeat(box(D,-15,-6,3,12,1)+box(G,-16,-4,3,8,1)+box(Y,-16,-3,1,6),2)
+    # Grayscale facets multiply the native DrawPower charge tint.
+    power=preview=''
+    for x,w,h in [(-8.5,2.5,7),(0,4,10),(8.5,2.5,7)]:
+        a=h-w
+        cell=poly('82a6c4',x,-h,x+w,-a,x+w,a,x,h,x-w,a,x-w,-a)
+        cell+=poly('c5e9ff',x,-h,x,w-a,x,2,x-w,5,x-w,-a)
+        cell+=poly('51779c',x,w-a,x+w,-a,x+w,a,x,h)
+        cell+=poly('374e70',x-w,a,x,h,x+w,a,x,h-2*w)
+        cell+=poly(W,x,-h,x+w,-a,x,w-a,x-w,-a)
+        power+=cell
+        preview+=cell.replace(W,I).replace('c5e9ff',C).replace('82a6c4',B).replace('51779c','28506e')
+    cap=box(D,-6,-16,12,5,1)+box(M,-5,-16,10,3,1)
+    cap+=poly(R,-11,-9,-8,-12,8,-12,11,-9,8,-8,6,-10,-6,-10,-8,-8)
+    cap+=poly(G,-11,-10,-8,-13,8,-13,11,-10,8,-10,7,-11,-7,-11,-8,-10)
+    cap+=box(Y,-4,-14,8,3,1)+box(G,-3,-12,6,1)
+    save(name,16,base+preview)
+    save(name+'-power',16,power)
+    save(name+'-top',16,repeat(cap,2))
+
+# stardust-collector is authored in art/stardust-collector/collector.aseprite.
 def blocks():
+    wormhole()
+    large_refinery()
     power_blocks()
     gemini()
-    name='stardust-collector'
-    fins=poly(M,-14,-8,-8,-14,-4,-14,-14,-4)+poly(H,-14,-8,-8,-14,-6,-14,-14,-6)
-    save(name,16,chassis(16)+repeat(fins)+bearing(12,B)+clamp(16,C)+ring(K,7)+crystal(C,5,2))
-    save(name+'-rotor',16,rotor(10,I))
-    save(name+'-glow',16,repeat(box(W,-2,-15,4,2))+ring(W,2))
 
     name='star-refinery'
     vats=plate(-14,-14,12,28,4,(H,L,M))+box(K,-12,-10,8,20,3)+box(B,-11,-8,6,16,2)
     vats+=box(C,-10,-7,3,14,1)+box(I,-10,-6,1,8)+box(S,-14,-2,12,4,1)+box(M,-14,-2,12,2)
-    save(name,16,chassis(16)+repeat(vats,2)+repeat(box(S,-3,-13,6,7,1)+box(L,-1,-12,2,5),2)+bearing(7)+ring(I,2))
+    save(name,16,casting(16)+repeat(vats,2)+repeat(box(S,-3,-13,6,7,1)+box(L,-1,-12,2,5),2)+collar(7,C)+ring(I,2))
     save(name+'-rotor',16,repeat(poly(C,0,-2,0,-5,3,-3,2,-1))+ring(H,2))
     save(name+'-glow',16,repeat(box(W,-10,-7,3,4)+box(W,-10,3,3,4),2))
 
@@ -310,12 +424,7 @@ def blocks():
     save(name+'-glow',16,repeat(box(W,-2,-14,4,1)+box(W,-2,-10,4,1))+ring(W,2))
 
     for name,r in [('star-smelter',16),('stellar-forge',24)]:
-        corner=plate(1-r,1-r,r-5,r-5,3,(H,L,M))+box(S,3-r,3-r,r-9,r-9,2)
-        if r==24:
-            corner+=plate(-20,-20,12,12,3)+box(K,-18,-18,8,8,3)+box(G,-16,-16,4,4,1)
-        else:
-            corner+=box(G,-11,-11,3,3,1)
-        furnace=chassis(r)+repeat(corner)+bearing(r-3,R)+ring(K,r-8)+clamp(r,G)
+        furnace=furnace_shell(r,R,G)
         if r==24:
             furnace+=repeat(box(M,-6,-18,12,5,1)+box(R,-4,-17,8,3,1)+box(Y,-2,-17,4,2))
         save(name,r,furnace+crystal(R,r-9,3)+crystal(Y,r-11,2))
@@ -323,24 +432,21 @@ def blocks():
         save(name+'-glow',r,repeat(box(W,-2,1-r,4,2)+box(W,-2,-r+6,4,1)))
         save(name+'-rotor',r,repeat(poly(G,-4,6-r,3,6-r,5,8-r,-2,8-r),8 if r==24 else 4))
 
-    name='star-battery'
-    cells=''.join(box(W,x,y,8,4,1) for x in (-10,2) for y in range(-10,10,5))
-    save(name,16,chassis(16)+repeat(plate(-14,-14,12,28,3,(Y,G,R))+box(K,-11,-11,10,22,2),2)+cells.replace(W,R))
-    save(name+'-power',16,cells)
-    save(name+'-top',16,ring(K,7)+ring(S,6)+poly(Y,1,-5,-4,1,0,1,-1,5,4,-1,1,-1))
+    lumen_storage()
 
     projectors()
 
     kuiper()
 
     name='eternal-turret'
-    tower=plate(-46,-46,29,29,6,(H,L,M))+plate(-43,-43,23,23,5)
-    tower+=box(K,-40,-40,17,17,5)+box(S,-38,-38,13,13,4)+box(D,-36,-36,9,9,3)+box(C,-34,-34,5,5,2)
-    rail=plate(-12,-48,24,22,4)+box(D,-9,-46,18,17,3)+box(K,-6,-44,12,14,2)
-    rail+=''.join(box(G,-4,y,8,2) for y in (-42,-38,-34))
-    outer=chassis(48)+repeat(tower)+bearing(38,M)+repeat(rail)+bearing(29,R)+ring(K,23)
-    outer+=repeat(plate(-5,-31,10,10,2,(Y,G,R))+box(D,-3,-29,6,6,1),8)
-    save(name,48,outer+ring(D,18)+ring(K,16)+crystal(B,12,4)+crystal(I,7,2))
+    tower=plate(-46,-46,29,29,6,('aeb5bf','797b87','565766'))
+    tower+=box('565766',-39,-39,15,15,4)+box('41424e',-37,-37,11,11,3)+box(C,-34,-34,5,5,2)
+    rail=plate(-12,-48,24,22,4,('989ca8','70717f','41424e'))+box('41424e',-8,-46,16,17,3)
+    rail+=''.join(box('ffb561',-4,y,8,2) for y in (-42,-38,-34))
+    outer=casting(48)+repeat(tower)+ring('565766',38)+repeat(rail)+ring('30313c',30)
+    outer+=ring('797b87',27)+ring('41424e',24)
+    outer+=repeat(plate(-5,-31,10,10,2,(Y,G,R))+box('41424e',-3,-29,6,6,1),8)
+    save(name,48,outer+ring('30313c',16)+crystal(B,12,4)+crystal(I,7,2))
     save(name+'-pattern',48,repeat(''.join(box(W,-4,y,8,2) for y in (-42,-38,-34)))+repeat(box(W,-2,-28,4,4,1),8))
     save(name+'-rotor',48,repeat(poly(M,-7,-19,-4,-22,6,-22,3,-19)+box(C,-3,-21,5,2),8))
 

@@ -31,6 +31,8 @@ public class StarlightMod extends Mod{
         var mat = new BlightMat();
         Events.on(mindustry.game.EventType.WaveEvent.class, e -> mat.seedWave());
         Mortarian.load();
+        T6Units.load();
+        Starcleaver.load();
         // Factory plans are ready here, before ResearchDialog snapshots the first planet.
         Events.on(mindustry.game.EventType.ContentInitEvent.class, e -> {
             StarlightTechTree.load();
@@ -40,6 +42,10 @@ public class StarlightMod extends Mod{
 
     @Override
     public void init(){
+        starlight.world.blocks.CoreInfection.install();
+        starlight.world.blocks.MiasmaCloud.install();
+        BlightMat.installSealSync();
+        Legendary.install();
         Events.on(mindustry.game.EventType.WorldLoadEvent.class, e -> AstralWaves.applyCampaignLimit());
         Events.on(mindustry.game.EventType.SaveLoadEvent.class, e -> LegacyTanks.migrate());
         Events.on(mindustry.game.EventType.PlayEvent.class, e -> {

@@ -7,7 +7,8 @@ def pair(piece):
     return piece+'<g transform="scale(-1 1)">'+piece+'</g>'
 
 def head(name,art):
-    save(name,21,turret_shell(art),84)
+    save(name,21,turret_shell(art,(D,S,M,L,H),{
+        C:('51a7c6','83def5'),G:('d47953','f5aa63'),Y:('e2a962','ffe284')}),84)
 
 # Glint: a stepped crystal lance with swept fins and an exposed feed channel.
 spine=box(D,-4,-18,8,26,1)+box(S,-3,-18,6,22,1)

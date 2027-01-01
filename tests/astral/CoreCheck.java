@@ -245,8 +245,25 @@ public class CoreCheck{
                 universe.updateLoadout(core,universe.getLoadout(core));
                 world.loadSector(planet.sectors.get(32),new WorldParams());
                 check(team.core().block==core,"landing from loadout "+core);
-                check(state.rules.waveTeam.cores().size==2 && state.rules.waveTeam.cores().allMatch(c->c.block.isVanilla()),"enemy core changed");
+                check(state.rules.waveTeam.cores().isEmpty(),"unexpected generated enemy base");
             }
+            var aircraft=new arc.struct.Seq<mindustry.type.UnitType>();
+            for(var c:cores)aircraft.addUnique(c.unitType);
+            for(var t:refs)aircraft.addUnique(t);
+            var original=new arc.struct.ObjectFloatMap<mindustry.entities.bullet.BulletType>();
+            for(var t:aircraft)for(var w:t.weapons)original.put(w.bullet,w.bullet.buildingDamageMultiplier);
+            for(var target:new mindustry.type.Planet[]{Planets.serpulo,planet,Planets.serpulo,Planets.erekir}){
+                logic.reset();
+                state.rules.planet=target;
+                world.loadGenerator(40,40,tiles->tiles.fill());
+                for(var t:aircraft)for(var w:t.weapons){
+                    check(w.bullet.damage>0 && w.bullet.buildingDamageMultiplier==(target==Planets.serpulo?0f:original.get(w.bullet,-1f)),
+                        "planet multiplier "+t+" "+target+" "+w.bullet.buildingDamageMultiplier);
+                    for(var other:content.units())if(!aircraft.contains(other))
+                        check(!other.weapons.contains(g->g.bullet==w.bullet),"shared projectile "+other);
+                }
+            }
+            Log.info("PASS CORE Serpulo building damage");
             logic.reset();
             world.loadGenerator(64,40,tiles->{
                 tiles.fill();

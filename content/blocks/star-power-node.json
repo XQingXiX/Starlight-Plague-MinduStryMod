@@ -1,5 +1,5 @@
 {
-  "type": "PowerNode",
+  "type": "starlight.world.blocks.PulseNode",
   "size": 2,
   "health": 720,
   "category": "power",

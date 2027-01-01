@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="-32 -32 64 64" shape-rendering="crispEdges">
+<polygon fill="#ffffff" points="-3 -8 3 -8 8 -3 8 3 3 8 -3 8 -8 3 -8 -3"/>
+<g transform="rotate(0.0)">
+<polygon fill="#ffffff" points="-1 -25 1 -25 2 -24 2 -22 1 -21 -1 -21 -2 -22 -2 -24"/>
+</g>
+<g transform="rotate(45.0)">
+<polygon fill="#ffffff" points="-1 -25 1 -25 2 -24 2 -22 1 -21 -1 -21 -2 -22 -2 -24"/>
+</g>
+<g transform="rotate(90.0)">
+<polygon fill="#ffffff" points="-1 -25 1 -25 2 -24 2 -22 1 -21 -1 -21 -2 -22 -2 -24"/>
+</g>
+<g transform="rotate(135.0)">
+<polygon fill="#ffffff" points="-1 -25 1 -25 2 -24 2 -22 1 -21 -1 -21 -2 -22 -2 -24"/>
+</g>
+<g transform="rotate(180.0)">
+<polygon fill="#ffffff" points="-1 -25 1 -25 2 -24 2 -22 1 -21 -1 -21 -2 -22 -2 -24"/>
+</g>
+<g transform="rotate(225.0)">
+<polygon fill="#ffffff" points="-1 -25 1 -25 2 -24 2 -22 1 -21 -1 -21 -2 -22 -2 -24"/>
+</g>
+<g transform="rotate(270.0)">
+<polygon fill="#ffffff" points="-1 -25 1 -25 2 -24 2 -22 1 -21 -1 -21 -2 -22 -2 -24"/>
+</g>
+<g transform="rotate(315.0)">
+<polygon fill="#ffffff" points="-1 -25 1 -25 2 -24 2 -22 1 -21 -1 -21 -2 -22 -2 -24"/>
+</g>
+</svg>

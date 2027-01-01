@@ -1,0 +1,17 @@
+{
+  "type": "starlight.world.blocks.Wormhole",
+  "category": "distribution",
+  "size": 4,
+  "health": 2400,
+  "itemCapacity": 1500,
+  "range": 1336,
+  "reload": 60,
+  "rotateSpeed": 12,
+  "knockback": 0,
+  "minDistribute": 1,
+  "consumes": {"power": 10},
+  "requirements": [
+    "cosmic-dust/1000", "stardust/2000", "nova-slag/600",
+    "stellar-flare-ore/400", "flare-alloy/200", "starcore/50", "stellar-remnant/100"
+  ]
+}

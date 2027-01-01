@@ -1,0 +1,14 @@
+{
+  "type": "starlight.world.blocks.GravityStackBelt",
+  "category": "distribution",
+  "health": 200,
+  "speed": 0.1602,
+  "itemCapacity": 32,
+  "requirements": [
+    "graphite/2",
+    "stardust/5",
+    "tungsten/2",
+    "nova-slag/2",
+    "flare-alloy/1"
+  ]
+}

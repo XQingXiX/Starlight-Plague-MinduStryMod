@@ -1,7 +1,6 @@
 package starlight;
 
 import arc.Core;
-import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
 import arc.graphics.g2d.TextureRegion;
@@ -28,7 +27,6 @@ import static mindustry.Vars.*;
 /** Each live patch owns its clocks. No map-wide scans or client-side gameplay rolls. */
 final class BlightColony{
     private static final int[] sizes = {3,3,5,7,9}, waves = {20,30,60,100};
-    private static final Color skin = Color.valueOf("573561");
     private static final float hatchTimeScale = 1.2f / 1.1f;
     private final BlightMat mat;
     private final Nest[] nests = new Nest[5];
@@ -72,17 +70,46 @@ final class BlightColony{
         };
     }
 
+    // Inclusive square radius in tiles, measured from the candidate node's center.
+    private int nodeExclusionRadius(){
+        if(Legendary.active()) return 0;
+        // Custom maps may have neither a campaign sector nor a planet.
+        var planet=state.getPlanet();
+        return switch(planet==null ? mindustry.game.Difficulty.normal : planet.campaignRules.difficulty){
+            case casual -> 5;
+            case easy -> 4;
+            case normal -> 3;
+            case hard -> 2;
+            case eradication -> 1;
+        };
+    }
+
+    private boolean nearNode(Tile tile, int radius){
+        for(int x=tile.x-radius;x<=tile.x+radius;x++){
+            for(int y=tile.y-radius;y<=tile.y+radius;y++){
+                Tile nearby = world.tile(x,y);
+                if(nearby != null && nearby.block()==node) return true;
+            }
+        }
+        return false;
+    }
+
     // Each unlocked successor adds another full allowance to this tier.
     private boolean atLimit(Building source, int tier){
-        if(!onMortarian()) return false;
+        if(!onMortarian() || (source.team==state.rules.waveTeam && Legendary.active())) return false;
         int allowances = 1;
         for(int i=tier;i<waves.length && state.wave>waves[i];i++) allowances++;
         return source.team.data().getCount(nests[tier]) >= factoryLimit()*allowances;
     }
 
+    boolean rollSpread(){
+        return Mathf.chance(onMortarian() ? .10 : .20);
+    }
+
     void spread(Building source, boolean attempt){
+        if(source.isHealSuppressed() || source instanceof BlightMat.TissueBuild t && t.sealed)return;
         int r = source.block.size/2 + 1;
-        boolean grow = attempt && Mathf.chance(onMortarian() ? .10 : .20);
+        boolean grow = attempt && rollSpread();
         Tile target = null;
         touchedCores.clear();
         int count = 0;
@@ -128,7 +155,7 @@ final class BlightColony{
         int x = center.tileX(), y = center.tileY();
         for(int dx=-1;dx<=1;dx++) for(int dy=-1;dy<=1;dy++){
             Tile t = world.tile(x+dx,y+dy);
-            if(t == null || t.block()!=mat || t.team()!=center.team) return false;
+            if(t == null || t.block()!=mat || t.team()!=center.team || !BlightMat.canSeal(t.build) || t.build.isHealSuppressed()) return false;
         }
         for(int dx=-7;dx<=7;dx++) for(int dy=-7;dy<=7;dy++){
             Building b = world.build(x+dx,y+dy);
@@ -143,6 +170,7 @@ final class BlightColony{
             super(name);
             size = width;
             health = hp;
+            suppressable = true;
             envEnabled = mindustry.world.meta.Env.any;
             placeableLiquid = true;
             update = destructible = true;
@@ -173,7 +201,7 @@ final class BlightColony{
             veins = Core.atlas.find(name+"-veins");
         }
 
-        public class NestBuild extends Building{
+        public class NestBuild extends BlightMat.TissueBuild{
             float clock, growth, incubation;
             int seconds;
             float born = Float.NEGATIVE_INFINITY;
@@ -189,7 +217,7 @@ final class BlightColony{
                 for(int dx=-r;dx<=r;dx++) for(int dy=-r;dy<=r;dy++){
                     Tile t = world.tile(tileX()+dx,tileY()+dy);
                     if(t == null) return false;
-                    if(t.build == this || (t.block()==mat && t.team()==team)) continue;
+                    if(t.build == this || (t.block()==mat && t.team()==team && BlightMat.canSeal(t.build))) continue;
                     if(t.block()!=Blocks.air || t.build!=null) return false;
                 }
                 tile.setNet(nests[level+1],team,0);
@@ -197,15 +225,17 @@ final class BlightColony{
             }
 
             private void seedNode(){
+                int radius = nodeExclusionRadius();
                 Tile choice = null;
                 int count = 0;
                 boolean peripheral = false;
                 for(int dx=-8;dx<=8;dx++) for(int dy=-8;dy<=8;dy++){
                     if(dx*dx+dy*dy>64) continue;
                     Tile t = world.tile(tileX()+dx,tileY()+dy);
-                    if(t==null || t.block()!=mat || t.team()!=team) continue;
+                    if(t==null || t.block()!=mat || t.team()!=team || !BlightMat.canSeal(t.build)) continue;
                     boolean outside = Math.max(Math.abs(dx),Math.abs(dy)) > 4;
                     if(peripheral && !outside) continue;
+                    if(radius > 0 && nearNode(t,radius)) continue;
                     if(outside && !peripheral){
                         peripheral = true;
                         count = 0;
@@ -249,9 +279,10 @@ final class BlightColony{
             }
 
             @Override public void updateTile(){
-                if(net.client() || isPayload()) return;
-                clock += Time.delta;
+                if(net.client() || isPayload() || BlightMat.campaignBlocked()) return;
                 incubate();
+                if(sealed)return;
+                clock += Time.delta;
                 if(level < waves.length && state.wave > waves[level]){
                     growth += Time.delta;
                     if(growth >= 600f){
@@ -276,7 +307,7 @@ final class BlightColony{
                     return;
                 }
                 // The central patch overlaps the rim, including the transparent parts of the sprite.
-                Draw.color(skin);
+                Draw.color(BlightMat.root);
                 Fill.square(x,y,(size-1.5f)*tilesize/2f);
                 Draw.color();
                 int r = size/2;
@@ -311,16 +342,17 @@ final class BlightColony{
                 mat.drawTissue(tile.nearby(dx,dy),x+dx*tilesize,y+dy*tilesize,false,false);
             }
 
-            @Override public byte version(){ return 1; }
+            @Override public byte version(){ return 2; }
             @Override public void write(Writes w){
                 super.write(w);
-                w.f(clock); w.f(growth); w.f(incubation); w.b(seconds); w.b(planIndex);
+                w.f(clock); w.f(growth); w.f(incubation); w.b(seconds); w.b(planIndex); w.bool(sealed);
             }
             @Override public void read(Reads r,byte revision){
                 super.read(r,revision);
                 born = Float.NEGATIVE_INFINITY;
                 clock=r.f(); growth=r.f(); incubation=r.f(); seconds=r.b();
                 planIndex = revision >= 1 ? r.b() : -1;
+                sealed=revision>=2 && r.bool();
             }
         }
     }
@@ -332,7 +364,7 @@ final class BlightColony{
             super("blight-node",1,400);
             buildType = NodeBuild::new;
         }
-        public class NodeBuild extends Building{
+        public class NodeBuild extends BlightMat.TissueBuild{
             @Override public void draw(){
                 // A carried building has no world footprint. Use the standalone sprite.
                 if(isPayload()){
@@ -349,8 +381,17 @@ final class BlightColony{
 
             float clock;
             boolean attempt;
+            @Override public byte version(){ return 1; }
+            @Override public void write(Writes w){
+                super.write(w);
+                w.bool(sealed);
+            }
+            @Override public void read(Reads r,byte revision){
+                super.read(r,revision);
+                sealed=revision>=1 && r.bool();
+            }
             @Override public void updateTile(){
-                if(net.client() || isPayload()) return;
+                if(net.client() || isPayload() || BlightMat.campaignBlocked()) return;
                 clock += Time.delta;
                 if(clock < 60f) return;
                 clock -= 60f;

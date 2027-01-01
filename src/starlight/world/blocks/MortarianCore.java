@@ -10,6 +10,7 @@ public class MortarianCore extends CoreBlock{
     }
 
     @Override public boolean canPlaceOn(Tile tile,Team team,int rotation){
+        if(tile!=null && tile.build instanceof CoreInfection core && core.infecting())return false;
         if(!super.canPlaceOn(tile,team,rotation))return false;
         if(mindustry.Vars.state.isEditor() || !(tile.block() instanceof CoreBlock previous))return true;
         // Existing vanilla saves can enter the chain at the next larger footprint.

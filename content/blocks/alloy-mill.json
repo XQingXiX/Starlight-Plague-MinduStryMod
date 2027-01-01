@@ -1,0 +1,27 @@
+{
+  "type": "starlight.world.blocks.TungstenCrafter",
+  "category": "crafting",
+  "size": 3,
+  "health": 1320,
+  "requirements": [
+    "tungsten/120",
+    "silicon/110",
+    "lumen-fiber/60",
+    "staralloy/50"
+  ],
+  "consumes": {
+    "power": 7.0,
+    "items": [
+      "tungsten/4",
+      "stardust/6"
+    ],
+    "liquid": "lumina/0.13333333333333333"
+  },
+  "craftTime": 120,
+  "outputItem": "staralloy/10",
+  "itemCapacity": 60,
+  "craftEffect": "none",
+  "ambientSound": "loopMachine2",
+  "ambientSoundVolume": 0.035,
+  "liquidCapacity": 64
+}

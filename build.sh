@@ -19,11 +19,15 @@ fi
 # Rasterize the SVG source artwork into PNG sprites and regenerate bundles.
 python3 "$ROOT/tools/gen_walls.py"
 python3 "$ROOT/tools/gen_compact.py"
+python3 "$ROOT/tools/gen_core_growth.py"
 python3 "$ROOT/tools/gen_mortarian.py"
 python3 "$ROOT/tools/gen_mortarian_trees.py"
 python3 "$ROOT/tools/gen_mortarian_props.py"
+python3 "$ROOT/tools/gen_blight.py"
 python3 "$ROOT/tools/gen_pollution.py"
 python3 "$ROOT/tools/gen_ore_synthesis.py"
+python3 "$ROOT/tools/gen_tungsten.py"
+python3 "$ROOT/tools/gen_myco.py"
 python3 "$ROOT/tools/render_svg.py" >/dev/null
 python3 "$ROOT/tools/gen_bundles.py" >/dev/null
 
@@ -36,6 +40,12 @@ find "$ROOT/src" -name '*.java' -print0 | xargs -0 javac --release 17 -encoding 
 
 cp -r "$ROOT/mod.hjson" "$ROOT/icon.png" "$ROOT/bundles" "$ROOT/content" "$ROOT/sprites" "$ROOT/sounds" "$BUILD/jar/"
 cp -r "$BUILD/classes/." "$BUILD/jar/"
+
+# Only opted-in Aseprite projects enter the package. Never overwrite SVG assets.
+for marker in "$ROOT"/art/*/include-in-mod; do
+  [[ -f "$marker" ]] || continue
+  GAME_DIR="$GAME_DIR" python3 "$ROOT/tools/unit_art/unit.py" export "${marker%/*}" --stage "$BUILD/jar/sprites"
+done
 
 python3 "$ROOT/tools/package_mod.py" "$BUILD/jar" "$OUT" "$ROOT/mod.hjson"
 

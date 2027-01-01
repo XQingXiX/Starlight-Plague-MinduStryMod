@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="-24 -24 48 48" shape-rendering="crispEdges">
+<polygon fill="#989aa4" points="-24 -24 24 -24 24 -24 24 24 24 24 -24 24 -24 24 -24 -24"/>
+<polygon fill="#b0b9c0" points="-24 -24 24 -24 24 24 20 20 20 -20 -20 -20"/>
+<polygon fill="#6e7080" points="-24 -24 -20 -20 -20 20 20 20 24 24 -24 24"/>
+<polygon fill="#545764" points="-10 -23 10 -23 23 -10 23 10 10 23 -10 23 -23 10 -23 -10"/>
+<polygon fill="#b0b9c0" points="-10 -23 10 -23 8 -20 -8 -20"/>
+<polygon fill="#c0c7cf" points="10 -23 23 -10 20 -8 8 -20"/>
+<polygon fill="#b0b9c0" points="23 -10 23 10 20 8 20 -8"/>
+<polygon fill="#989aa4" points="23 10 10 23 8 20 20 8"/>
+<polygon fill="#6e7080" points="10 23 -10 23 -8 20 8 20"/>
+<polygon fill="#545764" points="-10 23 -23 10 -20 8 -8 20"/>
+<polygon fill="#6e7080" points="-23 10 -23 -10 -20 -8 -20 8"/>
+<polygon fill="#989aa4" points="-23 -10 -10 -23 -8 -20 -20 -8"/>
+<polygon fill="#707282" points="-8 -19 8 -19 19 -8 19 8 8 19 -8 19 -19 8 -19 -8"/>
+<polygon fill="#5c5e6b" points="-7 -16 7 -16 16 -7 16 7 7 16 -7 16 -16 7 -16 -7"/>
+<g transform="rotate(0.0)">
+<polygon fill="#868997" points="-4 -24 4 -24 6 -22 6 -21 4 -19 -4 -19 -6 -21 -6 -22"/>
+<polygon fill="#686a78" points="-3 -24 3 -24 4 -23 4 -22 3 -21 -3 -21 -4 -22 -4 -23"/>
+<polygon fill="#a3a8b1" points="-3 -24 3 -24 3 -24 3 -22.5 3 -22.5 -3 -22.5 -3 -22.5 -3 -24"/>
+</g>
+<g transform="rotate(90.0)">
+<polygon fill="#868997" points="-4 -24 4 -24 6 -22 6 -21 4 -19 -4 -19 -6 -21 -6 -22"/>
+<polygon fill="#686a78" points="-3 -24 3 -24 4 -23 4 -22 3 -21 -3 -21 -4 -22 -4 -23"/>
+<polygon fill="#a3a8b1" points="-3 -24 3 -24 3 -24 3 -22.5 3 -22.5 -3 -22.5 -3 -22.5 -3 -24"/>
+</g>
+<g transform="rotate(180.0)">
+<polygon fill="#868997" points="-4 -24 4 -24 6 -22 6 -21 4 -19 -4 -19 -6 -21 -6 -22"/>
+<polygon fill="#686a78" points="-3 -24 3 -24 4 -23 4 -22 3 -21 -3 -21 -4 -22 -4 -23"/>
+<polygon fill="#a3a8b1" points="-3 -24 3 -24 3 -24 3 -22.5 3 -22.5 -3 -22.5 -3 -22.5 -3 -24"/>
+</g>
+<g transform="rotate(270.0)">
+<polygon fill="#868997" points="-4 -24 4 -24 6 -22 6 -21 4 -19 -4 -19 -6 -21 -6 -22"/>
+<polygon fill="#686a78" points="-3 -24 3 -24 4 -23 4 -22 3 -21 -3 -21 -4 -22 -4 -23"/>
+<polygon fill="#a3a8b1" points="-3 -24 3 -24 3 -24 3 -22.5 3 -22.5 -3 -22.5 -3 -22.5 -3 -24"/>
+</g>
+</svg>

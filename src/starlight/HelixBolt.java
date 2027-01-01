@@ -11,7 +11,7 @@ import static mindustry.Vars.tilesize;
 
 /** Two opposite phases share an aim line. Move the hitboxes along with the trails. */
 public final class HelixBolt extends BasicBulletType{
-    static final float reach = 30f * tilesize;
+    static final float reach = 15f * tilesize;
     private final float side;
 
     HelixBolt(int side, String color){

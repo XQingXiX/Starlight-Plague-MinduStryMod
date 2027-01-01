@@ -1,5 +1,5 @@
 """Editable turret sprites. Coordinates are half-world units about the turntable."""
-from gen_block_sprites import save, plate, poly, box, ring, chassis, bearing, repeat, turret_shell, crystal, turn
+from gen_block_sprites import save, plate, poly, box, ring, turret_base, repeat, turret_shell, crystal, turn
 import json
 from pathlib import Path
 ink,dark,mid,lit,silver,blue,ice,gold,sun,white='404151 606275 7b8093 a0a8b6 c6d0da 477fcc 89dbff e79250 ffdb78 ffffff'.split()
@@ -81,7 +81,10 @@ def arclet():
 
 def head(name):
     if name=='grit':
-        return tube(0,-9,5,10,sun)+box(mid,-5,-2,10,8,2)+pair(box(lit,3,-3,3,7,1))+box(sun,-2,0,4,4,1)
+        return (tube(0,-9,5,10,sun)+box(lit,-2.5,-8,5,2,1)
+                +box(mid,-5,-2,10,8,2)+pair(box(lit,3,-3,3,7,1)
+                +poly(silver,3,-2,4,-3,5,-3,6,-2,6,0,4,-1,3,0))
+                +box(dark,-3,-1,6,6,2)+box(sun,-2,0,4,4,1))
     if name=='shrike':
         return shrike()
     if name=='crag':
@@ -94,8 +97,6 @@ def head(name):
         return pair(tube(4,-34,6,34,sun)+wing(7,-13,12,23,7,blue)+vents(11,7,3))+armor(-8,-11,16,29,5)+box(ink,-4,-14,8,25,3)+box(sun,-2,-32,4,33,1)+at(0,7,hub(6,sun,True))
     if name=='skyveil':
         return ring(dark,16)+pair(turn(pod(7,-17,13,27,3,ice)+box(mid,8,10,10,6,2),6))+tube(0,-22,9,22,sun)+armor(-6,-7,12,24,3)+hub(6,ice)
-    if name=='meltwave':
-        return pair(armor(8,-8,12,24,4)+box(dark,10,-5,8,16,2)+box(gold,12,-3,4,12,1))+tube(0,-20,17,27,sun)+pair(poly(mid,5,-19,13,-22,11,-9,5,-5))+ring(dark,11)+repeat(box(gold,-2,-10,4,6,1),8)+hub(6,sun)
     if name=='daybreak':
         rails=tube(7,-60,10,64,sun)+box(blue,1,-56,3,53)
         for y in (-45,-37,-29,-21):
@@ -115,21 +116,19 @@ def head(name):
         return ring(dark,35)+pair(fins)+at(0,-5,ring(mid,30)+ring(silver,27)+ring(dark,24)+ring(ink,21)+repeat(box(gold,-2,-24,4,8,1),12)+ring(dark,17)+repeat(turn(box(mid,-4,-19,8,12,2),22.5),8)+hub(14,sun,True))+at(0,28,armor(-12,-7,24,14,4)+box(dark,-8,-4,16,8,2)+box(ice,-6,-2,12,4,1))
 
 for name in 'grit shrike crag arclet rime splitter skyveil meltwave daybreak cascade arbalest fluxstorm sundrop'.split():
+    if name=='meltwave':
+        import gen_meltwave
+        gen_meltwave.generate()
+        continue
     cfg=json.loads((Path(__file__).resolve().parents[1]/'content/blocks'/(name+'.json')).read_text())
     r=cfg['size']*8
-    base=chassis(r)
-    if r>8:
-        t=r*.49
-        base+=repeat(armor(-r+2,-r+2,t,t,2)+box(dark,-r+4,-r+4,t*.48,t*.48,1)+box(mid,-r+5,-r+5,t*.48-2,t*.48-2,1))
-    base+=bearing(r-3,mid)
-    if name in ('shrike','arclet'):
-        base+=repeat(poly(lit,-14,-11,-11,-14,-6,-14,-14,-6)
-            +poly(mid,-14,-8,-8,-14,-5,-14,-14,-5)
-            +box(gold if name=='shrike' else blue,-3,-15,6,2,1))
-    save(name+'-base',r,base)
-    radius=max(r+4,2*cfg['shootY']+5)
+    save(name+'-base',r,turret_base(r))
+    # Keep the existing 148px Arbalest mask even though it fires at the pivot.
+    radius=max(r+4,2*cfg['shootY']+5,37 if name=='arbalest' else 0)
     art=head(name)
-    save(name,radius,turret_shell(art))
+    save(name,radius,turret_shell(art,(ink,dark,mid,lit,silver),{
+        blue:('4268a7','588acb'), ice:('63a9db','9ee5ff'),
+        gold:('d47953','f5aa63'), sun:('e2a962','ffe284')}))
     import re
     # Retain the transformations of each local emitter.
     mask=re.sub(r'<polygon fill="#(\w+)"[^>]*/>',lambda m:m[0].replace(m[1],white) if m[1] in (ice,sun) else '',art)

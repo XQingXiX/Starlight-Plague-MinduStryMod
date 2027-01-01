@@ -1,6 +1,11 @@
 package starlight;
 
 import arc.Core;
+import arc.Events;
+import arc.struct.ObjectFloatMap;
+import mindustry.content.Planets;
+import mindustry.entities.bullet.BulletType;
+import mindustry.game.EventType;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.TextureRegion;
@@ -156,6 +161,36 @@ final class CoreCraft extends UnitType{
         pilot.range=30f*Vars.tilesize;
         pilot.maxRange=beam.length;
         pilot.abilities.add(new ForceFieldAbility(34f,1f,600f,300f));
+
+        UnitType[] aircraft={UnitTypes.alpha,UnitTypes.beta,UnitTypes.gamma,primary,intermediate,large,pilot};
+        Events.on(EventType.WorldLoadEvent.class,e->applyPlanet(aircraft));
+        Events.on(EventType.PlayEvent.class,e->applyPlanet(aircraft));
+        Events.on(EventType.ResetEvent.class,e->restoreDamage());
+    }
+
+    // Weapon prototypes persist across sectors. Save each original multiplier only once.
+    private static final ObjectFloatMap<BulletType> savedDamage=new ObjectFloatMap<>();
+
+    private static void restoreDamage(){
+        for(var entry:savedDamage)entry.key.buildingDamageMultiplier=entry.value;
+        savedDamage.clear();
+    }
+
+    private static void applyPlanet(UnitType[] aircraft){
+        if(Vars.state.getPlanet()!=Planets.serpulo){
+            restoreDamage();
+            return;
+        }
+        for(var type:aircraft)for(var weapon:type.weapons){
+            protectBuildings(weapon.bullet);
+            if(weapon instanceof WingLaser wing)protectBuildings(wing.missile);
+        }
+    }
+
+    private static void protectBuildings(BulletType bullet){
+        if(savedDamage.containsKey(bullet))return;
+        savedDamage.put(bullet,bullet.buildingDamageMultiplier);
+        bullet.buildingDamageMultiplier=0f;
     }
 
     private static class WingGun extends Weapon{

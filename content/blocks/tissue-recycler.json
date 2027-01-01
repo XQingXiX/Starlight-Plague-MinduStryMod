@@ -1,0 +1,25 @@
+{
+  "type": "starlight.world.blocks.MycoCrafter",
+  "category": "crafting",
+  "size": 2,
+  "health": 620,
+  "requirements": [
+    "nova-slag/50",
+    "silicon/65",
+    "tungsten/45"
+  ],
+  "craftTime": 120,
+  "craftEffect": "none",
+  "itemCapacity": 40,
+  "consumes": {
+    "power": 3.0,
+    "items": [
+      "fungal-mass/6"
+    ]
+  },
+  "outputItems": [
+    "silicon/3",
+    "graphite/3",
+    "tungsten/1"
+  ]
+}

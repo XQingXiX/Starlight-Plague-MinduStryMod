@@ -15,7 +15,7 @@ import mindustry.world.consumers.*;
 import mindustry.world.meta.*;
 
 public class SlagCracker extends PowerGenerator{
-    private static final int batch = 6;
+    private static final int fuelAmount = 6, productAmount = 10;
     private static final float fluid = 12f, duration = 360f, ignition = 60f, drawPerTick = 5f;
     private static final Color gold = Color.valueOf("ffcf54"), blue = Color.valueOf("49bdff"),
         white = Color.valueOf("ffffce"), green = Color.valueOf("082217"),
@@ -32,7 +32,7 @@ public class SlagCracker extends PowerGenerator{
     }
 
     @Override public void init(){
-        consumeItems(new ItemStack[]{new ItemStack(fuel,batch)});
+        consumeItems(new ItemStack[]{new ItemStack(fuel,fuelAmount)});
         consume(new ConsumeLiquid(coolant,fluid){
             @Override public float efficiency(Building b){
                 return b.consumeTriggerValid() || b.liquids.get(liquid) >= amount ? 1f : 0f;
@@ -54,7 +54,7 @@ public class SlagCracker extends PowerGenerator{
         stats.timePeriod = duration;
         super.setStats();
         stats.add(Stat.productionTime,duration/60f,StatUnit.seconds);
-        stats.add(Stat.output,StatValues.items(duration,new ItemStack(product,batch)));
+        stats.add(Stat.output,StatValues.items(duration,new ItemStack(product,productAmount)));
     }
 
     @Override public void setBars(){
@@ -75,8 +75,8 @@ public class SlagCracker extends PowerGenerator{
         @Override public boolean consumeTriggerValid(){ return generateTime > 0; }
 
         @Override public boolean shouldConsume(){
-            return enabled && (generateTime > 0 || (items.get(product) <= itemCapacity-batch &&
-                items.has(fuel,batch) && liquids.get(coolant) >= fluid));
+            return enabled && (generateTime > 0 || (items.get(product) <= itemCapacity-productAmount &&
+                items.has(fuel,fuelAmount) && liquids.get(coolant) >= fluid));
         }
 
         private float demand(){
@@ -104,7 +104,7 @@ public class SlagCracker extends PowerGenerator{
             generateTime -= delta();
             if(generateTime <= 0f){
                 generateTime = 0f;
-                for(int i=0;i<batch;i++) offload(product);
+                for(int i=0;i<productAmount;i++) offload(product);
                 if(!shouldConsume()) charge = 0f;
             }
         }

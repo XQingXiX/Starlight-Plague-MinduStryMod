@@ -1,0 +1,23 @@
+{
+  "type": "starlight.world.blocks.MycoCrafter",
+  "category": "crafting",
+  "size": 3,
+  "health": 1280,
+  "requirements": [
+    "nova-slag/70",
+    "tungsten/80",
+    "silicon/100",
+    "lumen-gel/30"
+  ],
+  "craftTime": 120,
+  "craftEffect": "none",
+  "itemCapacity": 40,
+  "consumes": {
+    "power": 3.0,
+    "items": [
+      "dormant-spore/2",
+      "lumen-gel/2"
+    ]
+  },
+  "outputItem": "fungal-mass/6"
+}

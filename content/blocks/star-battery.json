@@ -12,6 +12,6 @@
   "consumes": {
     "powerBuffered": 120000
   },
-  "emptyLightColor": "4a4b53",
-  "fullLightColor": "fbd367"
+  "emptyLightColor": "405476",
+  "fullLightColor": "9af6ff"
 }

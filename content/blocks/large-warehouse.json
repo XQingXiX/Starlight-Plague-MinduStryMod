@@ -1,0 +1,15 @@
+{
+  "type": "StorageBlock",
+  "size": 4,
+  "health": 1000,
+  "category": "effect",
+  "itemCapacity": 10000,
+  "coreMerge": true,
+  "buildTime": 600,
+  "requirements": [
+    "pyrite/200",
+    "graphite/120",
+    "tungsten/160",
+    "nova-slag/100"
+  ]
+}

@@ -10,7 +10,8 @@ import static mindustry.Vars.*;
 
 public class Multiplayer extends mindustry.mod.Mod{
     final boolean host="host".equals(System.getProperty("peer"));
-    int step;
+    int step, reclaimedId;
+    Unit infected;
     long start, planDeadline;
     Fi flag(String name){return new Fi("/tmp/work/"+name);}
     void signal(String name){flag(name).writeString("ready");}
@@ -153,8 +154,23 @@ public class Multiplayer extends mindustry.mod.Mod{
                 step++;
             }else if(step==4 && strikeVisible()){
                 Log.info("NETTEST host lightning visible");
+                var mat=content.block("starlight-blight-mat");
+                for(int i=0;i<12;i++)world.tile(63+i,11).setNet(mat,Team.crux,0);
+                infected=content.unit(second.name+"-blighted").spawn(Team.crux,500,90);
+                infected.apply(content.statusEffect("starlight-pollution"),Float.MAX_VALUE);
                 signal("local-lightning");step++;
-            }else if(step==5 && got("finished"))Core.app.exit();
+            }else if(step==5 && got("observed-infection")){
+                var gun=(mindustry.world.blocks.defense.turrets.PowerTurret)content.block("starlight-purge-mist");
+                var base=Team.sharded.core();
+                infected.set(500,90);
+                state.teams.updateTeamStats();Groups.unit.updatePhysics();
+                for(int i=0;i<100 && infected.team==Team.crux;i++){
+                    var cloud=gun.shootType.create(base,base.team,infected.x-14,infected.y,0f);
+                    cloud.time=42;cloud.update();cloud.remove();
+                }
+                check(infected.team==Team.sharded && infected.type==second,"server reclamation");
+                signal("purified");step++;
+            }else if(step==6 && got("finished"))Core.app.exit();
         }else{
             if(step==0 && got("host-ready")){
                 Log.info("NETTEST joining @",mods.getModStrings());
@@ -205,8 +221,26 @@ public class Multiplayer extends mindustry.mod.Mod{
                 signal("test-sortie");step++;
             }else if(step==4 && got("local-lightning") && strikeVisible()){
                 Log.info("NETTEST guest lightning visible");
+                step++;
+            }else if(step==5){
+                var u=Groups.unit.find(a->a.team==Team.crux && a.type==content.unit(second.name+"-blighted"));
+                if(u==null)return;
+                reclaimedId=u.id;
+                signal("observed-infection");step++;
+            }else if(step==6 && got("purified")){
+                var u=Groups.unit.getByID(reclaimedId);
+                if(u==null || u.team!=Team.sharded || u.type!=second || u.mounts[0].weapon!=second.weapons.first())return;
+                var near=world.build(63,11);
+                var far=world.build(74,11);
+                if(near==null || far==null)return;
+                var available=near.block.getClass().getMethod("canSeal",Building.class);
+                if((Boolean)available.invoke(null,near))return;
+                check((Boolean)available.invoke(null,far),"guest seal spread beyond mist");
+                Log.info("NETTEST guest direct mat contact only");
+                check(u.maxHealth==second.health && u.getDuration(content.statusEffect("starlight-pollution"))==0,"guest purification");
+                Log.info("NETTEST guest restored friendly unit, health and mounts");
                 Log.info("NETTEST PASS");signal("finished");step++;
-            }else if(step==5)Core.app.exit();
+            }else if(step==7)Core.app.exit();
         }
     }
 }

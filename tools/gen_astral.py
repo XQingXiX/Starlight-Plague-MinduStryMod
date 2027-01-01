@@ -12,10 +12,6 @@ def at(s,x,y,k=1):
 def pair(s):
     return s+'<g transform="scale(-1 1)">'+s+'</g>'
 
-def rim(c,*p,d=2):
-    # Draw the border outside the face to keep narrow vanes legible.
-    return poly(c,*p).replace('<polygon',f'<polygon stroke="#{K}" stroke-linejoin="bevel" stroke-width="{2*d}" paint-order="stroke"')
-
 def star(c,r):
     return at(poly(c,0,-6,2,-2,6,0,2,2,0,6,-2,2,-6,0,-2,-2),0,0,r/6)
 
@@ -23,7 +19,7 @@ def pin(x,y,r,c):
     return at(ring(K,r)+ring(S,r*.72)+ring(c,r*.42),x,y)
 
 # Each drawing describes the starboard side, looking forward (-Y).
-# Extend colour facets to the silhouette. Only the foundry uses rim().
+# Extend colour facets to the silhouette.
 def blade(*p):
     return poly(S,*p)
 
@@ -825,81 +821,97 @@ def foundry():
         foundry_layers(tier,size)
 
 def foundry_layers(tier,size):
+    """Fixed assembly frame with a rotating payload exit."""
+    from gen_block_sprites import turn
     name='astral-foundry'+(f'-t{tier}' if tier<5 else '')
     px=size*32
-    accent=(C,I,Y,G,P)[tier-1]
-    dark=(B,B,'ae7946',O,V)[tier-1]
-    # The floor and gantry stay fixed. Only the payload door rotates.
-    floor=box(S,-56,-56,112,112)
-    rail=box(D,-14,-56,28,41)
-    rail+=''.join(box(S,-12,y,24,3) for y in range(-54,-22,7))
-    rail+=pair(box(M,13,-54,2,27))
-    floor+=repeat(rail)
-    # Progress from a square jig through a turntable to a segmented reactor.
-    if tier==1:
-        floor+=box(M,-27,-27,54,54,5)+box(D,-24,-24,48,48,4)
-        floor+=repeat(box(S,-12,-22,24,3)+box(accent,-5,-22,10,2))
-    else:
-        floor+=ring(M,29)+ring(D,26)
-        floor+=repeat(poly(K,-12,-31,12,-31,9,-25,-9,-25)+box(dark,-8,-30,16,3)
-                      +box(accent,-6,-30,12,2))
-        if tier>=3:
-            floor+=repeat(poly(S,-9,-24,9,-24,5,-17,-5,-17)
-                          +box(K,-2,-24,4,7)+box(accent,-1,-23,2,4),8)
-        if tier>=4:
-            floor+=ring(dark,15)+ring(D,13)
-    floor+=ring(S,9)+star(dark,10)+star(accent,7)+star(H,3)
-    save(name,56,floor,px)
+    pit,low,mid,lit='4a4b53 6e7080 989aa4 b0b9c0'.split()
+    shade,face=('4084a1 77dbe6','5464b2 91baff','c78649 ffdb83',
+                'bf5c53 fda26e','7765b8 c19aff')[tier-1].split()
+    def diagonal(art):
+        # One bevel across the whole assembly, light from the upper right.
+        return ('<defs><clipPath id="sun"><path d="M-56 -56H56V56Z"/></clipPath></defs>'
+                +art.replace('#'+lit,'#'+low)+'<g clip-path="url(#sun)">'+art+'</g>')
 
-    # Fixed corner plate and tier indicators.
-    frame=poly(M,-56,-56,-17,-56,-17,-44,-44,-17,-56,-17)
-    frame+=poly(L,-56,-56,-17,-56,-22,-51,-51,-51,-51,-22,-56,-17)
-    frame+=poly(S,-52,-26,-26,-52,-17,-52,-17,-44,-44,-17,-52,-17)
-    frame+=box(M,-19,-56,38,9,2)+box(D,-15,-54,30,6,1)
-    for i in range(tier):
-        frame+=box(accent,6*i-3*(tier-1)-2,-53,4,4)
-    # Each link pivots about (0,0) and points along +X. Joint spacing is 21.
-    upper=rim(S,0,-5,17,-5,22,-2,22,3,17,5,0,5,d=1.25)
-    upper+=box(M,1,-5,17,7,2)+box(L,4,-5,13,2)+box(dark,6,-2,11,3)
-    upper+=box(accent,8,-2,8,1.6)
-    if tier>=3:
-        upper+=box(S,6,4,11,2,0.5)+box(L,7,4,8,1)
-    fore=rim(D,0,-4,16,-4,21,-2,21,2,16,4,0,4,d=1.2)
-    fore+=box(L,2,-3,17,3,1)+box(M,3,0,16,2)
-    if tier>=2:
-        fore+=box(S,5,-4,9,8,1)+box(M,5,-4,9,5,1)
-        fore+=box(accent,7,-3,5,2)
-    if tier>=4:
-        fore+=box(dark,6,2,7,2)+box(accent,7,2,5,1)
-    fore+=ring(K,6.4)+ring(M,5.1)+ring(D,3.4)+ring(accent,2.1)
-    torch=rim(S,0,-3.5,6,-3.5,8,-2,8,2,6,3.5,0,3.5,d=1)
-    torch+=box(L,1,-3,5,2)+box(O,5,-3,2,6)+box(Y,5,-3,2,3)
-    torch+=box(D,7,-2,3,4)+box(H,8,-1,2,2)+ring(K,4.4)+ring(M,3.3)+ring(L,1.7)
-    cap=ring(M,8)+ring(S,6)+ring(accent,3.5)
-    if tier==4: cap+=ring(Y,2)
-    if tier==5: cap=ring(V,9)+ring(D,7)+star(P,7)+star(H,3)
-    cap=at(cap,-41,-41)
-    save(name+'-top',56,repeat(frame),px)
-    for part,art in [('arm',upper),('forearm',fore),('torch',torch)]:
-        save(name+'-'+part,28,art,px//2)
-    save(name+'-cap',56,repeat(cap),px)
-    # Parked pose for icons and idle buildings, matching AstralBuild.drawArm.
-    from math import atan2, degrees, sqrt
-    h=sqrt(21**2/(10**2+15**2)-.25)
-    ex,ey=-36+15*h,-33.5-10*h
-    def link(art,x,y,dx,dy):
-        return at(f'<g transform="rotate({degrees(atan2(dy,dx))})">{art}</g>',x,y)
-    parked=link(upper,-41,-41,ex+41,ey+41)+link(fore,ex,ey,-31-ex,-26-ey)
-    parked+=link(torch,-31,-26,31,26)+cap
-    save(name+'-rest',56,repeat(parked),px)
-    gate=box(D,29,-14,27,28,2)
-    for y in (-15,11):
-        gate+=box(M,29,y,26,4,1)+box(L,31,y,20,1.5)
-    # Keep both arrows inside the lintel, which covers the last ten units.
-    for x in (29,37):
-        gate+=poly(dark,x,-8,x+4,-8,x+9,0,x+4,8,x,8,x+5,0)
-        gate+=poly(Y,x,-8,x+3,-8,x+8,0,x+3,8,x,8,x+5,0)
+    # Inset loading table and a small locator. The unit hologram covers this area.
+    base=box(pit,-56,-56,112,112)
+    if tier==2:
+        base+=repeat(poly(low,7,-17,13,-17,17,-13,17,-7,14,-7,7,-14))
+    elif tier==3:
+        base+=repeat(poly(low,4,-19,10,-19,19,-10,19,-4,15,-4,4,-15))
+    elif tier==4:
+        base+=repeat(poly(low,-8,-18,8,-18,5,-14,-5,-14))
+        base+=repeat(poly(low,9,-14,14,-9,11,-6,6,-11))
+    elif tier==5:
+        base+=repeat(poly(low,-4,-18,4,-18,12,-10,9,-7,3,-13,-3,-13,-6,-16))
+    base+=turn(box(low,-7,-7,14,14,2),45)
+    if tier>=4:base+=turn(box(pit,-3,-3,6,6),45)
+
+    # Three coloured edge couplers. The rotated outlet replaces the fourth.
+    edge=poly(lit,-56,-56,56,-56,46,-46,-46,-46)
+    edge+=poly(mid,-25,-56,25,-56,18,-49,-18,-49)
+    if tier==1:
+        socket=poly(shade,-16,-56,16,-56,16,-43,10,-37,-10,-37,-16,-43)
+        socket+=poly(face,-16,-56,16,-56,9,-49,9,-45,-9,-45,-9,-49)
+    elif tier==2:
+        socket=poly(shade,-21,-56,21,-56,12,-47,12,-41,6,-35,-6,-35,-12,-41,-12,-47)
+        socket+=poly(face,-13,-56,13,-56,13,-51,5,-43,-5,-43,-13,-51)
+        socket+=box(lit,-4,-56,8,7)
+    else:
+        socket=poly(shade,-20,-56,20,-56,20,-50,8,-38,-8,-38,-20,-50)
+        socket+=poly(face,-20,-56,20,-56,10,-46,-10,-46)
+        if tier==3:
+            socket+=poly(lit,-10,-56,10,-56,4,-50,-4,-50)
+        else:
+            socket+=poly(lit,-15,-56,15,-56,8,-49,8,-46,3,-41,-3,-41,-8,-46,-8,-49)
+            socket+=poly(face,-8,-56,8,-56,3,-51,3,-48,0,-45,-3,-48,-3,-51)
+            if tier==5:
+                socket+=pair(poly(face,16,-42,21,-47,21,-42,16,-37,11,-37))
+                socket+=at(turn(box('ffdb83',-2.5,-2.5,5,5),45),0,-52)
+    base+=diagonal(repeat(edge+socket))
+    save(name,56,base,px)
+    # Two restrained chevrons, entirely outside the centre clamp.
+    gate=poly(pit,32,-22,46,-22,56,-32,56,32,46,22,32,22)
+    for x in (33,44):
+        gate+=poly(low,x,-9,x+5,-9,x+12,0,x+5,9,x,9,x+7,0)
     save(name+'-out',56,gate,px)
+
+    # The truss grows from four solid diagonals into a split rail and corner bays.
+    if tier==1:
+        corner=poly(lit,-56,-56,-45,-56,-16,-27,-27,-16,-56,-45)
+    elif tier==2:
+        corner=poly(lit,-56,-56,-33,-56,-33,-45,-14,-26,-26,-14,-45,-33,-56,-33)
+        corner+=poly(mid,-56,-56,-45,-56,-23,-34,-34,-23,-56,-45)
+    else:
+        # Fixed solid supports on T3, boxed corner bays on T4 and T5.
+        corner=poly(lit,-56,-56,-28,-56,-56,-28)
+        if tier==3:
+            corner+=poly(lit,-52,-44,-44,-52,-14,-22,-22,-14)
+            corner+=poly(mid,-48,-36,-36,-48,-32,-44,-44,-32)
+        else:
+            corner+=poly(lit,-52,-32,-32,-52,-13,-33,-33,-13)
+            corner+=poly(pit,-45,-32,-32,-45,-20,-33,-33,-20)
+            if tier==5:
+                corner+=poly(mid,-56,-32,-46,-22,-37,-22,-43,-28,-44,-28,-56,-40)
+                corner+=poly(mid,-32,-56,-22,-46,-22,-37,-28,-43,-28,-44,-40,-56)
+                corner+=poly(shade,-40,-32,-32,-40,-28,-36,-36,-28)
+                corner+=poly(face,-40,-32,-32,-40,-30,-38,-38,-30)
+    radius=(28,29,27,29,30)[tier-1]
+    frame=repeat(corner)+ring(lit,radius)
+    if tier==2:
+        frame+=repeat(poly(mid,-15,-29,15,-29,11,-33,-11,-33))
+    if tier in (2,4):
+        frame+=repeat(poly(pit,-12,-32,12,-32,6,-26,-6,-26))
+    if tier==4:
+        frame+=repeat(poly(lit,-17,-23,-9,-31,9,-31,17,-23,12,-23,7,-27,-7,-27,-12,-23))
+    if tier==5:
+        frame+=repeat(poly(lit,-16,-29,16,-29,11,-34,-11,-34))
+        frame+=repeat(poly(pit,-10,-31,10,-31,5,-27,-5,-27))
+    if tier>=3:
+        frame+=repeat(poly(mid,-10,-27,10,-27,7,-24,-7,-24))
+    # Cut the centre out of every overlapping beam.
+    clip='<defs><clipPath id="bay"><path clip-rule="evenodd" d="M-56 -56H56V56H-56Z M-9 -21H9L21 -9V9L9 21H-9L-21 9V-9Z"/></clipPath></defs>'
+    save(name+'-top',56,clip+'<g clip-path="url(#bay)">'+diagonal(frame)+'</g>',px)
 
 if __name__=='__main__':
     save('astral-pd',8,silhouette(secondary(),128))

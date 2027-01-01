@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-8 -8 16 16" shape-rendering="crispEdges">
-<g stroke="#231a35" stroke-width="1.5" stroke-linejoin="round"><polygon fill="#392348" points="0 -5 2 -3 2.5 1 0 5 -2.5 1 -2 -3"/>
-<polygon fill="#a06890" points="-2 -3 0 -5 0 3 -2.5 1"/>
-<polygon fill="#764574" points="0 -5 2 -3 2.5 1 0 3"/>
+<g stroke="#241e38" stroke-width="1.5" stroke-linejoin="round"><polygon fill="#38314e" points="0 -5 2 -3 2.5 1 0 5 -2.5 1 -2 -3"/>
+<polygon fill="#9992aa" points="-2 -3 0 -5 0 3 -2.5 1"/>
+<polygon fill="#716180" points="0 -5 2 -3 2.5 1 0 3"/>
 <polygon fill="#55cede" points="-0.65 -5 0.65 -5 0.65 -5 0.65 0 0.65 0 -0.65 0 -0.65 0 -0.65 -5"/>
-</g><polygon fill="#392348" points="0 -5 2 -3 2.5 1 0 5 -2.5 1 -2 -3"/>
-<polygon fill="#a06890" points="-2 -3 0 -5 0 3 -2.5 1"/>
-<polygon fill="#764574" points="0 -5 2 -3 2.5 1 0 3"/>
+</g><polygon fill="#38314e" points="0 -5 2 -3 2.5 1 0 5 -2.5 1 -2 -3"/>
+<polygon fill="#9992aa" points="-2 -3 0 -5 0 3 -2.5 1"/>
+<polygon fill="#716180" points="0 -5 2 -3 2.5 1 0 3"/>
 <polygon fill="#55cede" points="-0.65 -5 0.65 -5 0.65 -5 0.65 0 0.65 0 -0.65 0 -0.65 0 -0.65 -5"/>
 </svg>

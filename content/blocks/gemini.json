@@ -13,7 +13,7 @@
     "nova-slag/100",
     "staralloy/90"
   ],
-  "range": 640,
+  "range": 600,
   "rotateSpeed": 9,
   "itemCapacity": 60,
   "canOverdrive": true,

@@ -1,9 +1,7 @@
 """Meteor's fixed turntable, symmetric focusing vanes, and firing mask."""
-from gen_block_sprites import save, plate, poly, box, ring, chassis, bearing, repeat, turret_shell, crystal
+from gen_block_sprites import save, plate, poly, box, ring, turret_base, turret_shell, crystal
 ink,dark,mid,lit,silver,blue,ice,gold,sun='41414f 58596a 787b90 9ea6b7 c2ccda 467dc2 86e2ff e59f5e ffe17c'.split()
-base=chassis(32)+repeat(plate(-30,-30,17,17,4,(silver,lit,mid))+box(dark,-27,-27,10,10,3)+box(mid,-25,-25,6,6,2))
-base+=bearing(26,dark)+repeat(box(mid,-4,-29,8,5,1)+box(lit,-3,-29,6,2))+ring(ink,21)+ring(dark,18)
-save('meteor-base',32,base)
+save('meteor-base',32,turret_base(32))
 
 def pair(art):
     return art+'<g transform="scale(-1 1)">'+art+'</g>'
@@ -39,5 +37,6 @@ body=box(ink,-13,-15,26,40,8)+pair(rail+wing)
 body+=plate(-13,-12,26,32,7,(silver,lit,mid))+box(dark,-9,-10,18,24,6)
 body+=poly(ink,0,-17,8,-1,0,13,-8,-1)+crystal(blue,12,6)+crystal(ice,8,4)+crystal('e8fcff',5,2)
 body+=pair(poly(gold,0,18,9,10,9,14,0,23)+poly(sun,0,18,9,10,9,12,0,20))
-save('meteor',64,turret_shell(body))
+save('meteor',64,turret_shell(body,(ink,dark,mid,lit,silver),{
+    blue:('4268a7','588acb'),ice:('63a9db','9ee5ff'),gold:('d47953','f5aa63'),sun:('e2a962','ffe284')}))
 save('meteor-heat',64,pair(box('ffffff',1.5,-55,2.5,37)+poly('ffffff',15,-2,24,7,15,1))+crystal('ffffff',12,5))

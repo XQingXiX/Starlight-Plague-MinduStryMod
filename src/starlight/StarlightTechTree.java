@@ -21,8 +21,11 @@ import static mindustry.Vars.content;
  */
 public class StarlightTechTree{
     private static final String[] MOD_CONTENT = {
+        "starlight-dormant-spore", "starlight-fungal-mass", "starlight-living-hypha",
+        "starlight-eclipse-sap", "starlight-purge-fluid",
+        "starlight-lumen-fiber", "starlight-lumen-gel",
         "starlight-dust-harvester", "starlight-cosmic-dust", "starlight-stardust", "starlight-staralloy", "starlight-starcore", "starlight-lumina",
-        "starlight-stardust-collector", "starlight-star-smelter", "starlight-star-refinery",
+        "starlight-stardust-collector", "starlight-star-smelter", "starlight-star-refinery", "starlight-large-lumen-refinery",
         "starlight-stellar-forge", "starlight-stardust-generator", "starlight-star-battery",
         "starlight-corona-generator", "starlight-stellar-remnant", "starlight-star-power-node",
         "starlight-flare-alloy-synthesizer", "starlight-flare-alloy", "starlight-flare-drill",
@@ -49,19 +52,28 @@ public class StarlightTechTree{
                 // Mortarian omits this entire branch and relies on its ore deposits.
                 var slag = transport(converterRoot, "starlight-slag-converter");
                 transport(slag, "starlight-flare-converter");
-                oreSynthesis(converterRoot);
-            }else{
-                oreSynthesis(tractor);
             }
             show(find("starlight-nova-slag"),planet);
             show(find("starlight-stellar-flare-ore"),planet);
-            node(planet, tractor, "starlight-nova-slag");
+            var slagOre = node(planet, tractor, "starlight-nova-slag");
+            // Reuse Erekir's tungsten research. The shared Serpulo/Mortarian mining
+            // branch needs its own production node, independent of the converter.
+            var tungsten = mindustry.content.Items.tungsten.techNodes.find(n -> n.rootNode == root);
+            if(tungsten == null) tungsten = node(planet, tractor, "tungsten");
+            transport(tungsten, "starlight-small-warehouse");
+            transport(slagOre, "starlight-large-warehouse");
             var ore = node(planet, deepDrill, "starlight-stellar-flare-ore");
+            oreSynthesis(slagOre, "starlight-slag-synthesizer");
+            oreSynthesis(ore, "starlight-flare-synthesizer");
+            fungalIndustry(planet, slagOre);
             var casting = node(planet, ore, "starlight-flare-alloy-synthesizer",
                 "tungsten/750", "starlight-stellar-flare-ore/500", "silicon/1000",
                 "starlight-staralloy/400", "starlight-solid-water/500");
             casting.objectives.add(new Research(find("starlight-lumina")));
             var ingot = node(planet, casting, "starlight-flare-alloy");
+            transport(ingot, "starlight-flare-relay");
+            transport(ingot, "starlight-gravity-stack-belt");
+            transport(ingot, "starlight-wormhole");
             node(planet, ingot, "starlight-flare-drill", "starlight-stellar-flare-ore/150",
                 "tungsten/200", "starlight-flare-alloy/50", "graphite/150");
             var solidWater = node(planet,drill,"starlight-solid-water");
@@ -147,9 +159,26 @@ public class StarlightTechTree{
                 "starlight-pyrite/350", "graphite/250", "silicon/200", "starlight-solid-water/80");
             if(refinery != null){
                 node(planet, refinery, "starlight-lumina");
+                node(planet, refinery, "starlight-large-lumen-refinery",
+                    "tungsten/500", "silicon/600", "starlight-staralloy/200", "starlight-solid-water/300");
                 node(planet, refinery, "starlight-star-mender",
                     "starlight-pyrite/500", "tungsten/400", "silicon/400", "starlight-staralloy/100");
             }
+
+            // Keep the two new materials off the existing progression path.
+            transport(tractor, "starlight-dust-compressor");
+            var spinner = transport(tractor, "starlight-lumen-spinner");
+            var mixer = transport(tractor, "starlight-gel-mixer");
+            for(var machine : new TechNode[]{spinner, mixer}){
+                machine.objectives.add(new Research(find("starlight-lumina")));
+            }
+            var fiber = node(planet, spinner, "starlight-lumen-fiber");
+            var gel = node(planet, mixer, "starlight-lumen-gel");
+            transport(fiber, "starlight-lightweaver");
+            transport(gel, "starlight-gel-mortar");
+            transport(gel, "starlight-lumen-grower");
+            var mill = transport(smelter, "starlight-alloy-mill");
+            mill.objectives.add(new Produce(fiber.content));
 
             TechNode generator = node(planet, collector, "starlight-stardust-generator",
                 "starlight-pyrite/500", "starlight-solid-water/400", "silicon/300", "starlight-stardust/100");
@@ -219,16 +248,28 @@ public class StarlightTechTree{
         show(block, planet);
     }
 
-    private static void oreSynthesis(TechNode parent){
-        for(String id : new String[]{"starlight-slag-synthesizer", "starlight-flare-synthesizer"}){
-            var branch = transport(parent, id);
-            var factory = (mindustry.world.blocks.production.GenericCrafter)branch.content;
-            branch.objectives.add(new Produce(factory.outputItem.item));
-            if(parent.planet != Planets.serpulo){
-                var shared = factory.techNodes.find(n -> n.planet == Planets.serpulo);
-                if(shared != null) branch.finishedRequirements = shared.finishedRequirements;
-            }
-            parent = branch;
+    private static void fungalIndustry(Planet planet, TechNode slag){
+        var spores = node(planet, transport(slag,"starlight-spore-inducer"),"starlight-dormant-spore");
+        transport(slag,"starlight-mat-harvester");
+        transport(spores,"starlight-culture-bed");
+        var mass = node(planet, transport(spores,"starlight-tissue-vat"),"starlight-fungal-mass");
+        var threads = node(planet, transport(mass,"starlight-hypha-loom"),"starlight-living-hypha");
+        transport(threads,"starlight-hypha-wall");
+        transport(threads,"starlight-myco-reactor");
+        transport(mass,"starlight-tissue-recycler");
+        var sap = node(planet, transport(mass,"starlight-sap-extractor"),"starlight-eclipse-sap");
+        transport(sap,"starlight-miasma");
+        var purge=node(planet, transport(spores,"starlight-purge-mixer"),"starlight-purge-fluid");
+        transport(purge,"starlight-purge-mist");
+        transport(spores,"starlight-spore-sprayer");
+    }
+
+    private static void oreSynthesis(TechNode ore, String id){
+        var branch = transport(ore, id);
+        branch.objectives.add(new Produce(ore.content));
+        if(ore.planet != Planets.serpulo){
+            var shared = branch.content.techNodes.find(n -> n.planet == Planets.serpulo);
+            if(shared != null) branch.finishedRequirements = shared.finishedRequirements;
         }
     }
 
@@ -253,7 +294,9 @@ public class StarlightTechTree{
         root.planet = planet;
         root.name = planet.name;
         mindustry.content.TechTree.roots.add(root);
-        oreSynthesis(root);
+        // Both synthesizers come with the shared mining branch.
+        show(find("starlight-slag-synthesizer"), planet);
+        show(find("starlight-flare-synthesizer"), planet);
         for(var branch : Planets.serpulo.techTree.children){
             if(branch.content == content.block("starlight-tungsten-converter")) continue;
             if(branch.content != content.block("starlight-stardust-collector")){

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
-<g transform="translate(-16 -16)"><path fill="#87537b" d="M2 9L5 4L12 8L6 7L4 13Z M17 3L24 6L19 7L14 6Z M26 14L30 20L28 24L26 19Z M4 24L6 18L8 23L6 27Z"/><path fill="#23415c" stroke="#201932" stroke-width="1.5" d="M6 13L11 8L18 9L24 6L22 12L26 18L21 24L13 26L8 21Z"/><path fill="#218998" d="M0 9L10 14L14 9L22 11L29 0L22 13L29 8L23 15L18 19L24 23L25 31L16 22L11 21L4 32L5 21L0 26L9 18Z"/><path fill="#40e5df" d="M2 8L12 15L10 16Z M21 12L29 2L23 13L17 16Z M4 29L10 19L15 18L10 22Z M18 21L21 22L20 30Z"/><path fill="#bc4450" d="M9 13L16 9L22 14L21 20L14 23L10 19Z"/><polygon fill="#ff8145" points="26 21 28 21 28 21 28 24 28 24 26 24 26 24 26 21"/>
-<polygon fill="#ff8145" points="5 6 8 6 8 6 8 9 8 9 5 9 5 9 5 6"/>
-<polygon fill="#ff8145" points="13 4 16 4 16 4 16 7 16 7 13 7 13 7 13 4"/>
-<polygon fill="#ff8145" points="21 27 23 27 23 27 23 30 23 30 21 30 21 30 21 27"/>
+<g transform="translate(-16 -16)"><path fill="#786780" d="M2 9L5 4L12 8L6 7L4 13Z M17 3L24 6L19 7L14 6Z M26 14L30 20L28 24L26 19Z M4 24L6 18L8 23L6 27Z"/><path fill="#303e59" stroke="#211c35" stroke-width="1.5" d="M6 13L11 8L18 9L24 6L22 12L26 18L21 24L13 26L8 21Z"/><path fill="#397988" d="M0 9L10 14L14 9L22 11L29 0L22 13L29 8L23 15L18 19L24 23L25 31L16 22L11 21L4 32L5 21L0 26L9 18Z"/><path fill="#79e1d6" d="M2 8L12 15L10 16Z M21 12L29 2L23 13L17 16Z M4 29L10 19L15 18L10 22Z M18 21L21 22L20 30Z"/><path fill="#b34a5f" d="M9 13L16 9L22 14L21 20L14 23L10 19Z"/><polygon fill="#f57258" points="26 21 28 21 28 21 28 24 28 24 26 24 26 24 26 21"/>
+<polygon fill="#f57258" points="5 6 8 6 8 6 8 9 8 9 5 9 5 9 5 6"/>
+<polygon fill="#f57258" points="13 4 16 4 16 4 16 7 16 7 13 7 13 7 13 4"/>
+<polygon fill="#f57258" points="21 27 23 27 23 27 23 30 23 30 21 30 21 30 21 27"/>
 </g></svg>

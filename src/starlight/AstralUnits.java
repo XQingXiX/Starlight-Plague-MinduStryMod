@@ -37,6 +37,47 @@ public final class AstralUnits{
         return false;
     }
 
+    /** Zero-based model index for a factory variant or a temporarily infected chassis. */
+    public static int pollutedModel(Unit unit){
+        if(unit.dead || unit.health<=0f || !unit.isAdded())return -1;
+        for(int i=0;i<line.length;i++){
+            if(infected[i]==unit.type)return i;
+            if(line[i]==unit.type)return unit.getDuration(StarlightStatus.pollution)>0f?i:-1;
+        }
+        return -1;
+    }
+
+    // setType reuses equally sized mount and ability arrays. The two variants
+    // have identical layouts but different weapons, ranges and ability values.
+    private static void restoreEquipment(Unit unit){
+        unit.abilities=new Ability[0];
+        unit.setType(unit.type);
+        unit.setupWeapons(unit.type);
+    }
+
+    private static void syncEquipment(Unit unit){
+        if(mindustry.Vars.net.client() && unit.mounts.length>0 && unit.mounts[0].weapon!=unit.type.weapons.first()){
+            restoreEquipment(unit);
+        }
+    }
+
+    public static void reclaim(Unit unit,int model,mindustry.game.Team owner){
+        if(mindustry.Vars.net.client() || unit.team==owner || model<0 || pollutedModel(unit)!=model)return;
+        float fraction=unit.healthf();
+        boolean weakened=unit.type==infected[model];
+        unit.unapply(StarlightStatus.pollution);
+        unit.unapply(StarlightStatus.erosion);
+        unit.team.data().updateCount(unit.type,-1);
+        unit.team(owner);
+        unit.type=line[model];
+        owner.data().updateCount(unit.type,1);
+        restoreEquipment(unit);
+        unit.health=unit.maxHealth*fraction;
+        if(weakened)unit.shield*=2f;
+        unit.isShooting=false;
+        unit.resetController();
+    }
+
     static UnitType infectedType(UnitType normal){
         for(int i=0;i<line.length;i++) if(line[i]==normal) return infected[i];
         return null;
@@ -68,7 +109,7 @@ public final class AstralUnits{
         unit(blight, 10, 2750, 10, 17.2f/3f, 40, 185, 14, Mode.seeker);
         unit(blight, 11, 10000, 16, .72f, 42, 195, 31, Mode.fan);
         unit(blight, 12, 9000, 13, 1.95f, 30, 500, 78, Mode.laser);
-        unit(blight, 13, 50000, 30, .64f, 36, 400, 45, Mode.pierce);
+        unit(blight, 13, 50000, 30, .64f, 36, 400, 22.5f, Mode.pierce);
         unit(blight, 14, 28000, 17, 1.65f, 38, 1800, 90, Mode.laser);
         unit(blight, 15, 32500, 25, .58f, 72, 1950, 43, Mode.blast);
     }
@@ -118,6 +159,10 @@ public final class AstralUnits{
                 }
                 skin.load(line[model-1].name);
             }
+            @Override public void update(Unit u){
+                super.update(u);
+                if(!blight) syncEquipment(u);
+            }
             @Override public void drawBody(Unit u){
                 if(BlightedSkin.active(u)) skin.drawBody(u);
                 else super.drawBody(u);
@@ -150,6 +195,10 @@ public final class AstralUnits{
             @Override public void drawEngines(Unit u){
                 super.drawEngines(u);
                 if(model==12 || model==14) PolarNight.exhaust(u);
+            }
+            @Override public void update(Unit u){
+                super.update(u);
+                if(!blight) syncEquipment(u);
             }
             @Override public void drawBody(Unit u){
                 if(BlightedSkin.active(u)) skin.drawBody(u);

@@ -24,11 +24,16 @@ if [[ -n "${ORE_REFERENCE:-}" ]]; then
     cp "$ORE_REFERENCE"/Mortarian-*-T[1-5].msav "$testdir/reference/"
 fi
 if [[ -n "${DRIVE_SAVE:-}" ]]; then cp "$DRIVE_SAVE" "$testdir/drive.msav"; fi
+if [[ "${TANK_PREVIEW:-}" == t6 || "${TANK_PREVIEW:-}" == t6-fire ]]; then
+    cp "$root/docs/t6-mounts.json" "$testdir/"
+fi
 cd "$testdir"
 javac -cp "$jarpath" TestClient.java
-if [[ "${1:-}" == --multiplayer ]]; then
-    javac --release 17 -cp "$jarpath" -d classes Multiplayer.java
-    printf '%s\n' 'name: network-check' 'main: test.Multiplayer' 'java: true' 'minGameVersion: 160' 'dependencies: [starlight]' > classes/mod.hjson
+if [[ "${1:-}" == --multiplayer || "${1:-}" == --infection-net ]]; then
+    suite=Multiplayer
+    if [[ "$1" == --infection-net ]]; then suite=InfectionNet; fi
+    javac --release 17 -cp "$jarpath" -d classes "$suite.java"
+    printf '%s\n' 'name: network-check' "main: test.$suite" 'java: true' 'minGameVersion: 160' 'dependencies: [starlight]' > classes/mod.hjson
     jar cf data/mods/network-check.jar -C classes .
     cp -r data guest
     bash "$root/tests/astral/isolated-client.sh" "$testdir" "$jarpath" multiplayer
@@ -36,10 +41,22 @@ if [[ "${1:-}" == --multiplayer ]]; then
     grep -q 'NETTEST PASS' guest.log
     exit
 fi
-javac --release 17 -cp "$jarpath" -d classes Preview.java MortarianCheck.java CampaignBalance.java DefenseCheck.java CoreCheck.java
+javac --release 17 -cp "$jarpath" -d classes Preview.java T6Preview.java T6Check.java T7Check.java MortarianCheck.java CampaignBalance.java DefenseCheck.java CoreCheck.java InfectionCheck.java RimCheck.java
 printf '%s\n' 'name: preview' 'main: test.Preview' 'java: true' 'minGameVersion: 160' 'dependencies: [starlight]' >classes/mod.hjson
 jar cf data/mods/preview.jar -C classes .
 bash "$root/tests/astral/isolated-client.sh" "$testdir" "$jarpath"
+if [[ "${TANK_PREVIEW:-}" == t7-live ]]; then
+    grep -E 'T7 |AssertionError|Exception in thread' log
+    grep -q 'PASS T7 COMBAT' log
+    test -s frames/3.png
+    exit
+fi
+if [[ "${TANK_PREVIEW:-}" == t6-live ]]; then
+    grep -E 'T6 |AssertionError|Exception in thread' log
+    grep -q 'PASS T6 COMBAT' log
+    test -s frames/3.png
+    exit
+fi
 if [[ "${TANK_PREVIEW:-}" == rail-audio ]]; then
     grep -E 'RAIL SOUND|PASS RAIL AUDIO|AssertionError' log
     grep -q "PASS RAIL AUDIO" log
@@ -58,6 +75,27 @@ fi
 if [[ "${TANK_PREVIEW:-}" == drills ]]; then
     grep -E "WATER|OVERLOAD|AssertionError" log
     grep -q "PASS DRILL WATER" log
+    exit
+fi
+if [[ "${TANK_PREVIEW:-}" == difficulty ]]; then
+    grep -E "PASS DIFFICULTY|AssertionError|Exception in thread" log
+    grep -q "PASS DIFFICULTY" log
+    test -s frames/legendary.png
+    exit
+fi
+if [[ "${TANK_PREVIEW:-}" == rim ]]; then
+    grep -E "WORMHOLE|RIM |LEGENDARY|AssertionError|Exception in thread" log
+    grep -q "PASS RIM AND LEGENDARY" log
+    exit
+fi
+if [[ "${TANK_PREVIEW:-}" == outbreak ]]; then
+    grep -E "OUTBREAK|AssertionError|Exception in thread" log
+    grep -q "PASS OUTBREAK" log
+    exit
+fi
+if [[ "${TANK_PREVIEW:-}" == infection ]]; then
+    grep -E "INFECTION|AssertionError" log
+    grep -q "PASS INFECTION" log
     exit
 fi
 if [[ "${TANK_PREVIEW:-}" == cores ]]; then
@@ -107,6 +145,9 @@ grep -q "PASS ENEMY WAVES 15 erekir" log
 grep -q "PASS LEGACY TANKS" log
 if [[ -n "${DRIVE_SAVE:-}" ]]; then grep -q "PASS SAVE SAMPLE" log; fi
 [[ $(grep -c 'PASS tier ' log) == 15 ]]
+if [[ "${TANK_PREVIEW:-}" == t6 || "${TANK_PREVIEW:-}" == t6-fire ]]; then
+    grep -q "PASS T6 LAYERS" log
+fi
 test -s frames/3.png
 if (( ${PREVIEW_FRAMES:-0} >= 3 )); then
     if cmp -s frames/3.png frames/6.png; then

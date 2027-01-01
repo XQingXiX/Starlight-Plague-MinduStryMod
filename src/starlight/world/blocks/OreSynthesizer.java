@@ -5,27 +5,17 @@ import arc.graphics.Color;
 import arc.graphics.g2d.*;
 import arc.math.*;
 import mindustry.graphics.Drawf;
-import mindustry.type.ItemStack;
 import mindustry.world.blocks.production.GenericCrafter;
-import mindustry.world.consumers.ConsumeItems;
 
 public class OreSynthesizer extends GenericCrafter{
     public boolean crystallize;
     private TextureRegion bed, tool, hot;
-    private ItemStack[] feed = new ItemStack[0];
     private static final Color rose = Color.valueOf("d05977"), heat = Color.valueOf("ffaf66"),
-        gold = Color.valueOf("ffeb95"), cool = Color.valueOf("834763");
+        gold = Color.valueOf("ffeb95"), cool = Color.valueOf("834763"), cyan = Color.valueOf("79e9f4");
 
     public OreSynthesizer(String name){
         super(name);
         buildType = OreBuild::new;
-    }
-
-    @Override public void init(){
-        super.init();
-        for(var consumer : consumers){
-            if(consumer instanceof ConsumeItems inputs) feed = inputs.items;
-        }
     }
 
     @Override public void load(){
@@ -48,52 +38,50 @@ public class OreSynthesizer extends GenericCrafter{
             drawTeamTop();
         }
 
-        // One icon per recipe ingredient. Only GenericCrafter commits the batch.
-        private void ingredient(int index, float angle, float radius, float size, float alpha){
-            if(size<=0 || alpha<=0) return;
-            Draw.color(Color.white,alpha);
-            Draw.rect(feed[index].item.fullIcon,x+Angles.trnsx(angle,radius),
-                y+Angles.trnsy(angle,radius),size,size);
-        }
-
         private void stir(){
             float melt = phase(.26f,.49f);
             float chill = phase(.58f,.79f);
-            float molten = melt*(1f-chill);
             float angle = 240f*phase(.23f,.76f);
             if(warmup>0){
+                float strength = warmup*phase(0f,.16f)*(1f-phase(.86f,1f));
                 Draw.color(rose,heat,melt);
                 if(chill>0) Draw.color(heat,cool,chill);
-                Draw.alpha(phase(.23f,.36f)*warmup*(1f-phase(.78f,.96f)));
-                Fill.poly(x,y,8,5.175f-1.275f*chill,22.5f);
-                Draw.color(gold,molten*warmup);
+                Draw.alpha(strength);
+                Fill.poly(x,y,8,5.1f-1.1f*chill,22.5f);
+
+                // Three currents follow the rotor and contract as the pool cools.
+                Draw.color(gold,strength*(1f-chill));
+                Lines.stroke(.55f+.3f*melt);
                 for(int i=0;i<3;i++){
-                    float a=angle+120f*i+30f;
-                    Fill.circle(x+Angles.trnsx(a,3.225f),y+Angles.trnsy(a,3.225f),.48f);
+                    Lines.arc(x,y,3.7f-1.3f*melt,.22f,angle+120f*i+12f,36);
                 }
-                for(int i=0;i<feed.length;i++){
-                    float enter=phase(.035f*i,.15f+.035f*i);
-                    ingredient(i,30f+i*120f+angle,7.95f-5.325f*enter-1.725f*melt,
-                        3.9f*enter*(1f-melt),Mathf.clamp(warmup*3f)*enter*(1f-melt));
-                }
-                product(phase(.78f,.88f)*(1f-phase(.94f,1f)));
+                Lines.stroke(1f);
+                Draw.color(gold,strength*melt*(1f-chill));
+                Fill.poly(x,y,8,1.45f,22.5f);
             }
             Draw.reset();
             Draw.rect(tool,x,y,angle);
         }
 
         private void press(){
-            float enter = phase(0f,.19f);
             float close = phase(.27f,.54f);
             float travel = close*(1f-phase(.65f,.87f))*warmup;
             float glow = phase(.44f,.55f)*(1f-phase(.65f,.85f))*warmup;
-            float fuse = phase(.38f,.54f);
-            // Feed from behind each diagonal shoe, then compress into the shared die.
-            for(int i=0;i<feed.length;i++){
-                ingredient(i,135f+i*90f,7.35f-4.38f*enter-2.85f*close,
-                    3.7f*enter*(1f-fuse),Mathf.clamp(warmup*3f)*enter*(1f-fuse));
+            // The die's four traces squeeze together, then fade as the jaws release.
+            float charge=warmup*phase(0f,.18f)*(1f-phase(.77f,.99f));
+            if(charge>0){
+                float radius=4.1f-2.9f*travel;
+                Draw.color(cyan,gold,glow);
+                Draw.alpha(charge);
+                Lines.stroke(.65f);
+                for(int i=0;i<4;i++){
+                    float a=i*90f;
+                    float cx=x+Angles.trnsx(a,radius), cy=y+Angles.trnsy(a,radius);
+                    float dx=Angles.trnsx(a+90f,radius*.65f), dy=Angles.trnsy(a+90f,radius*.65f);
+                    Lines.line(cx-dx,cy-dy,cx+dx,cy+dy,false);
+                }
+                Lines.stroke(1f);
             }
-            product(phase(.65f,.86f)*(1f-phase(.94f,1f)));
             for(int i=0;i<4;i++){
                 float a=90f*i;
                 float shift=3.12f*travel;
@@ -112,12 +100,6 @@ public class OreSynthesizer extends GenericCrafter{
                 Fill.circle(x,y,1.125f*glow);
                 Drawf.light(x,y,18f,heat,.72f*glow);
             }
-        }
-
-        private void product(float scale){
-            if(scale<=0f || warmup<=0f) return;
-            Draw.color(Color.white,warmup);
-            Draw.rect(outputItem.item.fullIcon,x,y,8f*scale,8f*scale);
         }
     }
 }

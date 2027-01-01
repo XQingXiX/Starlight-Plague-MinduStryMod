@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-8 -8 16 16" shape-rendering="crispEdges">
+<g transform="translate(-2 -2)">
+<polygon fill="#397d9b" points="-6 5 -6 3 3 -6 5 -6 5 -4 -4 5"/>
+<polygon fill="#d2fbff" points="-6 3 3 -6 5 -6 -4 3"/>
+<polygon fill="#73d6ef" points="-6 3 -4 3 -4 5 -6 5"/>
+</g>
+<polygon fill="#397d9b" points="-6 5 -6 3 3 -6 5 -6 5 -4 -4 5"/>
+<polygon fill="#d2fbff" points="-6 3 3 -6 5 -6 -4 3"/>
+<polygon fill="#73d6ef" points="-6 3 -4 3 -4 5 -6 5"/>
+<g transform="translate(2 2)">
+<polygon fill="#397d9b" points="-6 5 -6 3 3 -6 5 -6 5 -4 -4 5"/>
+<polygon fill="#d2fbff" points="-6 3 3 -6 5 -6 -4 3"/>
+<polygon fill="#73d6ef" points="-6 3 -4 3 -4 5 -6 5"/>
+</g>
+<polygon fill="#b76d47" points="-5 -3 -3 -5 5 3 3 5"/>
+<polygon fill="#ffe18b" points="-5 -3 -4 -4 4 4 3 5"/>
+</svg>

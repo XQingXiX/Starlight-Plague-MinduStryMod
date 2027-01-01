@@ -69,9 +69,34 @@ def icons():
             return poly(W,0,-b,a,0,a if name=='shell' else 0,b,-a if name=='shell' else 0,b,-a,0)
         for suffix,d in [('',3),('-back',0)]:
             save('bullet-'+name+suffix,h//2,mask(d),h,w)
-    save('icon',32,plate(-32,-32,64,64,7)+ring(K,28)+ring(B,25)+ring(D,22)
-         +repeat(box(K,-6,-31,12,12,3)+box(C,-4,-29,8,8,2))
-         +turn(crystal(B,22,5),45)+crystal(G,23,8)+crystal(Y,19,6)+crystal(W,12,3),256)
+    mod_icon()
+
+def mod_icon():
+    # A single curling colony repeated around the four rays of the star.
+    def layer(name,art):
+        return f'<g id="{name}">\n{art}</g>\n'
+    case=box('151426',-32,-32,64,64,7)+box('49405e',-31,-31,62,62,6)
+    case+=box('211c35',-29,-29,58,58,5)+ring('332042',27)+ring('17162c',23)
+    case+=repeat(poly('876089',-30,-20,-30,-25,-25,-30,-15,-30,-24,-28,-28,-24))
+    arm=poly('171329',-28,-3,-28,-15,-22,-23,-12,-27,-5,-25,0,-21,-10,-21,-18,-15,-18,-9,-11,-5,-20,-4,-25,3)
+    arm+=poly('603561',-27,-1,-27,-14,-21,-22,-12,-26,-5,-24,-2,-22,-11,-22,-19,-15,-19,-9,-14,-6,-21,-6)
+    arm+=poly('a55688',-27,-14,-21,-22,-12,-26,-5,-24,-14,-23,-22,-17,-23,-10,-27,-5)
+    arm+=poly('e589ab',-25,-17,-21,-22,-12,-26,-16,-23)
+    arm+=poly('372346',-25,-15,-20,-20,-14,-18,-12,-12,-18,-7,-24,-9)
+    arm+=poly('8f4376',-24,-15,-20,-19,-15,-17,-14,-13,-18,-9,-23,-11)
+    arm+=poly('ff7844',-22,-15,-19,-18,-16,-16,-16,-13,-19,-11,-22,-12)
+    arm+=poly('ffda78',-21,-15,-19,-17,-17,-15,-18,-13,-20,-13)
+    # The blue-green thorn grows inwards from the spore, leaving a dark fissure.
+    arm+=poly('11506a',-16,-12,-13,-19,-6,-20,-10,-16,-7,-8,-14,-11,-12,-6,-18,-9)
+    arm+=poly('1a9da8',-16,-12,-13,-19,-6,-20,-11,-17,-12,-14,-7,-8,-14,-11)
+    arm+=poly('62f4e3',-16,-12,-13,-19,-6,-20,-12,-17)
+    arm+=poly('42daca',-14,-13,-11,-12,-7,-8,-12,-10)
+    arm+=poly('4195ac',-27,-20,-23,-27,-17,-27,-23,-24)
+    arm+=poly('81faff',-27,-20,-23,-27,-23,-24)
+    star=crystal('913e57',24,7)+crystal('f88042',23,6)+crystal('ffcd65',19,5)
+    star+=repeat(poly('fff198',0,-19,0,0,-5,-5))
+    star+=crystal('fffde2',13,3.5)
+    save('icon',32,layer('casing',case)+layer('blight',repeat(arm))+layer('star',star),256)
 
 if __name__=='__main__':
     blocks()

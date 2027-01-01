@@ -14,6 +14,7 @@ import mindustry.world.blocks.units.UnitFactory.UnitFactoryBuild;
 import static mindustry.Vars.*;
 public class Preview extends mindustry.mod.Mod{
  int frame=-4, dustSeed;
+ float mistX;
  final EffectState[] emptyArcs=new EffectState[2];
  Unit wingPilot,wingTarget;
  final arc.struct.Seq<Time.DelayRun> wingRuns=new arc.struct.Seq<>();
@@ -34,16 +35,16 @@ public class Preview extends mindustry.mod.Mod{
    for(var node:tide.techNodes)check(node.parent.content==content.block("starlight-star-water-pump"),"Tide prerequisite");
    Log.info("PASS TIDE @ @",tide.localizedName,tide.category);
    var list=orderedGuns();
-   String[] order=("grit glint rime duststorm crag arclet shrike star-turret splitter skyveil meltwave "+
+   String[] order=("grit glint rime duststorm crag arclet shrike star-turret gel-mortar splitter skyveil lightweaver meltwave miasma purge-mist "+
       "meteor gemini fluxstorm cascade arbalest daybreak sundrop eternal-turret").split(" ");
    check(list.size==order.length,"turret count "+list);
    for(int i=0;i<order.length;i++){
      var gun=list.get(i);
-     check(gun.name.equals("starlight-"+order[i]) && gun.description.contains(String.format(java.util.Locale.ROOT,"%02d/19",i+1)),
+     check(gun.name.equals("starlight-"+order[i]) && gun.description.contains(String.format(java.util.Locale.ROOT,"%02d/%d",i+1,order.length)),
          "turret rank "+i+" "+gun+" "+gun.description);
    }
    var items=content.items().select(item->item.name.startsWith("starlight-"));
-   String[] materials="pyrite solid-water cosmic-dust stardust nova-slag staralloy stellar-flare-ore fission-product flare-alloy starcore stellar-remnant".split(" ");
+   String[] materials="pyrite solid-water cosmic-dust stardust lumen-fiber lumen-gel nova-slag dormant-spore fungal-mass living-hypha staralloy stellar-flare-ore fission-product flare-alloy starcore stellar-remnant".split(" ");
    check(items.size==materials.length,"resource count "+items);
    for(int i=0;i<materials.length;i++)check(items.get(i).name.equals("starlight-"+materials[i]),"item order "+items);
    for(int tier=1;tier<5;tier++)check(factory(tier).id<factory(tier+1).id,"foundry order "+tier);
@@ -459,7 +460,7 @@ public class Preview extends mindustry.mod.Mod{
    for(int i=1;i<=720;i++){
       graph.update();b.update();
       check(Math.abs(b.getPowerProduction()*60-1024)<.01f && graph.getPowerNeeded()==0,"continuous generation "+i);
-      check(b.items.get(product)==i/360*6,"output timing "+i);
+      check(b.items.get(product)==i/360*10,"output timing "+i);
       if(i==135){
          var buf=new java.io.ByteArrayOutputStream();
          b.write(new Writes(new java.io.DataOutputStream(buf)));
@@ -469,14 +470,573 @@ public class Preview extends mindustry.mod.Mod{
    check(b.items.get(fuel)==0 && b.liquids.get(fluid)==0,"exact batch cost");
    graph.update();b.update();
    check(b.getPowerProduction()==0 && graph.getPowerNeeded()==0,"stopped");
-   b.items.add(fuel,6);b.liquids.add(fluid,12);b.items.add(product,12);
+   b.items.add(fuel,6);b.liquids.add(fluid,12);b.items.remove(product,5);
    b.update();
    check(graph.getPowerNeeded()==0 && b.getPowerProduction()==0 && b.items.get(fuel)==6,"output full");
-   b.items.remove(product,6);
+   b.items.remove(product,1);
    b.update();
    check(graph.getPowerNeeded()==5 && b.getPowerProduction()==0,"restart");
    cell.setAir();tile.setAir();
    Log.info("PASS SLAG CRACKER");
+ }
+ static final String[] tungstenLine={"dust-compressor","lumen-spinner","gel-mixer","lumen-grower","alloy-mill"};
+ static final String[] mycoLine={"spore-inducer","tissue-vat","hypha-loom","sap-extractor","tissue-recycler","purge-mixer",
+     "culture-bed","mat-harvester","myco-reactor","hypha-wall","spore-sprayer"};
+ void checkMiasma(){
+   float clock=Time.time;
+   var site=world.tile(40,90);
+   var target=world.tile(54,90);
+   var friendly=world.tile(53,92);
+   var sap=content.liquid("starlight-eclipse-sap");
+   var effect=content.statusEffect("starlight-erosion");
+   var gun=(mindustry.world.blocks.defense.turrets.PowerTurret)content.block("starlight-miasma");
+   check(gun.shootType.despawnEffect!=Fx.none && gun.shootType.despawnEffect.lifetime==150f,"mist dispersal");
+   check(gun.range==110*tilesize && gun.shootType.range==gun.range,"mist turret and cloud range");
+   check(gun.fullIcon.found() && effect.fullIcon.found() && Core.atlas.has(gun.name+"-base"),"mist art");
+   check(gun.drawer instanceof mindustry.world.draw.DrawTurret head && head.liquidDraw==sap,"mist window fuel");
+   for(String layer:new String[]{"","-base","-top","-liquid","-heat"}){
+     var r=Core.atlas.find(gun.name+layer);
+     check(r.found() && r.width==128 && r.height==128,"mist layer "+layer);
+   }
+   for(var p:new mindustry.type.Planet[]{Planets.serpulo,Planets.erekir,content.planet("starlight-mortarian")}){
+     int[] links={0}; p.techTree.each(n->{if(n.content==gun && n.parent.content==sap)links[0]++;}); check(links[0]==1,"mist research "+p);
+   }
+   site.setBlock(gun,Team.sharded);
+   target.setBlock(Blocks.thoriumWall,Team.crux);
+   friendly.setBlock(Blocks.thoriumWall,Team.sharded);
+   var m=(mindustry.world.blocks.defense.turrets.Turret.TurretBuild)site.build;
+   m.rotation=0;m.reloadCounter=gun.reload;
+   target.build.health=target.build.maxHealth=20000;
+   float allyHP=friendly.build.health;
+   m.liquids.add(sap,59);
+   state.teams.updateTeamStats();Groups.unit.updatePhysics();
+   for(int tick=0;tick<50;tick++){Time.time++;m.update();}
+   check(m.totalShots==0 && m.liquids.get(sap)==59,"partial sap");
+   m.liquids.add(sap,1);
+   for(int tick=0;tick<60 && m.totalShots==0;tick++){Time.time++;m.update();}
+   check(m.totalShots==1 && m.liquids.get(sap)==0,"mist shot "+m.totalShots+" sap "+m.liquids.get(sap));
+   var cloud=Groups.bullet.find(b->b.owner==m);
+   check(cloud!=null,"missing mist");
+   var air=UnitTypes.flare.spawn(Team.crux,target.worldx(),m.y+10);
+   var land=UnitTypes.dagger.spawn(Team.crux,target.worldx(),m.y-10);
+   var ally=UnitTypes.dagger.spawn(Team.sharded,target.worldx(),m.y+6);
+   var outside=UnitTypes.flare.spawn(Team.crux,target.worldx(),m.y+60);
+   land.health=land.maxHealth=20000;land.armor=50;
+   state.teams.updateTeamStats();Groups.unit.updatePhysics();
+   float start=cloud.x;
+   for(int i=0;i<160;i++){
+     Time.time++;cloud.update();
+     if(i==40)check(Math.abs(cloud.x-start)<.01f,"mist collection");
+   }
+   check(cloud.x>start+120,"mist drift "+cloud.x+" start "+start);
+   cloud.remove();
+   check(air.getDuration(effect)==1800 && land.getDuration(effect)==1800 &&
+     ally.getDuration(effect)==0 && outside.getDuration(effect)==0,"mist contact "+air.getDuration(effect)+" "+land.getDuration(effect));
+   air.remove();ally.remove();outside.remove();
+   land.remove();
+   for(int tick=1;tick<=1801;tick++){
+     Events.fire(EventType.Trigger.afterGameUpdate);
+     land.update();
+     if(tick==60)check(target.build.health==19700 && land.health==19700,"mist dps "+target.build.health+" "+land.health);
+   }
+   check(target.build.health==11000 && friendly.build.health==allyHP && land.health==11000 && land.getDuration(effect)==0,
+     "mist expiry "+target.build.health+" land "+land.health);
+   // A second cloud refreshes an existing exposure, never doubling the DPS.
+   for(int pass=0;pass<2;pass++){
+     var repeat=gun.shootType.create(m,Team.sharded,target.worldx()-14,m.y,0f);
+     repeat.time=42; Time.time+=4; repeat.update(); repeat.remove();
+     for(int t=0;t<60;t++)Events.fire(EventType.Trigger.afterGameUpdate);
+     check(target.build.health==11000-(pass+1)*300,"mist stack "+target.build.health);
+   }
+   for(int t=0;t<1740;t++)Events.fire(EventType.Trigger.afterGameUpdate);
+   check(target.build.health==1700,"mist refresh "+target.build.health);
+   target.setAir();
+   // Fire at the maximum range using real targeting. Probe both sides of the
+   // plume midway through flight, after it has reached its full diameter.
+   var distant=UnitTypes.flare.spawn(Team.crux,m.x+110*tilesize,m.y);
+   state.teams.updateTeamStats();Groups.unit.updatePhysics();
+   m.liquids.add(sap,60);m.rotation=0;m.reloadCounter=gun.reload;
+   for(int i=0;i<100 && m.totalShots==1;i++){Time.time++;m.update();}
+   var farCloud=Groups.bullet.find(b->b.owner==m);
+   check(farCloud!=null && m.totalShots==2,"mist did not target 110 tiles");
+   var insideMist=UnitTypes.flare.spawn(Team.crux,m.x+55*tilesize,m.y+4.75f*tilesize);
+   var clearMist=UnitTypes.flare.spawn(Team.crux,m.x+55*tilesize,m.y+5.75f*tilesize);
+   state.teams.updateTeamStats();Groups.unit.updatePhysics();
+   for(int i=0;i<700 && farCloud.isAdded();i++){Time.time++;farCloud.update();}
+   check(!farCloud.isAdded() && distant.getDuration(effect)>0 && insideMist.getDuration(effect)>0 &&
+       clearMist.getDuration(effect)==0,"mist reach/radius "+(farCloud.x-m.x)+" "+distant.getDuration(effect)+
+       " "+insideMist.getDuration(effect)+" "+clearMist.getDuration(effect));
+   Log.info("PASS MIASMA 110 tiles, 5 tile radius, distance @",(farCloud.x-m.x)/tilesize);
+   distant.remove();insideMist.remove();clearMist.remove();
+   site.setAir();friendly.setAir();
+   Time.time=clock;
+   Log.info("PASS MIASMA 60 sap, drift, unit and building erosion, allies, expiry");
+ }
+ void checkPurge() throws Exception{
+   var gun=(mindustry.world.blocks.defense.turrets.PowerTurret)content.block("starlight-purge-mist");
+   var purge=content.liquid("starlight-purge-fluid");
+   var pollution=content.statusEffect("starlight-pollution");
+   var erosion=content.statusEffect("starlight-erosion");
+   var mat=content.block("starlight-blight-mat");
+   var node=content.block("starlight-blight-node");
+   var nest=content.block("starlight-blight-factory-t1");
+   check(gun.range==60*tilesize && gun.shootType.range==gun.range && gun.size==4,"purge reach");
+   check(gun.drawer instanceof mindustry.world.draw.DrawTurret head && head.liquidDraw==purge,"purge windows");
+   for(var p:new mindustry.type.Planet[]{Planets.serpulo,Planets.erekir,content.planet("starlight-mortarian")}){
+      int[] n={0}; p.techTree.each(t->{if(t.content==gun && t.parent.content==purge)n[0]++;});
+      check(n[0]==1,"purge research "+p);
+   }
+   float time=Time.time;
+   var site=world.tile(40,90);
+   site.setBlock(gun,Team.sharded);
+   var m=(mindustry.world.blocks.defense.turrets.Turret.TurretBuild)site.build;
+   m.rotation=0;m.reloadCounter=gun.reload;
+   var normal=content.unit("starlight-astral-2").spawn(Team.crux,m.x+50,m.y);
+   var far=content.unit("starlight-astral-2-blighted").spawn(Team.crux,m.x+gun.range,m.y);
+   var ally=content.unit("starlight-astral-2-blighted").spawn(m.team,m.x+120,m.y);
+   state.teams.updateTeamStats();Groups.unit.updatePhysics();
+   m.liquids.add(purge,59);
+   for(int i=0;i<60;i++){Time.time++;m.update();}
+   check(m.totalShots==0 && m.liquids.get(purge)==59,"purge incomplete payment");
+   m.liquids.add(purge,1);
+   for(int i=0;i<80 && m.totalShots==0;i++){Time.time++;m.update();}
+   var b=Groups.bullet.find(a->a.owner==m);
+   check(b!=null && b.data==far && m.liquids.get(purge)==0,"purge target or fuel "+m.target);
+   var inside=far.type.spawn(Team.crux,m.x+240,m.y+6.75f*8);
+   var outside=far.type.spawn(Team.crux,m.x+240,m.y+7.75f*8+far.hitSize/2);
+   state.teams.updateTeamStats();Groups.unit.updatePhysics();
+   for(int i=0;i<b.lifetime-1 && b.isAdded();i++){Time.time++;b.update();}
+   check(b.isAdded() && b.collided.contains(far.id) && b.collided.contains(inside.id)
+       && !b.collided.contains(outside.id) && !b.collided.contains(normal.id) && !b.collided.contains(ally.id),
+       "purge radius/filter "+far.id+" "+inside.id+" "+outside.id+" "+b.collided+" distance "+(b.x-m.x));
+   b.update();check(!b.isAdded(),"purge expires");
+   check(normal.team==Team.crux && normal.getDuration(erosion)==0 && ally.team==m.team,"purge bystanders");
+   for(var u:new Unit[]{far,inside,outside,normal,ally})u.remove();
+   var moving=content.unit("starlight-astral-2-blighted").spawn(Team.crux,m.x+320,m.y);
+   m.target=moving;
+   var weak=gun.shootType.create(m,m.team,m.x+gun.shootY,m.y,0f);
+   var mist=(mindustry.world.blocks.defense.turrets.PowerTurret)content.block("starlight-miasma");
+   var original=mist.shootType.create(m,m.team,m.x+gun.shootY,m.y,0f);
+   weak.time=original.time=42;
+   for(int t=0;t<60;t++){
+     moving.y=m.y+210+t;
+     Time.time++;weak.update();original.update();
+   }
+   check(Math.abs(weak.fdata-9f)<.02f && original.fdata>40f,"mist steering "+weak.fdata+" / "+original.fdata);
+   moving.set(m.x-100,m.y);
+   for(int t=0;t<30;t++){Time.time++;weak.update();}
+   check(weak.data==null && Math.abs(weak.fdata-9f)<.02f,"purge behind");
+   Log.info("PASS PURGE steering @ degrees in 1s, released rear target",weak.fdata);
+   weak.remove();original.remove();moving.remove();
+   var method=gun.shootType.getClass().getDeclaredMethod("chance",int.class);method.setAccessible(true);
+   var rng=arc.math.Mathf.rand;
+   long s0=rng.seed0,s1=rng.seed1;
+   long good=1,bad=1;
+   while(new arc.math.Rand(good).nextFloat()>=.01f)good++;
+   while(new arc.math.Rand(bad).nextFloat()<=.4f)bad++;
+   m.target=null;
+   for(int i=1;i<=16;i++){
+     int model=i==16?2:i;
+     var base=content.unit("starlight-astral-"+model);
+     float rate=(Float)method.invoke(null,model-1);
+     check(rate==(model<=2?.4f:model<=4?.3f:model<=8?.1f:model<=12?.05f:.01f),"purge odds "+model);
+     var u=(i==16?base:content.unit(base.name+"-blighted")).spawn(Team.crux,m.x+120,m.y);
+     u.apply(pollution,Float.MAX_VALUE);u.apply(erosion,1800);
+     u.health=u.maxHealth*.6f;
+     state.teams.updateTeamStats();Groups.unit.updatePhysics();
+     var failed=gun.shootType.create(m,m.team,u.x-14,u.y,0f);
+     failed.time=42; Time.time+=4;rng.setSeed(bad);failed.update();
+     check(u.team==Team.crux && failed.collided.contains(u.id),"miss "+i);
+     for(int j=0;j<10;j++){Time.time+=4;rng.setSeed(good);failed.update();}
+     check(u.team==Team.crux && failed.collided.size==1,"duplicate roll "+i);
+     failed.remove();
+     var next=gun.shootType.create(m,m.team,u.x-14,u.y,0f);
+     next.time=42;Time.time+=4;rng.setSeed(good);next.update();next.remove();
+     check(u.team==m.team && u.type==base && u.isAdded() && !u.dead && u.getDuration(pollution)==0 &&
+           u.getDuration(erosion)==0 && u.mounts[0].weapon==base.weapons.first() && u.armor==base.armor &&
+           Math.abs(u.healthf()-.6f)<.001f,"reclaim "+i+" "+u.team+" "+u.type+" "+u.healthf());
+     u.remove();
+   }
+   rng.setState(s0,s1);
+   Log.info("PASS PURGE 60/7, 15 models + temporary infection, one attempt, allied stats");
+   // A diagonal join, a node and a multiblock nest connect the far patch.
+   for(int x=52;x<=68;x++)world.tile(x,90).setBlock(mat,Team.crux);
+   world.tile(69,91).setBlock(node,Team.crux);
+   world.tile(71,91).setBlock(nest,Team.crux);
+   for(int x=73;x<=75;x++)for(int y=90;y<=92;y++)world.tile(x,y).setBlock(mat,Team.crux);
+   world.tile(76,91).setBlock(mat,m.team);
+   world.tile(77,91).setBlock(mat,Team.crux);
+   m.liquids.add(purge,60);m.reloadCounter=gun.reload;
+   state.teams.updateTeamStats();Groups.unit.updatePhysics();
+   for(int i=0;i<90 && m.totalShots==1;i++){Time.time++;m.update();}
+   var cloud=Groups.bullet.find(a->a.owner==m);
+   check(cloud!=null && m.target instanceof Building,"mat targeting "+m.target);
+   for(int i=0;i<80 && cloud.isAdded();i++){Time.time++;cloud.update();}
+   if(cloud.isAdded())cloud.remove();
+   // The first shot only reached the near end of a continuous strip.
+   var available=mat.getClass().getMethod("canSeal",Building.class);
+   check(!(Boolean)available.invoke(null,world.build(52,90)) &&
+       (Boolean)available.invoke(null,world.build(60,90)),"purge propagated along the strip");
+   // Sample a fully formed cloud centered at (60,90). Its boundary cuts
+   // between two adjacent 1x1 tiles, including along the diagonal.
+   for(int y=91;y<=100;y++)world.tile(60,y).setBlock(mat,Team.crux);
+   for(int x=59;x<=61;x++)for(int y:new int[]{89,91,98,99,100})
+     world.tile(x,y).setBlock(mat,Team.crux);
+   for(int y=91;y<=95;y++)world.tile(65,y).setBlock(mat,Team.crux);
+   world.tile(66,95).setBlock(mat,Team.crux);
+   world.tile(64,91).setBlock(mat,m.team);
+   m.target=null;
+   var sample=gun.shootType.create(m,m.team,60*tilesize-14,90*tilesize,0f);
+   sample.time=42;Time.time+=4;sample.update();sample.remove();
+   for(int[] pt:new int[][]{{60,90,1},{67,90,1},{68,90,0},{60,97,1},{60,98,0},{65,95,1},{66,95,0},
+                            {64,91,0},{69,91,0},{71,91,0},{75,91,0},{76,91,0},{77,91,0}}){
+     var part=world.build(pt[0],pt[1]);
+     var seal=part.getClass().getSuperclass().getDeclaredField("sealed");seal.setAccessible(true);
+     check(seal.getBoolean(part)==(pt[2]==1),"seal "+pt[0]+","+pt[1]);
+     var bytes=new java.io.ByteArrayOutputStream();
+     part.writeAll(new Writes(new java.io.DataOutputStream(bytes)));
+     var copy=part.block.newBuilding().create(part.block,part.team);
+     copy.readAll(new Reads(new java.io.DataInputStream(new java.io.ByteArrayInputStream(bytes.toByteArray()))),part.version());
+     check(seal.getBoolean(copy)==(pt[2]==1),"saved seal "+pt[0]+","+pt[1]);
+   }
+   var edge=world.build(60,97);
+   for(int i=0;i<3000;i++)edge.updateTile();
+   check(world.tile(61,97).block()==Blocks.air && world.tile(59,97).block()==Blocks.air,"sealed growth");
+   var colonyField=mat.getClass().getDeclaredField("colony");colonyField.setAccessible(true);
+   var colony=colonyField.get(mat);
+   var form=colony.getClass().getDeclaredMethod("form",Building.class);form.setAccessible(true);
+   check(!(Boolean)form.invoke(colony,world.build(60,90)),"sealed patch formed factory");
+   check((Boolean)form.invoke(colony,world.build(60,99)) && world.tile(60,99).block()==nest,"untouched patch lost factory");
+   for(int x=52;x<=77;x++)for(int y=89;y<=100;y++)world.tile(x,y).setAir();
+   site.setAir();Time.time=time;
+   Log.info("PASS PURGE local tile contact, axial and diagonal boundaries, unaffected factory, save and restore");
+ }
+ void checkMyco(){
+   var site=world.tile(30,30);
+   var spore=content.item("starlight-dormant-spore");
+   var mass=content.item("starlight-fungal-mass");
+   var sap=content.liquid("starlight-eclipse-sap");
+   var purge=content.liquid("starlight-purge-fluid");
+   var crop=content.block("starlight-cultivated-mat");
+   var wild=content.block("starlight-blight-mat");
+   for(String id:mycoLine){
+     var block=content.block("starlight-"+id);
+     block.checkStats();
+     check(block.fullIcon.found(),"myco icon "+id);
+     for(var p:new mindustry.type.Planet[]{Planets.serpulo,Planets.erekir,content.planet("starlight-mortarian")}){
+       int[] count={0};
+       p.techTree.each(n->{if(n.content==block)count[0]++;});
+       check(count[0]==1 && block.shownPlanets.contains(p) && block.databaseTabs.contains(p),"myco research "+id+p);
+     }
+     if(!(block instanceof mindustry.world.blocks.production.GenericCrafter crafter))continue;
+     site.setBlock(block,Team.sharded);
+     var m=(mindustry.world.blocks.production.GenericCrafter.GenericCrafterBuild)site.build;
+     for(var c:block.consumers){
+       if(c instanceof mindustry.world.consumers.ConsumeItems in)
+         for(var req:in.items)m.items.add(req.item,req.amount);
+       if(c instanceof mindustry.world.consumers.ConsumeLiquid liq)m.liquids.add(liq.liquid,liq.amount*120);
+     }
+     for(int tick=0;tick<120;tick++){m.power.status=1;m.update();}
+     check(m.progress<.001f,"myco progress "+id+" "+m.progress);
+     if(crafter.outputItems!=null)for(var req:crafter.outputItems)check(m.items.get(req.item)==req.amount,"yield "+id);
+     if(crafter.outputLiquid!=null)check(Math.abs(m.liquids.get(crafter.outputLiquid.liquid)-12)<.01f,"liquid "+id);
+     if(id.equals("purge-mixer")){
+       for(String layer:new String[]{"-bed","-tool","-injector","-glass"})check(Core.atlas.has(block.name+layer),"mixer "+layer);
+     }
+     if(id.equals("sap-extractor")){
+       for(String layer:new String[]{"-glass","-pulp","-sap","-tray","-stop"})check(Core.atlas.has(block.name+layer),"press "+layer);
+     }
+     if(id.equals("tissue-vat")){
+       var vat=m;
+       check((float)Reflect.get(vat,"growth")==1f,"mature at harvest");
+       for(int tick=0;tick<20;tick++)vat.update();
+       check((float)Reflect.get(vat,"growth")==1f,"brief refill gap");
+       for(int tick=0;tick<100;tick++)vat.update();
+       check((float)Reflect.get(vat,"growth")==0f,"wither without inputs");
+       for(var c:block.consumers)if(c instanceof mindustry.world.consumers.ConsumeItems in)
+         for(var req:in.items)m.items.add(req.item,req.amount*2);
+       for(int tick=0;tick<130;tick++){m.power.status=1;vat.update();}
+       check((float)Reflect.get(vat,"growth")==1f,"steady across harvest");
+       for(String layer:new String[]{"-amber","-azure","-glass"})check(Core.atlas.has(block.name+layer),"vat "+layer);
+     }
+     if(id.equals("culture-bed")){
+       check(site.nearby(-2,-2).block()==crop && !crop.update,"crop planting");
+       for(int dx=-3;dx<=3;dx++)for(int dy=-3;dy<=3;dy++){
+         var t=site.nearby(dx,dy);
+         if(t.block()==Blocks.air)t.setOverlay(Blocks.oreCopper);
+       }
+       m.items.add(spore,1);m.items.add(content.item("starlight-cosmic-dust"),4);m.liquids.add(Liquids.water,12);
+       for(int i=0;i<130;i++){m.power.status=1;m.update();}
+       check(m.items.total()==5 && m.liquids.get(Liquids.water)>=12 && m.progress==0,"full bed consumed resources");
+       for(int dx=-3;dx<=3;dx++)for(int dy=-3;dy<=3;dy++)site.nearby(dx,dy).clearOverlay();
+     }
+     site.setAir();
+     Log.info("PASS MYCO @",id);
+   }
+   site.setBlock(content.block("starlight-mat-harvester"),Team.sharded);
+   var harv=site.build;
+   var patch=site.nearby(-2,-2);
+   var enemy=site.nearby(6,0);
+   var friendly=site.nearby(3,0);
+   var node=site.nearby(2,0);
+   enemy.setBlock(wild,Team.crux);
+   friendly.setBlock(wild,Team.sharded);
+   node.setBlock(content.block("starlight-blight-node"),Team.crux);
+   for(int i=0;i<150;i++){harv.power.status=1;harv.update();}
+   check(patch.block()==Blocks.air && enemy.block()==Blocks.air && harv.items.get(spore)==2 && harv.items.get(mass)==4,
+       "harvest "+harv.items+" "+patch.block()+" "+enemy.block());
+   check(friendly.block()==wild && node.build!=null,"protected tissue");
+   var savedRules=state.rules;
+   try{
+     state.rules=mindustry.game.Gamemode.sandbox.apply(new mindustry.game.Rules());
+     for(int i=0;i<45;i++){harv.power.status=0;harv.update();}
+     check(friendly.block()==wild && harv.items.get(mass)==4,"unpowered harvester");
+     for(int i=0;i<62;i++){harv.power.status=1;harv.update();}
+     check(friendly.block()==Blocks.air && harv.items.get(mass)==6 && harv.items.get(spore)==3,
+         "sandbox friendly mat "+friendly.block()+" "+harv.items);
+     check(node.build!=null,"harvested node in sandbox");
+     var edge=site.nearby(20,0);
+     var beyond=site.nearby(21,0);
+     edge.setBlock(wild,Team.sharded);beyond.setBlock(wild,Team.sharded);
+     harv.items.set(mass,32);
+     for(int i=0;i<100;i++){harv.power.status=1;harv.update();}
+     check(edge.block()==wild,"harvested into full storage");
+     harv.items.set(mass,30);
+     for(int i=0;i<170;i++){harv.power.status=1;harv.update();}
+     check(edge.block()==Blocks.air && harv.items.total()==36,"20 tile harvest after unloading");
+     harv.items.clear();
+     for(int i=0;i<110;i++){harv.power.status=1;harv.update();}
+     check(beyond.block()==wild,"harvester exceeded 20 tiles");
+     beyond.setAir();
+     // All three cutters must reach different plots, and a replacement must
+     // survive even when it is also a harvestable mat.
+     site.setAir();
+     site.setBlock(content.block("starlight-mat-harvester"),Team.sharded);
+     var trio=site.build;
+     var a=site.nearby(-5,-2);
+     var b=site.nearby(0,5);
+     var c=site.nearby(6,-3);
+     for(var target:new Tile[]{a,b,c})target.setBlock(crop,Team.sharded);
+     for(int i=0;i<30;i++){trio.power.status=1;trio.update();}
+     check((int)Reflect.get(trio,"flying")==3 && trio.items.total()==0,"three cutters outbound");
+     trio.update();
+     check(a.block()==Blocks.air && b.block()==Blocks.air && c.block()==Blocks.air &&
+       trio.items.get(mass)==6 && trio.items.get(spore)==3,"three individual cuts");
+     for(int i=0;i<30;i++){trio.power.status=0;trio.update();}
+     check((int)Reflect.get(trio,"flying")==0,"coast home after power loss");
+     a.setBlock(crop,Team.sharded);
+     b.setBlock(crop,Team.sharded);
+     for(int i=0;i<10;i++){trio.power.status=1;trio.update();}
+     check((int)Reflect.get(trio,"flying")==2,"dispatch only two");
+     a.setAir();a.setBlock(crop,Team.sharded);
+     for(int i=0;i<51;i++){trio.power.status=1;trio.update();}
+     check(a.block()==crop && b.block()==Blocks.air && trio.items.total()==12,"replacement protected");
+     b.setBlock(crop,Team.sharded);
+     trio.items.set(mass,29);
+     trio.update();
+     check((int)Reflect.get(trio,"flying")==1,"one free cargo slot");
+     for(int i=0;i<60;i++){trio.power.status=1;trio.update();}
+     check(a.block()==crop && b.block()==Blocks.air && trio.items.total()==36,"reserved storage");
+     a.setAir();
+     Log.info("PASS HARVEST three boomerangs, independent targets, recall, replacement and partial capacity");
+     Log.info("PASS HARVEST sandbox, power, storage and reach");
+   }finally{state.rules=savedRules;}
+   site.setAir();node.setAir();friendly.setAir();
+   site.setBlock(content.block("starlight-spore-sprayer"),Team.sharded);
+   var spray=site.build;
+   enemy.setBlock(wild,Team.crux);
+   check(spray.acceptLiquid(spray,sap) && spray.acceptLiquid(spray,purge) && !spray.acceptLiquid(spray,Liquids.water),"spray filter");
+   spray.liquids.add(purge,15);
+   check(!spray.acceptLiquid(spray,sap),"mixed spray");
+   for(int i=0;i<65;i++){spray.power.status=1;spray.update();}
+   check(enemy.build.health<enemy.build.maxHealth && enemy.build.isHealSuppressed(),"purge field");
+   site.setAir();enemy.setAir();
+   var wall=content.block("starlight-hypha-wall");
+   site.setBlock(wall,Team.sharded);site.nearby(1,0).setBlock(wall,Team.sharded);
+   var w=site.build;
+   w.damage(120f);
+   float damaged=w.health;
+   for(int i=0;i<299;i++)w.update();
+   check(w.health==damaged,"premature regeneration");
+   for(int i=0;i<60;i++)w.update();
+   check(Math.abs(w.health-damaged-25)<.1f,"hypha repair "+(w.health-damaged));
+   site.setAir();site.nearby(1,0).setAir();
+   site.setBlock(content.block("starlight-myco-reactor"),Team.sharded);
+   var reactor=site.build;
+   reactor.items.add(mass,12);
+   check(reactor.acceptLiquid(reactor,Liquids.water) &&
+         !reactor.acceptLiquid(reactor,content.liquid("starlight-lumina")),"reactor coolant");
+   reactor.liquids.add(Liquids.water,24);
+   reactor.power.status=0;
+   reactor.update();
+   check(reactor.getPowerProduction()==0 && reactor.items.get(mass)==12 &&
+         reactor.liquids.get(Liquids.water)==24,"reactor cold start");
+   reactor.power.status=1;
+   for(int i=0;i<90;i++){
+     reactor.update();
+     reactor.power.graph.update();
+   }
+   check(Math.abs(reactor.getPowerProduction()-40)<.001f && reactor.items.get(mass)==6 &&
+         Math.abs(reactor.liquids.get(Liquids.water)-15)<.001f,"reactor fuel and water");
+   var grid=reactor.power.graph;
+   check(Math.abs(grid.getPowerNeeded()-4)<.001f &&
+         Math.abs(grid.getPowerProduced()-grid.getPowerNeeded()-36)<.001f,
+         "reactor grid "+grid.getPowerProduced()+" / "+grid.getPowerNeeded());
+   reactor.liquids.clear();
+   reactor.update();
+   check(reactor.getPowerProduction()==0,"reactor dry stop");
+   site.setAir();
+   Log.info("PASS MYCO harvest, spray, regeneration, power");
+ }
+ void checkTungstenGuns(){
+   float saved=Time.time;
+   for(boolean web:new boolean[]{true,false}){
+     var id=web?"starlight-lightweaver":"starlight-gel-mortar";
+     var gun=(mindustry.world.blocks.defense.turrets.ItemTurret)content.block(id);
+     var item=content.item(web?"starlight-lumen-fiber":"starlight-lumen-gel");
+     var slow=content.statusEffect("starlight-gel-bound");
+     check(gun.size==3 && gun.fullIcon.found() && Core.atlas.has(id+"-base") && Core.atlas.has(id+"-heat") && slow.fullIcon.found(),"art "+id);
+     for(var p:new mindustry.type.Planet[]{Planets.serpulo,Planets.erekir,content.planet("starlight-mortarian")}){
+       int[] count={0};
+       p.techTree.each(n->{if(n.content==gun && n.parent.content==item)count[0]++;});
+       check(count[0]==1,"turret research "+p+" "+id);
+     }
+     var site=world.tile(40,90);
+     var wall=world.tile(60,90);
+     site.setBlock(gun,Team.sharded);
+     wall.setBlock(Blocks.copperWall,Team.crux);
+     var m=(mindustry.world.blocks.defense.turrets.ItemTurret.ItemTurretBuild)site.build;
+     m.rotation=0;m.reloadCounter=gun.reload;
+     int cost=web?2:3;
+     m.handleStack(item,cost-1,null);
+     state.teams.updateTeamStats();Groups.unit.updatePhysics();
+     for(int t=0;t<45;t++){Time.time++;m.update();}
+     check(m.totalShots==0,"underpaid "+id);
+     m.handleStack(item,1,null);
+     for(int t=0;t<60 && m.totalShots==0;t++){Time.time++;m.update();}
+     check(m.totalShots==1 && m.totalAmmo==0,"shot cost "+id+" "+m.totalShots+" "+m.totalAmmo);
+     var shot=Groups.bullet.find(b->b.owner==m);
+     check(shot!=null,"no projectile "+id);
+     float x=wall.worldx(),y=wall.worldy(),hp=wall.build.health;
+     var u=UnitTypes.dagger.spawn(Team.crux,x+14,y+16);
+     var a=UnitTypes.flare.spawn(Team.crux,x-10,y-21);
+     var ally=UnitTypes.dagger.spawn(Team.sharded,x,y+10);
+     var late=UnitTypes.dagger.spawn(Team.crux,x+106,y+16);
+     var crossing=UnitTypes.dagger.spawn(Team.crux,x-105,y);
+     for(var unit:new Unit[]{a,u,ally,late,crossing}){unit.health=unit.maxHealth=2000;unit.armor=0;}
+     state.teams.updateTeamStats();Groups.unit.updatePhysics();
+     for(int t=0;t<60 && shot.isAdded();t++){Time.time++;shot.update();}
+     if(web){
+       check(u.health==1790 && a.health==1790 && crossing.health==1790 && wall.build.health==hp-210,
+         "web pulses "+u.health+" "+a.health+" "+crossing.health+" "+wall.build.health);
+     }else{
+       check(u.health==1890 && a.health==2000 && wall.build.health==hp-110 && u.getDuration(slow)>0 &&
+         a.getDuration(slow)==0 && slow.speedMultiplier==.4f,"gel impact "+u.health+" "+a.health+" "+wall.build.health+" "+shot.x+" "+shot.y);
+       late.set(x,y+19);state.teams.updateTeamStats();Groups.unit.updatePhysics();
+       for(int tick=0;tick<10;tick++){Time.time++;shot.update();}
+       check(late.getDuration(slow)>0 && u.health==1890,"persistent pool");
+     }
+     for(int t=0;t<300 && shot.isAdded();t++){Time.time++;shot.update();}
+     check(!shot.isAdded() && ally.health==2000 && ally.getDuration(slow)==0 && late.health==2000 &&
+           u.health==(web?1706:1890),"friendly, duration or stacking "+id+" "+u.health);
+     for(var unit:new Unit[]{a,u,ally,late,crossing})unit.remove();
+     wall.setAir();site.setAir();
+     Log.info("PASS TUNGUN @",id);
+   }
+   Time.time=saved;
+ }
+ Unit[] tungstenTargets=new Unit[8];
+ Bullet[] tungstenShots=new Bullet[2];
+ void drawTungstenGuns(){
+   Draw.proj(189,72,352,198);
+   float dt=Time.delta;
+   Time.delta=1;
+   if(frame==3){
+     for(int i=0;i<2;i++){
+       var site=world.tile(30,30-i*15);
+       var gun=(mindustry.world.blocks.defense.turrets.ItemTurret)content.block(i==0?"starlight-lightweaver":"starlight-gel-mortar");
+       site.setBlock(gun,Team.sharded);
+       var m=(mindustry.world.blocks.defense.turrets.ItemTurret.ItemTurretBuild)site.build;
+       m.rotation=0;
+       for(int n=0;n<4;n++){
+         var u=UnitTypes.dagger.spawn(Team.crux,m.x+new float[]{151,182,201,156}[n],m.y+new float[]{0,20,-6,-20}[n]);
+         u.rotation=180;u.health=u.maxHealth=5000;u.armor=0;
+         tungstenTargets[i*4+n]=u;
+       }
+       m.target=tungstenTargets[i*4];
+       tungstenShots[i]=gun.ammoTypes.values().next().create(m,Team.sharded,m.x+gun.shootY,m.y,0,-1,1,1,null,null,m.x+151,m.y);
+     }
+     state.teams.updateTeamStats();Groups.unit.updatePhysics();
+   }
+   for(int i=0;i<2;i++){
+     var m=world.tile(30,30-i*15).build;
+     Draw.z(30);m.draw();
+     var shot=tungstenShots[i];
+     if(shot.isAdded()){
+       shot.update();
+       if(shot.isAdded()){Draw.z(110);shot.type.draw(shot);}
+     }
+   }
+   for(var u:tungstenTargets){u.hitTime=0;u.draw();}
+   Time.delta=dt;
+ }
+ void checkTungstenLine(){
+   int[] amounts={4,6,4,16,10}, fluids={0,4,6,10,16}, power={100,120,90,240,420};
+   String[] outputs={"graphite","starlight-lumen-fiber","starlight-lumen-gel","starlight-stardust","starlight-staralloy"};
+   String[] parents={"tractor-drill","tractor-drill","tractor-drill","lumen-gel","star-smelter"};
+   for(int i=0;i<tungstenLine.length;i++){
+     var id="starlight-"+tungstenLine[i];
+     var block=(mindustry.world.blocks.production.GenericCrafter)content.block(id);
+     var output=content.item(outputs[i]);
+     check(block.fullIcon.found() && output.fullIcon.found() && Core.atlas.has(id+"-tool") && Core.atlas.has(id+"-bed"),"art "+id);
+     check(Math.abs(block.consPower.usage*60-power[i])<.001f && block.hasLiquids==(fluids[i]>0),"power/liquid "+id);
+     var parent="starlight-"+parents[i];
+     for(var planet:new mindustry.type.Planet[]{Planets.serpulo,Planets.erekir,content.planet("starlight-mortarian")}){
+       int[] count={0};
+       planet.techTree.each(n->{if(n.content==block && n.parent.content.name.equals(parent))count[0]++;});
+       check(count[0]==1 && block.shownPlanets.contains(planet) && block.databaseTabs.contains(planet),"line tech "+id+" "+planet);
+     }
+     var site=world.tile(30,30);
+     site.setBlock(block,Team.sharded);
+     var m=(mindustry.world.blocks.production.GenericCrafter.GenericCrafterBuild)site.build;
+     var liquid=i==3?Liquids.water:content.liquid("starlight-lumina");
+     if(fluids[i]>0)m.liquids.add(liquid,2*fluids[i]);
+     for(var consumer:block.consumers)if(consumer instanceof mindustry.world.consumers.ConsumeItems c)
+       for(var req:c.items)m.items.add(req.item,req.amount*2);
+     for(int tick=1;tick<=240;tick++){
+       if(tick==55){
+         float mid=m.progress;
+         for(int t=0;t<40;t++){m.power.status=0;m.update();}
+         check(mid>0 && mid==m.progress,"power pause "+id);
+         if(i==0 || i==4)check((long)Reflect.get(m,"smokeHistory")==(255L<<40),"smoke on power loss "+id);
+       }
+       m.power.status=1;m.update();
+       if(i==0 || i==4)check(((long)Reflect.get(m,"smokeHistory")&1L)!=0,"smoke while crafting "+id);
+       if(i==3)check((boolean)Reflect.get(m,"mature")==(tick>=120),"crystal maturity "+tick);
+       check(m.items.get(output)==tick/120*amounts[i],"batch "+id+" tick "+tick+" progress "+m.progress);
+     }
+     check(m.items.total()==amounts[i]*2 && (fluids[i]==0 || m.liquids.get(liquid)<.001f),"cost "+id);
+     if(i==3){
+       for(String suffix:new String[]{"-center","-left","-right","-dust","-water","-lights","-heart"})
+         check(Core.atlas.has(id+suffix),"grower layer "+suffix);
+       for(int n=0;n<12;n++)m.update();
+       check((float)Reflect.get(m,"waterOpacity")==0f && (boolean)Reflect.get(m,"mature"),"dry culture");
+       m.liquids.add(Liquids.water,10f);
+       for(int n=0;n<12;n++){m.power.status=0f;m.update();}
+       check((float)Reflect.get(m,"waterOpacity")==1f && (boolean)Reflect.get(m,"mature"),"unpowered refill");
+       var buf=new java.io.ByteArrayOutputStream();
+       m.write(new Writes(new java.io.DataOutputStream(buf)));
+       Reflect.set(m,"mature",false);
+       m.read(new Reads(new java.io.DataInputStream(new java.io.ByteArrayInputStream(buf.toByteArray()))),m.version());
+       check((boolean)Reflect.get(m,"mature"),"restored crystal");
+     }
+     if(i==0 || i==4){
+       for(int t=0;t<60;t++){m.power.status=1;m.update();}
+       check((long)Reflect.get(m,"smokeHistory")==0L,"smoke after starvation "+id);
+     }
+     site.setAir();
+     Log.info("PASS TUNGSTEN LINE @",id);
+   }
  }
  void checkOreRoutes(){
    var mort=content.planet("starlight-mortarian");
@@ -491,11 +1051,11 @@ public class Preview extends mindustry.mod.Mod{
      check(converter.techNodes.size==1 && converter.techNodes.first().planet==Planets.serpulo &&
          converter.shownPlanets.contains(Planets.serpulo) && !converter.shownPlanets.contains(mort),"converter planet "+id);
      for(var planet:new mindustry.type.Planet[]{Planets.serpulo,Planets.erekir,mort}){
-       var parent=planet==mort && !flare ? mort : content.block("starlight-"+(flare?"slag-synthesizer":planet==Planets.serpulo?"tungsten-converter":"tractor-drill"));
+       check(java.util.Arrays.stream(synth.requirements).anyMatch(s->s.item==output && s.amount==(flare?20:60)),"ore cost "+id);
        int[] matches={0};
        planet.techTree.each(n->{
          if(n.content!=synth)return;
-         check(n.parent.content==parent && n.objectives.contains(o->o instanceof Objectives.Produce prod && prod.content==output),
+         check(n.parent.content==output && n.objectives.contains(o->o instanceof Objectives.Produce prod && prod.content==output),
              "obtain product before synthesis "+id+" "+planet);
          matches[0]++;
        });
@@ -543,7 +1103,13 @@ public class Preview extends mindustry.mod.Mod{
        check(b.acceptItem(b,item),"production input "+id+" "+item);
        b.items.add(item,counts[k]);
      }
-     b.liquids.add(content.liquid("starlight-lumina"),20);
+     if(id.equals("star-smelter")){
+       check(crafter.outputItem.amount==4 && crafter.craftTime==120,"smelter yield");
+       b.liquids.add(content.liquid("starlight-lumina"),12);
+       b.items.add(crafter.outputItem.item,17);
+       check(!b.shouldConsume(),"smelter needs four free slots");
+       b.items.remove(crafter.outputItem.item,17);
+     }else b.liquids.add(content.liquid("starlight-lumina"),20);
      for(int tick=0;tick<crafter.craftTime+2;tick++){b.power.status=1;b.update();}
      check(b.items.total()==crafter.outputItem.amount && b.items.get(crafter.outputItem.item)==b.items.total(),"batch "+id);
      tile.setAir();
@@ -1048,6 +1614,7 @@ public class Preview extends mindustry.mod.Mod{
  void checkGeminiAmmo(){
    var tile=world.tile(30,30);
    var block=content.block("starlight-gemini");
+   check(((mindustry.world.blocks.defense.turrets.BaseTurret)block).range==75*tilesize,"Gemini target range");
    block.checkStats();
    tile.setBlock(block,Team.sharded);
    var gun=tile.build;
@@ -1075,6 +1642,7 @@ public class Preview extends mindustry.mod.Mod{
      var beam=shots.find(b->b.type instanceof mindustry.entities.bullet.LaserBulletType);
      var pod=shots.find(b->b!=beam);
      check(beam.damage==(i==0?2760:1920) && pod.damage==(i==0?70:30),"Gemini damage");
+     check(((mindustry.entities.bullet.LaserBulletType)beam.type).length==75*tilesize && pod.type.speed*pod.type.lifetime==30*tilesize,"Gemini ammunition range");
      victim.y+=48;
      float before=pod.rotation();
      pod.type.updateHoming(pod);
@@ -1196,7 +1764,7 @@ public class Preview extends mindustry.mod.Mod{
        }
        if(fuel!=null){
          float amount=fuel.amount*(fuel.update?((mindustry.world.blocks.defense.turrets.Turret)gun).reload:1);
-         m.handleLiquid(m,lumina,amount);
+         m.handleLiquid(m,fuel.liquid,amount);
        }
        float before=m.liquids.get(lumina);
        m.updateConsumption();m.updateTile();
@@ -1497,14 +2065,14 @@ public class Preview extends mindustry.mod.Mod{
    check(Groups.build.contains(b->b.block==guard),"node seeding");
    var tower=world.tile(18,70);
    tower.setBlock(guard,team);
-   var victim=UnitTypes.flare.spawn(Team.sharded,tower.worldx(),tower.worldy()-31*tilesize);
+   var victim=UnitTypes.flare.spawn(Team.sharded,tower.worldx(),tower.worldy()-16*tilesize);
    victim.armor=0;
    victim.health=1000;
    state.teams.updateTeamStats();
    Groups.unit.updatePhysics();
    for(int i=0;i<60;i++)tower.build.updateTile();
    check(!Groups.bullet.contains(b->b.type.getClass().getSimpleName().equals("HelixBolt")),"node outside range");
-   victim.set(tower.worldx(),tower.worldy()-29*tilesize);
+   victim.set(tower.worldx(),tower.worldy()-14*tilesize);
    victim.updateLastPosition();
    state.teams.updateTeamStats();
    Groups.unit.updatePhysics();
@@ -1512,6 +2080,7 @@ public class Preview extends mindustry.mod.Mod{
    var pair=Groups.bullet.copy().select(b->b.type.getClass().getSimpleName().equals("HelixBolt"));
    check(pair.size==2 && victim.health==1000,"paired volley "+pair.size);
    for(int i=0;i<2;i++)helix[i]=pair.get(i).type;
+   for(var bolt:pair)check(bolt.type.speed*bolt.lifetime==15f*tilesize,"node projectile range");
    check(!helix[0].trailColor.equals(helix[1].trailColor),"two colors");
    var barrierTest=world.tile(67,52).build;
    float previousHp=barrierTest.health;
@@ -1627,6 +2196,17 @@ public class Preview extends mindustry.mod.Mod{
    }
    Log.info("PASS COLONY PAYLOADS");
  }
+ Building firstMat(Block mat){
+   for(Tile t:world.tiles)if(t.block()==mat)return t.build;
+   return null;
+ }
+ boolean matNeighbor(Tile t,Block mat){
+   for(var d:arc.math.geom.Geometry.d8){
+     Tile n=t.nearby(d);
+     if(n!=null && n.block()==mat && n.team()==t.team())return true;
+   }
+   return false;
+ }
  void checkMat(){
    Block mat=content.block("starlight-blight-mat");
    check(mat!=null && mat.region.found() && Core.atlas.find(mat.name+"-heart").found() && !mat.solid,"mat art");
@@ -1641,13 +2221,13 @@ public class Preview extends mindustry.mod.Mod{
    g.unitAmount=4;
    state.rules.spawns.add(g);
    state.wave=1;
-   check(Groups.build.count(t->t.block==mat)==0,"early mat");
+   check(firstMat(mat)==null,"early mat");
    int before=Groups.unit.count(u->u.team==state.rules.waveTeam);
    logic.runWave();
    check(Groups.unit.count(u->u.team==state.rules.waveTeam)>before,"first wave enemies");
-   check(Groups.build.count(t->t.block==mat)==0 && !state.rules.tags.containsKey(mat.name),"no first wave mat");
+   check(firstMat(mat)==null && !state.rules.tags.containsKey(mat.name),"no first wave mat");
    logic.runWave();
-   check(Groups.build.count(t->t.block==mat)==0,"no second wave mat");
+   check(firstMat(mat)==null,"no second wave mat");
 
    for(int i=0;i<12;i++){
      check(Core.atlas.find(mat.name+"-bud-"+i).found(),"mat bud "+i);
@@ -1663,11 +2243,11 @@ public class Preview extends mindustry.mod.Mod{
    state.rules.planet=Planets.erekir;
    state.rules.waves=true;
    Events.fire(new EventType.WaveEvent());
-   var seed=Groups.build.find(b->b.block==mat);
+   var seed=firstMat(mat);
    check(seed!=null && seed.team==state.rules.waveTeam && seed.within(origin,12f),"wild patch");
    seed.tile.setAir();
    Events.fire(new EventType.WaveEvent());
-   check(!Groups.build.contains(b->b.block==mat),"no reseeding");
+   check(firstMat(mat)==null,"no reseeding");
    state.rules=originalRules;
    // Run through the normal building scheduler, including a manually placed neutral patch.
    var corner=world.tile(0,0);
@@ -1677,13 +2257,14 @@ public class Preview extends mindustry.mod.Mod{
    origin.setOverlay(Blocks.spawn);
    origin.setBlock(mat,Team.sharded);
    for(int tick=0;tick<3600;tick++){
-     if(Groups.build.contains(b->b.block==mat && b.team==Team.sharded && b.tile!=origin)
-       && Groups.build.contains(b->b.block==mat && b.team==Team.derelict && b.tile!=corner))break;
+     if(matNeighbor(origin,mat)
+       && matNeighbor(corner,mat))break;
      Groups.build.update();
+     Events.fire(EventType.Trigger.afterGameUpdate);
    }
-   check(Groups.build.contains(b->b.block==mat && b.team==Team.sharded && b.tile!=origin),"manual on spawn");
-   check(Groups.build.contains(b->b.block==mat && b.team==Team.derelict && b.tile!=corner),"manual neutral deep water at edge");
-   for(var part:Groups.build.copy())if(part.block.name.startsWith("starlight-blight-"))part.tile.setAir();
+   check(matNeighbor(origin,mat),"manual on spawn");
+   check(matNeighbor(corner,mat),"manual neutral deep water at edge");
+   for(Tile t:world.tiles)if(t.block().name.startsWith("starlight-blight-"))t.setAir();
    check(origin.overlay()==Blocks.spawn,"spawn preserved");
    Log.info("PASS MAT Serpulo manual, water, edge, spawn, Erekir seed");
    Tile existing=world.tile(121,85);
@@ -1694,7 +2275,7 @@ public class Preview extends mindustry.mod.Mod{
    var water=world.tile(121,86);
    water.setFloor(Blocks.water.asFloor());
    for(int i=0;i<119;i++)patch.updateTile();
-   check(Groups.build.count(t->t.block==mat)==1,"no early spread");
+   check(!matNeighbor(existing,mat),"no early spread");
    var bytes=new java.io.ByteArrayOutputStream();
    patch.write(new Writes(new java.io.DataOutputStream(bytes)));
    patch.read(new Reads(new java.io.DataInputStream(new java.io.ByteArrayInputStream(bytes.toByteArray()))),patch.version());
@@ -1977,7 +2558,7 @@ public class Preview extends mindustry.mod.Mod{
      var beam=u.type.weapons.find(w->w.rotate).bullet;
      check(beam.chargeEffect==Fx.none,"no detached charge effect");
      check(beam instanceof mindustry.entities.bullet.LaserBulletType && beam.damage==200 && beam.range==288,"laser tuning");
-     check(u.type.weapons.count(w->!w.rotate && w.bullet.damage==400 && Math.abs(w.range()-288f)<.01f)==2,"Riftspine main guns");
+     check(u.type.weapons.count(w->!w.rotate && w.reload==45 && w.alternate && w.bullet.damage==400 && Math.abs(w.range()-288f)<.01f)==2,"Riftspine main guns");
      check(u.type.weapons.count(w->w.rotate && w.shoot.firstShotDelay==54 && w.reload==108)==2,"Riftspine charge");
      Unit rear=UnitTypes.reign.spawn(Team.crux,u.x,u.y+140);
      state.teams.updateTeamStats();
@@ -2082,7 +2663,7 @@ public class Preview extends mindustry.mod.Mod{
        if(node.content instanceof mindustry.type.UnitType)units++;
      }
      check(planet.techTree.children.contains(n->n.content.name.equals("starlight-core-pyrite"))==(planet!=Planets.erekir),"core branch "+planet.name);
-     check(entries==(planet==Planets.erekir?3:5) && units==(planet==Planets.serpulo?15:18),"research UI "+planet.name+" "+entries+" "+units);
+     check(entries==(planet==Planets.erekir?3:planet==Planets.serpulo?5:4) && units==(planet==Planets.serpulo?15:18),"research UI "+planet.name+" "+entries+" "+units);
      for(int tier=1;tier<=(planet==Planets.serpulo?4:5);tier++)for(var plan:factory(tier).plans){
        var node=plan.unit.techNodes.find(n->n.planet==planet);
        for(var stack:plan.requirements){
@@ -2505,6 +3086,47 @@ public class Preview extends mindustry.mod.Mod{
    check(victim.health==14000 && safe.health==20000,"blast units "+victim.health+" "+safe.health);
    victim.remove();safe.remove();near.setAir();far.setAir();
    Log.info("PASS RUNAWAY");
+   // Hit an idle generator at full coolant, then a running one after 100 dry ticks.
+   for(int elapsed:new int[]{0,100}){
+     tile.setBlock(fusion,Team.sharded);
+     var damaged=tile.build;
+     near.setBlock(Blocks.copperWallLarge,Team.sharded);
+     near.build.health=near.build.maxHealth=20000;
+     damaged.liquids.add(liquid,100);
+     if(elapsed>0){
+       damaged.items.add(core,2);
+       damaged.updateConsumption();damaged.updateTile();
+       damaged.liquids.clear();
+       for(int i=0;i<elapsed;i++){damaged.updateConsumption();damaged.updateTile();}
+     }
+     damaged.damage(Team.crux,damaged.health-1);
+     damaged.heal();
+     check(damaged.health==damaged.maxHealth,"nonlethal hit locked corona");
+     damaged.damage(Team.crux,damaged.health);
+     check(tile.build==damaged && damaged.health==1 && !damaged.canPickup() && !fusion.canBreak(tile),"corona lethal lock");
+     damaged.enabled=false;
+     damaged.liquids.clear();
+     damaged.liquids.add(liquid,100);
+     for(int i=1;i<=312-elapsed;i++){
+       if(i==60){
+         var buf=new java.io.ByteArrayOutputStream();
+         damaged.write(new Writes(new java.io.DataOutputStream(buf)));
+         tile.setAir();tile.setBlock(fusion,Team.sharded);
+         damaged=tile.build;
+         damaged.health=1;
+         damaged.read(new Reads(new java.io.DataInputStream(new java.io.ByteArrayInputStream(buf.toByteArray()))),damaged.version());
+         damaged.liquids.add(liquid,100);
+         damaged.items.add(core,2);
+       }
+       damaged.damage(99999);
+       damaged.heal();damaged.heal(99);
+       damaged.updateConsumption();damaged.updateTile();
+       if(i<312-elapsed)check(tile.build==damaged && damaged.health==1 && damaged.getPowerProduction()==0 && near.build.health==20000,"irreversible countdown "+i);
+     }
+     check(tile.build==null && near.build.health==14000,"ruptured blast once "+elapsed);
+     near.setAir();
+   }
+   Log.info("PASS CORONA LETHAL");
    tile.setBlock(node,Team.sharded);
    for(int d:new int[]{35,37}){
      var dest=world.tile(30+d,30);
@@ -2521,6 +3143,28 @@ public class Preview extends mindustry.mod.Mod{
    tile.setAir();
    for(int i=0;i<31;i++)world.tile(35+i%8*2,34+i/8*2).setAir();
    Log.info("PASS CORONA AND NODE");
+   var relay=(mindustry.world.blocks.power.PowerNode)content.block("starlight-flare-relay");
+   check(relay.laserRange==200 && relay.maxNodes==4 && relay.region.found() && relay.region.width==96,"relay specs");
+   for(var planet:new mindustry.type.Planet[]{Planets.serpulo,Planets.erekir,content.planet("starlight-mortarian")}){
+     int[] count={0};
+     planet.techTree.each(n->{if(n.content==relay && n.parent.content==content.item("starlight-flare-alloy"))count[0]++;});
+     check(count[0]==1 && relay.shownPlanets.contains(planet) && relay.databaseTabs.contains(planet),"relay tech "+planet);
+   }
+   var origin=world.tile(4,108);
+   origin.setBlock(relay,Team.green);
+   for(int d:new int[]{201,200,180,160,140,120}){
+     var dest=world.tile(4+d,108);
+     dest.setBlock(Blocks.battery,Team.green);
+     if(!origin.build.power.links.contains(dest.pos()))origin.build.configured(null,dest.pos());
+     boolean linked=d<=200 && d>=140;
+     check(origin.build.power.links.contains(dest.pos())==linked &&
+           dest.build.power.links.contains(origin.pos())==linked &&
+           (dest.build.power.graph==origin.build.power.graph)==linked,"relay range/cap "+d);
+   }
+   check(origin.build.power.links.size==4,"four relay links");
+   origin.setAir();
+   for(int d:new int[]{201,200,180,160,140,120})world.tile(4+d,108).setAir();
+   Log.info("PASS FLARE RELAY");
  }
  void checkGenerator(){
    var hydro=content.block("starlight-hydro-generator");
@@ -2567,11 +3211,47 @@ public class Preview extends mindustry.mod.Mod{
    return site.build;
  }
  Block fluid(String kind){return content.block("starlight-star-"+kind);}
+ void checkCondenser(){
+   var block=(mindustry.world.blocks.production.GenericCrafter)content.block("starlight-stardust-collector");
+   var crystal=content.item("starlight-stardust");
+   check(block.size==2 && block.region.width==64 && block.fullIcon.found(),"condenser icon");
+   for(String key:new String[]{"bed","nw","ne","se","sw","gem","cap","light"}){
+     var layer=Core.atlas.find(block.name+"-"+key);
+     int side=key.equals("gem")?24:64;
+     check(layer.found() && layer.width==side && layer.height==side,"collector "+key);
+   }
+   check(block.craftTime==120 && Math.abs(block.consPower.usage-1.2f)<.001f,"condenser consumption");
+   var rig=(mindustry.world.blocks.production.GenericCrafter.GenericCrafterBuild)logisticsSite(140,30,block,0);
+   rig.power.status=1;
+   for(int i=0;i<60;i++)rig.update();
+   float half=rig.progress;
+   check(Math.abs(half-.5f)<.001f && rig.items.total()==0,"collector half "+half);
+   rig.power.status=0;
+   for(int i=0;i<90;i++)rig.update();
+   check(rig.progress==half && rig.warmup==0 && rig.items.total()==0,"collector stopped");
+   rig.power.status=1;
+   for(int i=0;i<59;i++)rig.update();
+   check(rig.items.total()==0,"collector early output");
+   rig.update();
+   check(rig.items.get(crystal)==8 && rig.progress<.001f,"collector resumed");
+   rig.items.clear();
+   rig.power.status=.5f;
+   for(int i=0;i<120;i++)rig.update();
+   check(Math.abs(rig.progress-half)<.001f,"collector partial power");
+   rig.items.add(crystal,block.itemCapacity);
+   float held=rig.progress;
+   for(int i=0;i<120;i++)rig.update();
+   check(rig.progress==held && rig.warmup==0,"collector full");
+   rig.tile.setAir();
+   Log.info("PASS CONDENSER cycle, blackout, resume, partial power, full");
+ }
  void checkDustSeparator(){
    var block=content.block("starlight-dust-separator");
    var dust=content.item("starlight-cosmic-dust");
    var crystal=content.item("starlight-stardust");
    check(block.size==2 && block.fullIcon.found() && block.techNodes.size>0,"dust separator");
+   check(block.requirements.length==3 && java.util.Arrays.stream(block.requirements).anyMatch(s->s.item==dust && s.amount==20),
+       "separator dust cost");
    for(var layer:new String[]{"fan","tray","cover","icon"})check(Core.atlas.has(block.name+"-"+layer),"separator "+layer);
    var rig=(mindustry.world.blocks.production.Separator.SeparatorBuild)logisticsSite(140,30,block,0);
    rig.power.status=1;
@@ -3077,7 +3757,54 @@ public class Preview extends mindustry.mod.Mod{
    }
    Time.time=now;
  }
+ void checkStackBelt(){
+   var belt=(mindustry.world.blocks.distribution.StackConveyor)content.block("starlight-gravity-stack-belt");
+   check(belt.speed==((Conveyor)content.block("starlight-gravity-belt")).speed && belt.itemCapacity==32,"stack speed");
+   check(belt.edgeRegion.found() && belt.stackRegion.found() && belt.region.found(),"stack artwork");
+   for(var part:belt.regions)check(part.found(),"stack deck");
+   for(var planet:new mindustry.type.Planet[]{Planets.serpulo,Planets.erekir,content.planet("starlight-mortarian")}){
+     int[] count={0};
+     planet.techTree.each(n->{if(n.content==belt && n.parent.content==content.item("starlight-flare-alloy"))count[0]++;});
+     check(count[0]==1 && belt.shownPlanets.contains(planet),"stack tech "+planet);
+   }
+   for(boolean curve:new boolean[]{false,true})for(boolean reverse:new boolean[]{false,true}){
+     var source=logisticsSite(125,30,Blocks.itemSource,0);
+     var line=new Building[6];
+     for(int i=0;i<6;i++){
+       boolean turn=curve && i>=3;
+       line[i]=logisticsSite(turn?129:126+i,turn?30+i-3:30,belt,turn?1:0);
+     }
+     var sink=logisticsSite(curve?129:132,curve?33:30,Blocks.container,0);
+     for(var part:line)part.updateProximity();
+     int sent=0,delivered=0,start=0;
+     for(int tick=0;tick<840;tick++){
+       for(int n=0;n<32;n++){
+         if(!line[0].acceptItem(source,Items.copper))break;
+         line[0].handleItem(source,Items.copper);
+         sent++;
+         check(!line[0].acceptItem(source,Items.lead),"stack mixed items");
+       }
+       for(int i=0;i<6;i++)line[reverse?5-i:i].updateTile();
+       delivered+=sink.items.total();
+       sink.items.clear();
+       if(tick==239)start=delivered;
+     }
+     Log.info("STACK curve @ reverse @ delivered @ in 600 ticks",curve,reverse,delivered-start);
+     check(delivered-start==2400,"stack throughput");
+     sink.items.set(Items.copper,sink.block.itemCapacity);
+     for(int tick=0;tick<120;tick++){
+       while(line[0].acceptItem(source,Items.copper)){line[0].handleItem(source,Items.copper);sent++;}
+       for(var part:line)part.updateTile();
+     }
+     sink.items.clear();
+     for(int tick=0;tick<120;tick++)for(var part:line)part.updateTile();
+     check(delivered+sink.items.total()==sent,"stack jam recovery "+sent+" "+delivered+" "+sink.items.total());
+     for(var part:line)part.tile.setAir();
+     source.tile.setAir();sink.tile.setAir();
+   }
+ }
  void checkBelts(){
+   checkStackBelt();
    for(int rate : new int[]{8,20})for(boolean armored:new boolean[]{false,true}){
      String family=rate==8?"starlight-traction-":"starlight-gravity-";
      var normal=(Conveyor)content.block(family+"belt");
@@ -3235,6 +3962,44 @@ public class Preview extends mindustry.mod.Mod{
    rear.tile.setAir();
    Log.info("PASS FIELD WALL");
  }
+ void checkWarehouses(){
+   var home=world.tile(155,107);
+   home.setBlock(Blocks.coreShard,Team.green);
+   var core=(mindustry.world.blocks.storage.CoreBlock.CoreBuild)home.build;
+   int original=core.storageCapacity;
+   for(boolean big:new boolean[]{false,true}){
+     var store=content.block(big?"starlight-large-warehouse":"starlight-small-warehouse");
+     int capacity=big?10000:1000, size=big?4:2;
+     check(store instanceof mindustry.world.blocks.storage.StorageBlock && store.size==size &&
+       store.health==(big?1000:400) && store.buildTime==(big?600:360) && store.itemCapacity==capacity,
+       "warehouse stats "+store+" "+store.buildTime);
+     check(store.region.found() && store.region.width==size*32 && store.region.height==size*32,"warehouse texture");
+     for(var planet:new mindustry.type.Planet[]{Planets.serpulo,Planets.erekir,content.planet("starlight-mortarian")}){
+       int[] matches={0}, tungsten={0};
+       planet.techTree.each(n->{
+         if(n.content==Items.tungsten)tungsten[0]++;
+         if(n.content==store && n.parent.content==(big?content.item("starlight-nova-slag"):Items.tungsten))matches[0]++;
+       });
+       check(matches[0]==1 && tungsten[0]==1 && store.shownPlanets.contains(planet) && store.databaseTabs.contains(planet),
+         "warehouse research "+planet+" "+store+" "+matches[0]+" "+tungsten[0]);
+     }
+     var solo=world.tile(170,107);
+     solo.setBlock(store,Team.green);
+     solo.build.items.set(Items.graphite,capacity);
+     check(!solo.build.acceptItem(solo.build,Items.graphite) && solo.build.acceptItem(solo.build,Items.tungsten)
+       && solo.build.getMaximumAccepted(Items.tungsten)==capacity,"warehouse per item");
+     solo.setAir();
+     var linked=world.tile(home.x+1+size/2,home.y);
+     linked.setBlock(store,Team.green);
+     core.onProximityUpdate();
+     check(linked.build.items==core.items && core.storageCapacity==original+capacity,"warehouse merge "+core.storageCapacity);
+     linked.setAir();
+     core.onProximityUpdate();
+     check(core.storageCapacity==original,"warehouse detach");
+   }
+   home.setAir();
+   Log.info("PASS WAREHOUSES");
+ }
  void checkMaterialWalls() throws Exception{
    var bits=mindustry.world.blocks.defense.Wall.WallBuild.class.getDeclaredField("autotileBits");
    bits.setAccessible(true);
@@ -3257,9 +4022,23 @@ public class Preview extends mindustry.mod.Mod{
      check(mindustry.world.blocks.TileBitmask.values[bits.getInt(center.build)]==39,"split "+material+" bits="+bits.getInt(center.build));
      center.setAir();
    }
+   var hypha=(mindustry.world.blocks.defense.Wall)content.block("starlight-hypha-wall");
+   check(hypha.autotile && hypha.drawCached && hypha.drawDynamic,"hypha wall layers");
+   for(int i=0;i<47;i++)check(Core.atlas.has(hypha.name+"-"+i),"missing hypha border "+i);
+   center.setBlock(hypha,Team.sharded);
+   world.tile(31,30).setBlock(hypha,Team.sharded);
+   world.tile(30,31).setBlock(hypha,Team.crux);
+   check(bits.getInt(center.build)==1,"hypha team boundary");
+   world.tile(30,31).setBlock(hypha,Team.sharded);
+   world.tile(31,31).setBlock(hypha,Team.sharded);
+   check(bits.getInt(center.build)==7,"hypha fused corner");
+   world.tile(31,30).setAir();world.tile(30,31).setAir();world.tile(31,31).setAir();
+   check(mindustry.world.blocks.TileBitmask.values[bits.getInt(center.build)]==39,"hypha split "+bits.getInt(center.build));
+   center.setAir();
    Log.info("PASS MATERIAL WALLS");
  }
  void runChecks() throws Exception{
+   checkWarehouses();
    checkMaterialWalls();
    checkFieldWall();
    f=(UnitFactory)b.block;
@@ -3269,6 +4048,11 @@ public class Preview extends mindustry.mod.Mod{
    checkNova();
    checkPyrite();
    checkOreRoutes();
+   checkTungstenLine();
+   checkTungstenGuns();
+   checkMyco();
+   checkMiasma();
+   checkPurge();
    checkCracker();
    checkRegeneration();
    checkGeminiAmmo();
@@ -3287,6 +4071,7 @@ public class Preview extends mindustry.mod.Mod{
    checkGravityRates();
    checkFluids();
    checkDustSeparator();
+   checkCondenser();
    check(!mods.getMod("starlight").hasContentErrors(),"no starlight content errors");
    Log.info("FOUND @ plans @ tech @ art @ @ @",f,f.plans.size,f.techNodes.size,f.region.found(),f.topRegion.found(),f.outRegion.found());
    for(int grade=1;grade<=5;grade++){
@@ -3345,6 +4130,23 @@ public class Preview extends mindustry.mod.Mod{
        check(t.weapons.size==7 && t.engines.size==3 && !gun.rotate && gun.x==0 && gun.reload==78 &&
          gun.bullet instanceof mindustry.entities.bullet.LaserBulletType beam &&
          beam.damage==500 && beam.length==240,"polar laser and engines "+t.engines.size);
+       for(int depth=0;depth<4;depth++){
+         var wall=world.tile(165+depth,115);
+         wall.setBlock(Blocks.copperWall,Team.crux);
+         wall.build.health=wall.build.maxHealth=2000;
+       }
+       var ray=gun.bullet.create(null,Team.sharded,155*8,115*8,0);
+       check(Math.abs(ray.fdata-96)<.01f,"polar beam length "+ray.fdata);
+       ray.remove();
+       for(int depth=0;depth<4;depth++){
+         var wall=world.tile(165+depth,115);
+         check(wall.build.health==(depth<3?1500:2000),"polar penetration "+depth+" hp "+wall.build.health);
+         wall.setAir();
+       }
+       var emptyRay=gun.bullet.create(null,Team.sharded,155*8,115*8,0);
+       check(emptyRay.fdata==240,"polar unobstructed range");
+       emptyRay.remove();
+       Log.info("PASS POLAR PIERCE");
        for(int k=1;k<t.weapons.size;k++){
          var pod=t.weapons.get(k);
          check(pod.bullet.damage==80 && pod.reload==28 && pod.bullet.speed==4.85f &&
@@ -3357,7 +4159,7 @@ public class Preview extends mindustry.mod.Mod{
          check(mount.shoot.shots==1,"Dusk single shot");
          if(Math.abs(mount.x)>15f){
            check(mount.rotate && mount.layerOffset<0 && mount.bullet instanceof mindustry.entities.bullet.BasicBulletType &&
-               mount.bullet.speed*mount.bullet.lifetime==232,"Dusk outer bolt");
+               mount.bullet.speed*mount.bullet.lifetime==232 && mount.bullet.trailLength==0,"Dusk outer bolt");
          }else{
            check(!mount.rotate && mount.bullet instanceof mindustry.entities.bullet.LaserBulletType beam && beam.length==(mount.x==0?304:232),
                "Dusk laser range");
@@ -3365,6 +4167,7 @@ public class Preview extends mindustry.mod.Mod{
          dps+=mount.bullet.damage*60f/mount.reload;
        }
        check(t.weapons.size==5 && Math.abs(dps-3400f)<.01f,"Dusk battery");
+       check(Core.atlas.has("clear") && t.weapons.first().heatRegion==Core.atlas.find("clear"),"Dusk flash without barrel overlay");
        check(t.health==28000 && t.armor==17 && t.abilities.contains(a ->
          a instanceof mindustry.entities.abilities.ForceFieldAbility f && f.max==5005),"Dusk defenses");
      }
@@ -3400,12 +4203,26 @@ public class Preview extends mindustry.mod.Mod{
      }
      int batch = grade==5?2000:grade==4?1000:0;
      var lumina=content.liquid("starlight-lumina");
+     float delivered=0f;
      if(batch>0){
-       check(bay.liquidCapacity==batch && b.acceptLiquid(b,lumina) && !b.acceptLiquid(b,Liquids.water),"factory liquid filter "+grade);
+       check(bay.liquidCapacity>batch && b.acceptLiquid(b,lumina) && !b.acceptLiquid(b,Liquids.water),"factory liquid filter "+grade);
+       b.liquids.clear(); // Isolate this recipe from the last conduit test's surplus.
        b.handleLiquid(b,lumina,batch-1);
        tick(4);
        check(b.progress==0 && b.liquids.get(lumina)==batch-1,"insufficient liquid "+tier);
-       b.handleLiquid(b,lumina,1);
+       if(tier==11 || tier==13){
+         // Exercise the engine's pressure-based flow from a real adjacent conduit.
+         var pipe=logisticsSite(b.tileX()+bay.size/2+1,b.tileY(),content.block("starlight-star-conduit"),2);
+         for(int step=0;step<120 && b.liquids.get(lumina)<batch;step++){
+           pipe.liquids.set(lumina,pipe.block.liquidCapacity);
+           pipe.moveLiquid(b,lumina);
+         }
+         pipe.tile.setAir();
+       }else{
+         b.handleLiquid(b,lumina,1);
+       }
+       delivered=b.liquids.get(lumina);
+       check(delivered>=batch && delivered<=bay.liquidCapacity,"conduit stalled T"+grade+" "+delivered);
      }
      b.power.status=0;tick(2);check(b.progress==0,"no power");
      b.power.status=1;tick((int)p.time-1);
@@ -3415,11 +4232,11 @@ public class Preview extends mindustry.mod.Mod{
      b.currentPlan=-1;b.progress=0;
      b.read(new arc.util.io.Reads(new java.io.DataInputStream(new java.io.ByteArrayInputStream(buf.toByteArray()))),b.version());
      check(b.currentPlan==planIndex && b.progress==p.time-1,"read progress "+tier);
-     if(batch>0) check(b.liquids.get(lumina)==batch,"early liquid consumption "+tier);
+     if(batch>0) check(b.liquids.get(lumina)==delivered,"early liquid consumption "+tier);
      check(b.team.core().items.has(p.requirements) && b.items.empty(),"core prepaid "+tier);
      tick(1);check(b.payload!=null && b.payload.unit.type==t && b.items.empty(),"payload");
      check(b.team.core().items.empty(),"core debit "+tier);
-     if(batch>0) check(b.liquids.get(lumina)==0,"liquid cost "+tier);
+     if(batch>0) check(b.liquids.get(lumina)==delivered-batch,"liquid cost "+tier);
      Unit u=b.payload.unit;
      check((u instanceof Tankc)==tank,"chassis "+tier);
      tick(120);check(b.payload==null && u.isAdded(),"exit "+tier+" status "+b.status()+" cap "+mindustry.entities.Units.getCap(u.team)+" count "+u.team.data().countType(t)+" banned "+t.isBanned()+" payload "+b.payload);
@@ -3430,10 +4247,14 @@ public class Preview extends mindustry.mod.Mod{
      enemy.health=enemy.maxHealth=1000000;enemy.armor=0;
      state.teams.updateTeamStats();
      int before=Groups.bullet.size();
-     if(tier==13)checkShoulderLaser(u,enemy);
-     if(tier==9)checkBastion(u);
+     if(tier==13){
+       checkShoulderLaser(u,enemy);
+       for(int tick=0;tick<90;tick++)for(var m:u.mounts)if(!m.weapon.rotate)m.weapon.update(u,m);
+       for(var m:u.mounts)if(!m.weapon.rotate)check(m.totalShots==2,"Riftspine 2 shots per arm in 90 ticks: "+m.totalShots);
+       Log.info("PASS RIFTSPINE 4 main shots in 90 ticks");
+     }else if(tier==9)checkBastion(u);
      else if(tank)checkRail(u,tier);
-     else for(int x=0;x<100;x++)for(var mount:u.mounts)if(tier!=13||!mount.weapon.rotate)mount.weapon.update(u,mount);
+     else for(int x=0;x<100;x++)for(var mount:u.mounts)mount.weapon.update(u,mount);
      check(Groups.bullet.size()>before,"fire "+tier);
      if(u instanceof Mechc){
        for(var mount:u.mounts)check(mount.weapon.parentizeEffects,"mech muzzle follow "+tier);
@@ -3470,6 +4291,10 @@ public class Preview extends mindustry.mod.Mod{
  }
  public void init(){
   Events.on(EventType.ClientLoadEvent.class,e->Core.app.post(()->{
+    if("difficulty".equals(System.getProperty("tankPreview"))){RimCheck.difficulty();return;}
+    if("rim".equals(System.getProperty("tankPreview"))){RimCheck.run();return;}
+    if("outbreak".equals(System.getProperty("tankPreview"))){InfectionCheck.outbreak();return;}
+    if("infection".equals(System.getProperty("tankPreview"))){InfectionCheck.start();return;}
     if("cores".equals(System.getProperty("tankPreview"))){CoreCheck.start();return;}
     if("defenses".equals(System.getProperty("tankPreview"))){DefenseCheck.start();return;}
     if("balance".equals(System.getProperty("tankPreview"))){CampaignBalance.start();return;}
@@ -3526,18 +4351,25 @@ public class Preview extends mindustry.mod.Mod{
           var clips=new java.util.ArrayList<arc.audio.Sound>();
           for(int id:new int[]{1,3,7,11,15}){
             String key="starlight-rail-"+(++tier)+"-";
+            var shot=tier==1?((mindustry.world.blocks.defense.turrets.Turret)Blocks.duo).shootSound:tree.loadSound(key+"shot");
             for(String variant:new String[]{"","-blighted"}){
-              var main=content.unit("starlight-astral-"+id+variant).weapons.first();
-              check(main.shootSound==tree.loadSound(key+"shot"),key+"shot");
+              var tank=content.unit("starlight-astral-"+id+variant);
+              var main=tank.weapons.first();
+              check(tank.weapons.allMatch(gun->gun.chargeSound==mindustry.gen.Sounds.none),tank.name+" silent charge");
+              check(main.shoot.firstShotDelay>0,tank.name+" charge delay");
+              check(main.shootSound==shot,key+"shot");
               check(main.bullet.hitSound==tree.loadSound(key+"hit"),key+"hit");
-              if(tier>2)check(main.chargeSound==tree.loadSound(key+"charge"),key+"charge");
             }
-            for(String suffix:new String[]{"shot","hit","charge"}){
-              if(tier<3 && suffix.equals("charge"))continue;
-              var sound=tree.loadSound(key+suffix);
+            for(String suffix:new String[]{"shot","hit"}){
+              var sound=suffix.equals("shot")?shot:tree.loadSound(key+suffix);
               if(frame==0)sound.checkLazyLoad(()->{});
               clips.add(sound);
             }
+          }
+          var wormhole=(mindustry.world.blocks.distribution.MassDriver)content.block("starlight-wormhole");
+          for(var cue:new arc.audio.Sound[]{wormhole.shootSound,wormhole.receiveSound}){
+            if(frame==0)cue.checkLazyLoad(()->{});
+            clips.add(cue);
           }
           var ember=tree.loadSound("starlight-ember-pulse");
           for(var gun:content.unit("starlight-pilot-nova").weapons)check(gun.shootSound==ember,"Ember shot sound");
@@ -3561,7 +4393,13 @@ public class Preview extends mindustry.mod.Mod{
       }
       boolean tankArt="tank-art".equals(System.getProperty("tankPreview"));
       boolean mechArt="mech-art".equals(System.getProperty("tankPreview"));
-      if(frame==0 && mechArt){
+      boolean liveT6="t6-live".equals(System.getProperty("tankPreview"));
+      boolean liveT7="t7-live".equals(System.getProperty("tankPreview"));
+      if(frame==0 && liveT7){
+        T7Check.run();
+      }else if(frame==0 && liveT6){
+        T6Check.run();
+      }else if(frame==0 && mechArt){
         for(int id:new int[]{5,9,13}){
           var type=content.unit("starlight-astral-"+id);
           Unit u=show[id-1]=type.create(Team.sharded);
@@ -3596,7 +4434,37 @@ public class Preview extends mindustry.mod.Mod{
       Draw.color(.09f,.09f,.145f,1);Fill.rect(170,96,340,192);Draw.reset();
       Draw.sort(true);
       boolean recovery="recovery".equals(System.getProperty("tankPreview"));
-      if(frame>=3 && "polar".equals(System.getProperty("tankPreview"))){
+      if(liveT7){
+        T7Check.draw(frame);
+      }else if(liveT6){
+        T6Check.draw(frame);
+      }else if(frame>=3 && ("t6".equals(System.getProperty("tankPreview")) || "t6-fire".equals(System.getProperty("tankPreview")))){
+        T6Preview.draw(frame-3,"t6-fire".equals(System.getProperty("tankPreview")));
+      }else if(frame>=3 && "wormhole".equals(System.getProperty("tankPreview"))){
+        Draw.proj(120,368,208,117);
+        Draw.z(1);
+        var stone=Blocks.stone.variantRegions;
+        for(int tx=14;tx<43;tx++)for(int ty=45;ty<63;ty++)
+          Draw.rect(stone[(tx*71+ty*13+tx*ty)%stone.length],tx*8,ty*8,8,8);
+        var units=new mindustry.world.blocks.distribution.MassDriver.MassDriverBuild[5];
+        for(int i=0;i<5;i++){
+          var t=world.tile(new int[]{18,27,36,22,32}[i],new int[]{55,55,55,48,48}[i]);
+          if(frame==3)t.setBlock(content.block("starlight-wormhole"),Team.sharded);
+          units[i]=(mindustry.world.blocks.distribution.MassDriver.MassDriverBuild)t.build;
+        }
+        units[0].link=units[1].pos();
+        units[1].link=units[2].pos();
+        if(frame>=26 && (frame-26)%30==0)units[0].items.add(Items.copper,100);
+        if(frame>=26 && (frame-26)%30==0)units[2].items.clear();
+        for(var u:units){
+          u.power.status=u==units[3]?0:1;
+          for(int i=0;i<2;i++){u.updateConsumption();u.updateTile();}
+        }
+        for(var u:units){
+          Draw.z(30);u.draw();
+          try{u.getClass().getMethod("drawBand").invoke(u);}catch(Exception ex){throw new RuntimeException(ex);}
+        }
+      }else if(frame>=3 && "polar".equals(System.getProperty("tankPreview"))){
         Draw.proj(610,563,250,140.625f);
         if(frame==3){
           wingPilot=content.unit("starlight-astral-12").spawn(Team.sharded,650,632);
@@ -3623,6 +4491,27 @@ public class Preview extends mindustry.mod.Mod{
         type.drawEngines(wingPilot);type.drawOutline(wingPilot);type.drawWeaponOutlines(wingPilot);
         type.drawBody(wingPilot);type.drawCell(wingPilot);type.drawWeapons(wingPilot);Draw.reset();
         for(var shot:Groups.bullet.copy())if(shot.owner==wingPilot)shot.draw();
+      }else if(frame>=3 && "dusk-fire".equals(System.getProperty("tankPreview"))){
+        Draw.proj(646,597,128,72);
+        if(frame==3){
+          wingPilot=content.unit("starlight-astral-14").spawn(Team.sharded,684,629);
+          wingPilot.rotation=12;
+          wingPilot.elevation=1;
+        }
+        var prior=Time.getRuns();
+        double clock=Time.getInternalTime();
+        Time.setRuns(wingRuns);
+        try{
+          for(var shot:Groups.bullet.copy())if(shot.owner==wingPilot)shot.update();
+          Time.update();
+          wingPilot.aim(934,682);
+          wingPilot.controlWeapons(true,true);
+          for(var mount:wingPilot.mounts)mount.weapon.update(wingPilot,mount);
+          var type=wingPilot.type;
+          type.drawEngines(wingPilot);type.drawOutline(wingPilot);type.drawWeaponOutlines(wingPilot);
+          type.drawBody(wingPilot);type.drawCell(wingPilot);type.drawWeapons(wingPilot);Draw.reset();
+          for(var shot:Groups.bullet.copy())if(shot.owner==wingPilot)shot.draw();
+        }finally{Time.setRuns(prior);Time.setInternalTime(clock);}
       }else if(frame>=3 && "dusk".equals(System.getProperty("tankPreview"))){
         Draw.proj(0,0,142,79.875f);
         for(int id:new int[]{12,14}){
@@ -3730,6 +4619,27 @@ public class Preview extends mindustry.mod.Mod{
             live.time=age;
             live.draw();
           }
+        }
+      }else if(frame>=3 && "pulse".equals(System.getProperty("tankPreview"))){
+        Draw.proj(128,336,208,117);
+        Core.camera.position.set(232,394);
+        Core.camera.width=208;Core.camera.height=117;
+        mindustry.core.Renderer.laserOpacity=1;
+        var left=world.tile(19,50);
+        var right=world.tile(39,54);
+        var down=world.tile(33,44);
+        if(frame==3){
+          left.setBlock(content.block("starlight-flare-relay"),Team.sharded);
+          right.setBlock(left.block(),Team.sharded);
+          down.setBlock(content.block("starlight-star-power-node"),Team.sharded);
+          for(var dest:new Tile[]{right,down}){
+            if(!left.build.power.links.contains(dest.pos()))left.build.configured(null,dest.pos());
+          }
+        }
+        for(var site:new Tile[]{left,right,down}){
+          Draw.z(30);
+          Draw.rect(site.block().region,site.build.x,site.build.y);
+          site.build.draw();
         }
       }else if(frame>=3 && "power".equals(System.getProperty("tankPreview"))){
         Draw.proj(160,388,112,63);
@@ -4018,6 +4928,32 @@ public class Preview extends mindustry.mod.Mod{
           var block=fluid(kind);
           float size=block.size==1?11:14;
           Draw.rect(block.fullIcon,11+15*col++,15,size,size);
+        }
+      }else if(frame>=3 && "stack-belt".equals(System.getProperty("tankPreview"))){
+        Draw.proj(988,219,96,54);
+        var belt=content.block("starlight-gravity-stack-belt");
+        int[][] path={{125,32,0},{126,32,0},{127,32,0},{128,32,0},{129,32,3},{129,31,3},{129,30,3},
+          {129,29,0},{130,29,0},{131,29,0},{132,29,0},{133,29,0}};
+        if(frame==3){
+          for(var pt:path)logisticsSite(pt[0],pt[1],belt,pt[2]);
+          logisticsSite(124,32,Blocks.itemSource,0);
+          logisticsSite(134,29,Blocks.container,0);
+        }
+        var first=world.build(125,32);
+        var source=world.build(124,32);
+        for(int tick=0;tick<(frame==3?120:1);tick++){
+          for(int i=0;i<4 && first.acceptItem(source,Items.tungsten);i++)first.handleItem(source,Items.tungsten);
+          for(int i=path.length-1;i>=0;i--){
+            var pt=path[i];
+            world.build(pt[0],pt[1]).updateTile();
+          }
+          world.build(134,29).items.clear();
+        }
+        for(var pt:path){
+          var part=world.build(pt[0],pt[1]);
+          Draw.z(29);
+          part.drawCached();
+          part.draw();
         }
       }else if(frame>=3 && ("belt-turn".equals(System.getProperty("tankPreview")) || "armored-turn".equals(System.getProperty("tankPreview")))){
         Draw.proj(992,204,128,72);
@@ -4577,6 +5513,371 @@ public class Preview extends mindustry.mod.Mod{
           Draw.z(110);
           for(var shot:Groups.bullet.copy())if(shot.owner==gun)shot.draw();
         }finally{Time.setRuns(prior);Time.setInternalTime(clock);}
+      }else if(frame>=3 && "mat-saws".equals(System.getProperty("tankPreview"))){
+        Draw.proj(152,197,176,99);
+        var sawSite=world.tile(30,30);
+        var plots=new Tile[]{sawSite.nearby(-7,-3),sawSite.nearby(1,5),sawSite.nearby(8,-2)};
+        if(frame==3){
+          sawSite.setBlock(content.block("starlight-mat-harvester"),Team.sharded);
+          for(var target:plots)target.setBlock(content.block("starlight-cultivated-mat"),Team.sharded);
+        }
+        float oldSawDelta=Time.delta;
+        Time.delta=1f;
+        Draw.z(30);
+        for(var target:plots)if(target.build!=null)target.build.draw();
+        sawSite.build.power.status=1;
+        sawSite.build.update();
+        sawSite.build.draw();
+        Time.delta=oldSawDelta;
+      }else if(frame>=3 && "culture".equals(System.getProperty("tankPreview"))){
+        var bed=world.tile(30,30);
+        var crop=content.block("starlight-cultivated-mat");
+        Draw.proj(211.5f,217.5f,80f,45f);
+        Time.time=1000+(frame-3)*2;
+        Time.delta=1;
+        if(frame==3){
+          bed.setBlock(content.block("starlight-culture-bed"),Team.sharded);
+          bed.build.items.add(content.item("starlight-dormant-spore"),3);
+          bed.build.items.add(content.item("starlight-cosmic-dust"),12);
+          bed.build.liquids.add(Liquids.water,36);
+          for(int dx=2;dx<=4;dx++)for(int dy=-1;dy<=1;dy++){
+            if(dx!=3 || dy!=0)bed.nearby(dx,dy).setBlock(crop,Team.sharded);
+          }
+          bed.nearby(5,2).setBlock(crop,Team.sharded);
+        }
+        for(int i=0;i<2;i++){bed.build.power.status=1;bed.build.update();}
+        Draw.z(30);
+        for(int dx=-3;dx<=5;dx++)for(int dy=-2;dy<=2;dy++){
+          var t=bed.nearby(dx,dy);
+          if(t.block()==crop)t.build.draw();
+        }
+        Draw.z(31);
+        bed.build.draw();
+      }else if(frame>=3 && "myco-pair".equals(System.getProperty("tankPreview"))){
+        Draw.proj(226,224.25f,56,31.5f);
+        float savedDelta=Time.delta;
+        Time.delta=1f;
+        for(int i=0;i<2;i++){
+          var site=world.tile(30+6*i,30);
+          if(frame==3){
+            site.setBlock(content.block(i==0?"starlight-purge-mixer":"starlight-sap-extractor"),Team.sharded);
+            for(var c:site.block().consumers){
+              if(c instanceof mindustry.world.consumers.ConsumeItems in)
+                for(var req:in.items)site.build.items.add(req.item,req.amount*2);
+              if(c instanceof mindustry.world.consumers.ConsumeLiquid liq)
+                site.build.liquids.add(liq.liquid,liq.amount*240);
+            }
+          }
+          var part=site.build;
+          part.x=240+28*i;part.y=240;
+          for(int n=0;n<2;n++){part.power.status=1;part.update();}
+          Draw.z(30);part.draw();
+        }
+        Time.delta=savedDelta;
+      }else if(frame>=3 && "sap-press".equals(System.getProperty("tankPreview"))){
+        Draw.proj(216,226.5f,48,27);
+        var press=world.tile(30,30);
+        if(frame==3){
+          press.setBlock(content.block("starlight-sap-extractor"),Team.sharded);
+          press.build.items.add(content.item("starlight-fungal-mass"),6);
+        }
+        float beforeDelta=Time.delta;
+        Time.delta=1f;
+        for(int n=0;n<2;n++){press.build.power.status=1;press.build.update();}
+        Draw.z(30);press.build.draw();
+        Time.delta=beforeDelta;
+      }else if(frame>=3 && "spore-life".equals(System.getProperty("tankPreview"))){
+        Draw.proj(214,224.25f,56,31.5f);
+        float savedTime=Time.time,savedDelta=Time.delta;
+        Time.time=(frame-3)*2f; Time.delta=1;
+        for(int i=0;i<2;i++){
+          var loc=world.tile(30+i*6,30);
+          if(frame==3){
+            loc.setBlock(content.block("starlight-"+mycoLine[i]),Team.sharded);
+            for(var c:loc.block().consumers)if(c instanceof mindustry.world.consumers.ConsumeItems in)
+              for(var req:in.items)loc.build.items.add(req.item,req.amount);
+          }
+          var part=(mindustry.world.blocks.production.GenericCrafter.GenericCrafterBuild)loc.build;
+          if(i==1){
+            for(int tick=0;tick<2;tick++){part.power.status=1;part.update();}
+          }else{
+            part.progress=((frame-3)%60)/60f;part.warmup=1;
+          }
+          part.x=i==0?228:254;part.y=240;
+          Draw.z(30);part.draw();
+        }
+        Time.time=savedTime;Time.delta=savedDelta;
+      }else if(frame>=3 && "myco".equals(System.getProperty("tankPreview"))){
+        Draw.proj(100,100,164,92.25f);
+        for(int i=0;i<mycoLine.length;i++){
+          var loc=world.tile(22+i*6,28);
+          if(frame==3)loc.setBlock(content.block("starlight-"+mycoLine[i]),Team.sharded);
+          var part=loc.build;
+          part.x=i<6?117+i*26:120+(i-6)*31;
+          part.y=i<6?165:127;
+          if(part instanceof mindustry.world.blocks.production.GenericCrafter.GenericCrafterBuild maker){
+              maker.progress=((frame-3)%60)/60f;maker.warmup=1f;
+          }
+          if(i==8){
+              part.items.set(content.item("starlight-fungal-mass"),12);
+              part.liquids.set(Liquids.water,30);part.power.status=1;part.update();part.update();
+          }
+          if(i==9){part.health=500;part.drawCached();}
+          if(i==10){
+              part.liquids.set(content.liquid("starlight-purge-fluid"),20);
+              part.power.status=1;part.update();part.update();
+          }
+          Draw.z(30);part.draw();
+        }
+      }else if(frame>=3 && "miasma-art".equals(System.getProperty("tankPreview"))){
+        var gun=(mindustry.world.blocks.defense.turrets.PowerTurret)content.block("starlight-miasma");
+        var sap=content.liquid("starlight-eclipse-sap");
+        Draw.z(30);
+        if(frame<6){
+          // Inventory, dry, coolant only, full, mixed, and a rotated hot head.
+          Draw.proj(180,184,144,81);
+          Draw.rect(gun.fullIcon,204,244,32,32);
+          for(int i=1;i<=5;i++){
+            var t=world.tile(25+i%3*6,i<3?30:25);
+            if(frame==3){
+              t.setBlock(gun,Team.sharded);
+              if(i>=3)t.build.liquids.add(sap,gun.liquidCapacity);
+              if(i==2 || i==4)t.build.liquids.add(Liquids.water,120);
+            }
+            var mistHead=(mindustry.world.blocks.defense.turrets.Turret.TurretBuild)t.build;
+            mistHead.rotation=i==5?34:90;
+            mistHead.heat=i==5?1:0;
+            mistHead.draw();
+          }
+        }else{
+          var t=world.tile(30,30);
+          Draw.proj(220,208,128,72);
+          if(frame==6){
+            t.setBlock(gun,Team.sharded);
+            t.build.liquids.add(sap,180);
+          }
+          var mistHead=(mindustry.world.blocks.defense.turrets.Turret.TurretBuild)t.build;
+          mistHead.rotation=90f*(1f-arc.math.Interp.smooth.apply(arc.math.Mathf.clamp((frame-6)/30f)));
+          if(frame==40){
+            mistHead.useAmmo();
+            gun.shootType.create(mistHead,mistHead.team,mistHead.x+gun.shootY,mistHead.y,0f);
+          }
+          mistHead.heat=frame<40?0f:arc.math.Mathf.clamp(1f-(frame-40)/gun.cooldownTime);
+          mistHead.draw();
+          var cloud=Groups.bullet.find(b->b.owner==mistHead);
+          if(cloud!=null){
+            cloud.update();
+            if(cloud.isAdded()){Draw.z(110);cloud.type.draw(cloud);}
+          }
+        }
+      }else if(frame>=3 && "hypha-wall".equals(System.getProperty("tankPreview"))){
+        Draw.proj(180,180,128,72);
+        String[] layout={"#  ###########","             #","#######   #  #","#######  ### #","#######   #  #","          #  #","##############"};
+        var hypha=content.block("starlight-hypha-wall");
+        if(frame==3){
+          for(int row=0;row<layout.length;row++)for(int col=0;col<layout[row].length();col++){
+            if(layout[row].charAt(col)=='#')world.tile(24+col,30-row).setBlock(hypha,Team.sharded);
+          }
+          world.tile(27,27).build.damage(120f);
+        }
+        float originalTime=Time.time;
+        Time.time=frame*3f;
+        for(int row=0;row<layout.length;row++)for(int col=0;col<layout[row].length();col++){
+          var section=world.tile(24+col,30-row).build;
+          if(section!=null && section.block==hypha){
+            Draw.z(30);section.drawCached();section.draw();
+          }
+        }
+        Time.time=originalTime;
+      }else if(frame>=3 && "tungun".equals(System.getProperty("tankPreview"))){
+        drawTungstenGuns();
+      }else if(frame>=3 && ("miasma".equals(System.getProperty("tankPreview")) || "purge".equals(System.getProperty("tankPreview")))){
+        boolean purging="purge".equals(System.getProperty("tankPreview"));
+        var loc=world.tile(30,30);
+        var gun=(mindustry.world.blocks.defense.turrets.PowerTurret)content.block(purging?"starlight-purge-mist":"starlight-miasma");
+        int age=(frame-3)*2;
+        if(frame==3){
+          loc.setBlock(gun,Team.sharded);
+          if(purging){
+            String[] patch={"  ###     ##"," ######    #","########    ","#####  ##   "," ###    ### ","   ##    #  "};
+            for(int row=0;row<patch.length;row++)for(int col=0;col<patch[row].length();col++)
+              if(patch[row].charAt(col)=='#')world.tile(89+col,33-row).setBlock(content.block("starlight-blight-mat"),Team.crux);
+          }
+          loc.build.liquids.add(content.liquid(purging?"starlight-purge-fluid":"starlight-eclipse-sap"),120);
+        }
+        var miasma=(mindustry.world.blocks.defense.turrets.Turret.TurretBuild)loc.build;
+        miasma.rotation=0;
+        if(frame==3){
+          miasma.useAmmo();
+          gun.shootType.create(miasma,miasma.team,miasma.x+gun.shootY,miasma.y,0f);
+        }
+        var cloud=Groups.bullet.find(b->b.owner==miasma);
+        if(cloud!=null){
+          float mistDelta=Time.delta;
+          Time.delta=1f;
+          if(frame>3)for(int t=0;t<2 && cloud.isAdded();t++)cloud.update();
+          Time.delta=mistDelta;
+          mistX=cloud.x;
+        }
+        float eye=Math.max(miasma.x+52,mistX), width=(purging?260:208)+60*arc.math.Interp.smooth.apply(arc.math.Mathf.clamp((age-gun.shootType.lifetime+63)/130f));
+        Draw.proj(eye-width/2,miasma.y-width*9/32,width,width*9/16);
+        Draw.z(20);
+        Draw.color(arc.graphics.Color.lightGray,.09f);
+        Lines.stroke(.18f);
+        for(int i=-9;i<125;i+=2)Lines.line(miasma.x+8*i,miasma.y-90,miasma.x+8*i,miasma.y+90);
+        for(int i=-9;i<=9;i+=2)Lines.line(miasma.x-80,miasma.y+8*i,miasma.x+1100,miasma.y+8*i);
+        Draw.color(mindustry.graphics.Pal.accent,.38f);
+        Lines.stroke(.45f);
+        Lines.circle(miasma.x,miasma.y,gun.range);
+        Draw.reset();
+        if(purging)for(int x=89;x<=100;x++)for(int y=28;y<=33;y++){
+          var patch=world.build(x,y);
+          if(patch!=null){Draw.z(25);patch.draw();}
+        }
+        miasma.heat=arc.math.Mathf.clamp(1f-age/gun.cooldownTime);
+        Draw.z(30);miasma.draw();
+        Draw.z(110);
+        if(cloud!=null && cloud.isAdded())cloud.type.draw(cloud);
+        else{
+          var fx=gun.shootType.despawnEffect;
+          var tail=new mindustry.entities.Effect.EffectContainer();
+          tail.time=age-gun.shootType.lifetime;
+          tail.lifetime=fx.lifetime;
+          tail.x=mistX;tail.y=miasma.y;
+          if(tail.time>=0 && tail.time<=tail.lifetime)fx.render(tail);
+        }
+      }else if(frame>=3 && "water-grower".equals(System.getProperty("tankPreview"))){
+        Draw.proj(216,226.5f,48,27);
+        var tankSite=world.tile(30,30);
+        if(frame==3){
+          tankSite.setBlock(content.block("starlight-lumen-grower"),Team.sharded);
+          tankSite.build.items.add(content.item("starlight-cosmic-dust"),16);
+          tankSite.build.liquids.add(Liquids.water,20f);
+        }
+        float poolDelta=Time.delta,poolTime=Time.time;
+        Time.delta=1f;Time.time=(frame-3)*2f;
+        // Let two full batches finish. Then show a dry bed, refill it without
+        // power and restore supply. None of these changes should reseed it.
+        if(frame==134)tankSite.build.liquids.add(Liquids.water,15f);
+        if(frame==145)tankSite.build.items.add(content.item("starlight-cosmic-dust"),8);
+        for(int n=0;n<2;n++){
+          tankSite.build.power.status=frame>=132 && frame<145?0f:1f;
+          tankSite.build.update();
+        }
+        Draw.z(30);tankSite.build.draw();
+        Time.delta=poolDelta;Time.time=poolTime;
+      }else if(frame>=3 && "press-line".equals(System.getProperty("tankPreview"))){
+        Draw.proj(210,222,64,36);
+        float pressDelta=Time.delta,pressTime=Time.time;
+        Time.delta=1f;
+        Time.time=2f*(frame-3);
+        for(int i=0;i<2;i++){
+          var site=world.tile(30+i*5,30);
+          if(frame==3){
+            site.setBlock(content.block("starlight-"+tungstenLine[i*4]),Team.sharded);
+            for(var c:site.block().consumers){
+              if(c instanceof mindustry.world.consumers.ConsumeItems in)
+                for(var req:in.items)site.build.items.add(req.item,req.amount);
+              if(c instanceof mindustry.world.consumers.ConsumeLiquid liq)
+                site.build.liquids.add(liq.liquid,liq.amount*120);
+            }
+          }
+          var part=site.build;
+          for(int tick=0;tick<2;tick++){part.power.status=1;part.update();}
+          part.x=i==0?226:254;
+          part.y=239;
+          Draw.z(30);part.draw();
+        }
+        Time.delta=pressDelta;Time.time=pressTime;
+      }else if(frame>=3 && "factory-art".equals(System.getProperty("tankPreview"))){
+        Draw.proj(-4,-2.25f,200,112.5f);
+        String[][] rows={
+          {"pyrite-converter","tungsten-converter","slag-converter","flare-converter","dust-compressor","dust-separator","water-solidifier"},
+          {"star-refinery","star-smelter","gel-mixer","lumen-spinner","spore-inducer","tissue-recycler"},
+          {"large-lumen-refinery","stellar-forge","alloy-mill","slag-synthesizer","flare-synthesizer","lumen-grower"},
+          {"hypha-loom","tissue-vat","culture-bed","sap-extractor","purge-mixer","flare-alloy-synthesizer"}
+        };
+        Time.delta=1f;
+        Time.time=2f*(frame-4);
+        for(int row=0;row<rows.length;row++)for(int col=0;col<rows[row].length;col++){
+          String key=rows[row][col];
+          var block=content.block("starlight-"+key);
+          float px=row==0?19+25*col:16+32*col;
+          float py=new float[]{97,76,51,19}[row];
+          Draw.z(30);
+          if(frame==3){
+            if(!block.fullIcon.found())throw new AssertionError(key);
+            Draw.rect(block.fullIcon,px,py);
+            continue;
+          }
+          var site=world.tile(18+col*8,38+row*8);
+          if(frame==4)site.setBlock(block,Team.sharded);
+          var part=site.build;
+          if(part!=null){
+            // Step internal mechanisms and supplies. Keep the planting bed
+            // on preview progress so it doesn't place a crop in the test world.
+            if(key.equals("culture-bed")){
+              var bed=(mindustry.world.blocks.production.GenericCrafter.GenericCrafterBuild)part;
+              bed.progress=((frame-4)%60)/60f;
+              bed.warmup=1f;
+            }else if(block.size>1){
+              for(var c:block.consumers){
+                if(c instanceof mindustry.world.consumers.ConsumeItems in)
+                  for(var req:in.items)part.items.set(req.item,req.amount);
+                if(c instanceof mindustry.world.consumers.ConsumeLiquid liq)
+                  part.liquids.set(liq.liquid,block.liquidCapacity);
+              }
+              for(int tick=0;tick<2;tick++){
+                if(part.power!=null)part.power.status=1;
+                part.update();
+              }
+            }
+            part.x=px;part.y=py;
+            Draw.z(30);
+            part.draw();
+          }else Draw.rect(block.region,px,py);
+        }
+      }else if(frame>=3 && "collectors".equals(System.getProperty("tankPreview"))){
+        Draw.proj(216,224.25f,56,31.5f);
+        Time.delta=1;
+        for(int i=0;i<2;i++){
+          var tile=world.tile(30+5*i,30);
+          if(frame==3)tile.setBlock(content.block(i==0?"starlight-dust-harvester":"starlight-stardust-collector"),Team.sharded);
+          var rig=(mindustry.world.blocks.production.GenericCrafter.GenericCrafterBuild)tile.build;
+          rig.x=230+28*i;
+          rig.y=240;
+          rig.power.status=1;
+          rig.items.clear();
+          if(frame==3)rig.warmup=1;
+          else for(int tick=0;tick<2;tick++)rig.update();
+          Draw.z(30);
+          rig.draw();
+        }
+      }else if(frame>=3 && "sealed-line".equals(System.getProperty("tankPreview"))){
+        Draw.proj(210,215,88,49.5f);
+        String[] sealedLine={"dust-compressor","gel-mixer","alloy-mill","stardust-collector"};
+        for(int i=0;i<sealedLine.length;i++){
+          var site=world.tile(30+i*5,30);
+          if(frame==3){
+            site.setBlock(content.block("starlight-"+sealedLine[i]),Team.sharded);
+          }
+          var lineMachine=(mindustry.world.blocks.production.GenericCrafter.GenericCrafterBuild)site.build;
+          lineMachine.progress=((frame-3)%60)/60f;lineMachine.warmup=1f;
+          lineMachine.x=new float[]{222,240,262,284}[i];
+          lineMachine.y=240;
+          Draw.z(30);lineMachine.draw();
+        }
+      }else if(frame>=3 && "tungsten-line".equals(System.getProperty("tankPreview"))){
+        Draw.proj(208,208,114,64.125f);
+        for(int i=0;i<tungstenLine.length;i++){
+          var site=world.tile(30+i*5,30);
+          if(frame==3)site.setBlock(content.block("starlight-"+tungstenLine[i]),Team.sharded);
+          var lineMachine=(mindustry.world.blocks.production.GenericCrafter.GenericCrafterBuild)site.build;
+          lineMachine.progress=((frame-3)%60)/60f;lineMachine.warmup=1f;
+          lineMachine.x=i<3?220+18*i:278+26*(i-3);
+          lineMachine.y=240;
+          Draw.z(30);lineMachine.draw();
+        }
       }else if(frame>=3 && "ore-synth".equals(System.getProperty("tankPreview"))){
         Draw.proj(228,226.5f,48,27);
         for(int i=0;i<2;i++){
@@ -4586,12 +5887,37 @@ public class Preview extends mindustry.mod.Mod{
           machine.progress=((frame-3)%60)/60f;machine.warmup=Math.min(1f,machine.progress*120f*.019f);
           Draw.z(30);machine.draw();
         }
+      }else if(frame>=3 && "turret-art".equals(System.getProperty("tankPreview"))){
+        var sorted=orderedGuns();
+        Draw.z(30);
+        if(frame<5){
+          Draw.proj(0,0,1152,648);
+          for(int i=0;i<sorted.size;i++){
+            var gun=sorted.get(i);
+            float x=72+192*(i%6), y=570-157*(i/6);
+            float w=frame==3?112:gun.size*19f;
+            Draw.rect(gun.fullIcon,x,y,w,w);
+            Draw.rect(gun.fullIcon,x+84,y,40,40);
+            mindustry.ui.Fonts.def.draw(gun.localizedName,x,y-63,mindustry.graphics.Pal.accent,1f,false,arc.util.Align.center);
+          }
+        }else{
+          Draw.proj(70,85,496,279);
+          for(int i=0;i<sorted.size;i++){
+            var gun=sorted.get(i);
+            var t=world.tile(17+9*(i%6),39-7*(i/6));
+            if(frame==5)t.setBlock(gun,Team.sharded);
+            var head=(mindustry.world.blocks.defense.turrets.BaseTurret.BaseTurretBuild)t.build;
+            head.rotation=90-(frame-5)*28;
+            if(head instanceof mindustry.world.blocks.defense.turrets.Turret.TurretBuild hot)hot.heat=frame==5?0:.8f;
+            Draw.z(30);head.draw();
+          }
+        }
       }else if(frame>=3 && "progression".equals(System.getProperty("tankPreview"))){
         Draw.proj(0,0,1152,648);
         var sorted=orderedGuns();
         for(int i=0;i<sorted.size;i++){
           var gun=sorted.get(i);
-          float x=116+230*(i%5), y=577-158*(i/5);
+          float x=96+192*(i%6), y=577-158*(i/6);
           Draw.rect(gun.fullIcon,x,y,98,98);
           mindustry.ui.Fonts.def.draw(String.format(java.util.Locale.ROOT,"%02d   %s",i+1,gun.localizedName),x,y-66,
               mindustry.graphics.Pal.accent,1f,false,arc.util.Align.center);
@@ -4607,6 +5933,30 @@ public class Preview extends mindustry.mod.Mod{
           Draw.z(30);
           gun.draw();
         }
+      }else if(frame>=3 && "meltwave".equals(System.getProperty("tankPreview"))){
+        var gun=content.block("starlight-meltwave");
+        var site=world.tile(126,115);
+        if(frame==3)site.setBlock(gun,Team.sharded);
+        var mount=(mindustry.world.blocks.defense.turrets.Turret.TurretBuild)site.build;
+        float mx=mount.x,my=mount.y;
+        Draw.proj(mx-54,my-22.5f,80,45);
+        Draw.rect(Core.atlas.find(gun.name+"-base"),mx-28,my);
+        Draw.rect(gun.region,mx-28,my);
+        if(frame==3){
+          mount.rotation=45;
+          mount.reloadCounter=6;
+          mount.liquids.add(content.liquid("starlight-lumina"),16);
+          var dummy=UnitTypes.dagger.spawn(Team.crux,mx+65,my+65);
+          dummy.health=dummy.maxHealth=10000;
+          mount.target=dummy;
+          state.teams.updateTeamStats();Groups.unit.updatePhysics();
+        }
+        Time.time=frame-3;
+        Time.delta=1f;
+        mount.power.status=1;
+        mount.update();
+        Draw.z(40);mount.draw();
+        if(frame==32)check(mount.totalShots>0,"meltwave preview fire");
       }else if(frame>=3 && "arsenal".equals(System.getProperty("tankPreview"))){
         Draw.proj(0,0,320,180);
         for(int i=0;i<guns.length;i++){

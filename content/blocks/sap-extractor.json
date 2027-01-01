@@ -1,0 +1,26 @@
+{
+  "type": "starlight.world.blocks.MycoCrafter",
+  "category": "crafting",
+  "size": 3,
+  "health": 1280,
+  "requirements": [
+    "nova-slag/80",
+    "tungsten/60",
+    "graphite/60",
+    "silicon/95"
+  ],
+  "craftTime": 120,
+  "craftEffect": "none",
+  "itemCapacity": 40,
+  "consumes": {
+    "power": 2.5,
+    "items": [
+      "fungal-mass/3"
+    ]
+  },
+  "liquidCapacity": 48,
+  "outputLiquid": {
+    "liquid": "eclipse-sap",
+    "amount": 0.1
+  }
+}

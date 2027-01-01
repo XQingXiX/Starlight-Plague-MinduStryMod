@@ -1,5 +1,6 @@
 package starlight.world.blocks;
 
+import arc.Core;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
@@ -12,19 +13,25 @@ import mindustry.world.blocks.production.GenericCrafter;
 
 /** Collection effects use normalized craft progress, including partial power and overdrive. */
 public class ParticleCrafter extends GenericCrafter{
-    private static final Color chamber = Color.valueOf("292a36"), ash = Color.valueOf("babcc3"), blue = Color.valueOf("419dff"),
-        ice = Color.valueOf("b6f7ff");
-    private static final Color steel = Color.valueOf("777d90"), rim = Color.valueOf("b1b7c9"),
-        shadow = Color.valueOf("191b27"), signal = Color.valueOf("73d6ef");
+    private static final Color ash = Color.valueOf("babcc3");
     private final boolean crystal;
-    private transient TextureRegion lowerHousing;
+    private static final Color frost = Color.valueOf("bdfaff");
+    private static final Color lumen = Color.valueOf("56cee9");
+    private static final String[] corners = {"nw", "ne", "se", "sw"};
+    private transient TextureRegion bed, cap, gem, light;
+    private final TextureRegion[] slides = new TextureRegion[4];
 
     @Override
     public void load(){
         super.load();
         if(crystal){
-            int height = region.height * 18 / 64;
-            lowerHousing = new TextureRegion(region, 0, region.height - height, region.width, height);
+            bed = Core.atlas.find(name + "-bed");
+            cap = Core.atlas.find(name + "-cap");
+            light = Core.atlas.find(name + "-light");
+            for(int i = 0; i < slides.length; i++){
+                slides[i] = Core.atlas.find(name + "-" + corners[i]);
+            }
+            gem = Core.atlas.find(name + "-gem");
         }
     }
 
@@ -51,12 +58,17 @@ public class ParticleCrafter extends GenericCrafter{
 
         @Override
         public void draw(){
+            if(crystal){
+                condense(progress());
+                Draw.reset();
+                drawTeamTop();
+                return;
+            }
             super.draw();
-            if(!crystal && warmup <= 0.001f) return;
+            if(warmup <= 0.001f) return;
             float z = Draw.z();
             Draw.z(Layer.blockOver);
-            if(crystal) condense(progress());
-            else collect(progress());
+            collect(progress());
             Draw.reset();
             Draw.z(z);
         }
@@ -94,62 +106,50 @@ public class ParticleCrafter extends GenericCrafter{
         }
 
         private void condense(float p){
-            // Keep the static emblem hidden even when the machine stops between batches.
-            Draw.color(chamber);
-            Fill.circle(x, y, 3.2f);
-            if(p > 0f) drawLift(p);
-            if(warmup <= .001f) return;
-
-            for(int i = 0; i < 12; i++){
-                float t = (p - i * .031f) / .30f;
-                if(t <= 0f || t >= 1f) continue;
-                float a = i * 137.5f + 94f * ease(t);
-                float r = (17f + i%4) * (1f - ease(t));
-                float px = x + Angles.trnsx(a, r), py = y + Angles.trnsy(a, r);
-                float fade = ease(t / .25f) * ease((1f - t) / .32f);
-                float size = (.58f + .11f*(i%3)) * (.45f + .55f*fade);
-                Draw.color(blue);
-                Draw.alpha(warmup * fade);
-                Fill.square(px, py, size, a);
-                Draw.color(ice);
-                Draw.alpha(warmup * fade);
-                Fill.square(px, py, size*.53f, a);
+            // All four slides share the canvas pivot. The cover hides their outer ends.
+            float clamp = ease(p / .31f) - ease((p - .43f) / .3f);
+            float grow = ease((p - .12f) / .57f);
+            float drop = ease((p - .81f) / .19f);
+            float power = warmup * (.26f + .74f * (ease(p / .32f) - ease((p - .73f) / .22f)));
+            Draw.rect(bed, x, y);
+            for(int i = 0; i < slides.length; i++){
+                int sx = i == 0 || i == 3 ? -1 : 1, sy = i < 2 ? 1 : -1;
+                float offset = .5f - 1.25f * clamp;
+                Draw.rect(slides[i], x + sx * offset, y + sy * offset);
             }
-        }
-
-        private void drawLift(float p){
-            // The platform comes up empty and pauses before carrying the crystal down.
-            float rise = ease((p - .43f) / .18f);
-            float fall = Mathf.clamp((p - .55f) / .15f);
-            float travel = ease((p - .77f) / .23f);
-            float compression = .24f * Mathf.sinDeg(180f * Mathf.clamp((p - .70f) / .07f));
-            float deck = y - 4.6f + 2.45f * rise - compression - 4.45f * travel;
-            if(deck > y - 4.5f){
-                Draw.color(shadow);
-                Fill.rect(x, deck - .42f, 6.6f, 1.35f);
-                Draw.color(steel);
-                Fill.rect(x, deck - .42f, 6f, .86f);
-                Draw.color(rim);
-                Fill.rect(x, deck - .12f, 5.8f, .25f);
-                for(int side = -1; side <= 1; side += 2){
-                    Fill.rect(x + side * 2.87f, deck + .24f, .48f, .94f);
+            if(warmup > .001f){
+                // Inward streams converge on the seed before the slides retract.
+                float flux = warmup * clamp;
+                float stroke = Lines.getStroke();
+                Draw.color(lumen, flux * .75f);
+                Lines.stroke(.32f);
+                for(int i = 0; i < 4; i++){
+                    float a = 45f + 90f * i;
+                    Lines.lineAngle(x, y, a, 4.55f - clamp * 1.7f);
                 }
-                Draw.color(signal, ice, ease((p - .67f) / .04f));
-                Fill.rect(x, deck - .52f, 2.1f, .32f);
+                Lines.stroke(stroke);
+                // Particles taper away at both ends, including the craft loop boundary.
+                for(int i = 0; i < 12; i++){
+                    float t = (p * 2f + i / 12f) % 1f;
+                    float a = 90f * (i % 4) + (i / 4 - 1) * 12f + 30f * t;
+                    float r = 8.5f - 7.8f * t;
+                    float f = Mathf.sin(t * Mathf.pi);
+                    Draw.color(i % 3 == 0 ? frost : lumen, power * f);
+                    Fill.square(x + Angles.trnsx(a, r), y + Angles.trnsy(a, r), .38f * f, 45f);
+                }
+                Draw.reset();
             }
-
-            float growth = ease((p - .13f) / .40f);
-            float size = growth * (8.4f - 2.8f * ease(fall) - 2.4f * travel);
-            // The lowest opaque pixel of the item sits about a third of its width below center.
-            float center = Mathf.lerp(y + 2.05f * growth, deck + .31f * size, fall * fall);
-            if(size > .01f){
-                Draw.color();
-                Draw.alpha(ease(growth * 3f) * (1f - ease((travel - .35f) / .65f)));
-                Draw.rect(outputItem.item.fullIcon, x, center, size, size);
+            if(grow > 0f && drop < 1f){
+                // Settle into the well after the crystal has reached its full height.
+                float size = 6f * grow * (1f - drop);
+                float flash = warmup * (ease((p - .64f) / .1f) - ease((p - .74f) / .09f));
+                Draw.mixcol(Color.white, .68f * flash);
+                Draw.rect(gem, x, y - 1.85f * drop, size, size);
+                Draw.mixcol();
             }
-            // Redraw the lip in front so the lift disappears inside the machine.
-            Draw.color();
-            Draw.rect(lowerHousing, x, y - 5.75f, 16f, 4.5f);
+            Draw.rect(cap, x, y);
+            Draw.alpha(power);
+            Draw.rect(light, x, y);
         }
     }
 }

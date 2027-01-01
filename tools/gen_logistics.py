@@ -1,17 +1,18 @@
 """One tile per logistics block. Keep the central sorter window transparent."""
 from gen_block_sprites import save, box, poly, turn, repeat, PYRITE_GOLD, PYRITE_LIGHT
+import gen_belts as belt
 
 
-for name, color, lamp in [('traction-', PYRITE_GOLD, PYRITE_LIGHT),('gravity-', '66caff','ffda73')]:
+for name, color, lamp in [('traction-', PYRITE_GOLD, PYRITE_LIGHT),('gravity-', belt.GRAVITY_TIP,belt.GRAVITY_GLOW)]:
     fast = name == 'gravity-'
-    D,S,M,L = ('392956','574078','7956a9','b495ed') if fast else ('494b56','5b5d6b','6e7080','999caa')
+    D,S,M,L = (belt.GRAVITY_TRACK,belt.GRAVITY_STEP,belt.GRAVITY_PLATE,belt.GRAVITY_EDGE) if fast else ('494b56','5b5d6b','6e7080','999caa')
     def draw(part, art):
         save(name+part,16,art,32)
 
     base = box(M,-16,-16,32,32)
     ports = repeat(box(D,-8,-16,16,5))
     tabs = repeat(box(color,-4,-14,8,2)+box(lamp,-2,-14,4,2))
-    bolt = box(D,-5,-5,10,10,3)+box(color,-4,-4,8,8,2)+box(lamp,-2,-2,4,4,1)
+    bolt = box(D,-5,-5,10,10,3)+box(belt.GRAVITY_HOT if fast else color,-4,-4,8,8,2)+box(lamp,-2,-2,4,4,1)
     corner = poly(L,-16,-11,-11,-16,-8,-16,-8,-11,-11,-8,-16,-8)
     cross = base+ports+repeat(corner)+box(S,-9,-9,18,18,4)
     cross += poly(L,-8,-5,-5,-8,5,-8,8,-5,8,5,5,8,-8,-5)
@@ -29,7 +30,7 @@ for name, color, lamp in [('traction-', PYRITE_GOLD, PYRITE_LIGHT),('gravity-', 
     side = poly(M,-16,-16,16,-16,16,-8,8,-8,8,-5,5,-8,-5,-8,-8,-5,-8,-8,-16,-8)
     body = repeat(side)+ports+poly(L,-12,-8,-8,-12,8,-12,12,-8,12,8,8,12,5,8,8,5,8,-5,5,-8,-5,-8,-8,-5,-12,-8)
     inverse = ''.join(turn(poly(c,-4,-12,4,-12,1,-8,-1,-8),90*i)
-                      for i,c in enumerate([lamp,lamp,'d99845','d99845'] if fast else ['ffd17b','ffd17b','d78469','d78469']))
+                      for i,c in enumerate([lamp,lamp,belt.GRAVITY_HOT,belt.GRAVITY_HOT] if fast else ['ffd17b','ffd17b','d78469','d78469']))
     for inv in (False,True):
         frame = body+tabs+(inverse if inv else '')
         draw('inverted-sorter' if inv else 'sorter',frame)
@@ -37,7 +38,8 @@ for name, color, lamp in [('traction-', PYRITE_GOLD, PYRITE_LIGHT),('gravity-', 
 
     if fast:
         # Match the belt deck at each port and leave the native 10px filter window clear.
-        ink,deck,steel,edge,blue,ice='292538 403954 716994 b4a4db 5383da 8be6ff'.split()
+        ink,deck,steel,edge=belt.GRAVITY_INK,D,M,L
+        blue,ice=belt.GRAVITY_VEIN,color
         face=box(deck,-16,-16,32,32)+box(ink,-13,-13,26,26,6)
         intake=box(ink,-6,-16,12,8)+box(S,-5,-16,10,6)
         intake+=poly(blue,-5,-15,0,-12,5,-15,5,-11,0,-8,-5,-11)
@@ -47,10 +49,10 @@ for name, color, lamp in [('traction-', PYRITE_GOLD, PYRITE_LIGHT),('gravity-', 
         jaw+=poly(M,-16,-16,-6,-16,-6,-13,-13,-6,-16,-6)
         jaw+=poly(L,-16,-16,-6,-16,-6,-14,-12,-14,-14,-12,-14,-6,-16,-6)
         jaw+=poly(D,-14,-9,-9,-14,-7,-12,-12,-7)
-        jaw+=poly('d58447',-12,-8,-8,-12,-6,-10,-10,-6)
+        jaw+=poly(belt.GRAVITY_HOT,-12,-8,-8,-12,-6,-10,-10,-6)
         jaw+=poly(lamp,-12,-9,-9,-12,-7,-10,-10,-7)
         face+=repeat(jaw)
         face+=box(steel,-8,-8,16,16,5)
         face+=poly(edge,-8,-3,-3,-8,3,-8,8,-3,8,0,3,-5,-3,-5,-8,0)
-        face+=box('221d36',-6,-6,12,12,4)+box('453865',-4,-4,8,8,2)
+        face+=box(ink,-6,-6,12,12,4)+box(D,-4,-4,8,8,2)
         draw('unloader',face)

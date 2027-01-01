@@ -163,7 +163,7 @@ public class StarlightBullets{
 
     private static LaserBulletType railBeam(float power){
         return new LaserBulletType(power){{
-            length = 80f * mindustry.Vars.tilesize;
+            length = 75f * mindustry.Vars.tilesize;
             width = 13f;
             lifetime = 18f;
             sideLength = 0f;

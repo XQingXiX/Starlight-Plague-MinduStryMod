@@ -12,6 +12,8 @@ import mindustry.gen.Call;
 import mindustry.gen.Groups;
 import mindustry.gen.Sounds;
 import mindustry.graphics.Layer;
+import mindustry.world.Block;
+import mindustry.world.Tile;
 import mindustry.world.blocks.power.ConsumeGenerator;
 import mindustry.world.draw.*;
 import mindustry.type.Item;
@@ -50,29 +52,73 @@ public class CoronaGenerator extends ConsumeGenerator{
             new DrawRegion("-inner", -1.8f), glow);
     }
 
+    @Override public void init(){
+        super.init();
+        // Damage is resolved only by the server. Clients need the current growth phase too.
+        if(!Vars.headless) Vars.netClient.addPacketHandler(name + "-rupture", data -> {
+            if(!Vars.net.client() || !Vars.state.isGame()) return;
+            int sep = data.indexOf(':');
+            if(sep > 0 && Vars.world.build(arc.util.Strings.parseInt(data.substring(0, sep))) instanceof CoronaBuild gen
+                && gen.block == this){
+                gen.runaway = arc.util.Strings.parseFloat(data.substring(sep + 1));
+                gen.rupture();
+            }
+        });
+    }
+
+    @Override public boolean canBreak(Tile tile){
+        return !(tile.build instanceof CoronaBuild gen && gen.ruptured) && super.canBreak(tile);
+    }
+
     public class CoronaBuild extends ConsumeGeneratorBuild{
         private float runaway;
 
-        @Override public byte version(){ return 2; }
+        private boolean ruptured;
+
+        private void rupture(){
+            ruptured = true;
+            productionEfficiency = 0f;
+            noSleep();
+        }
+
+        @Override public float handleDamage(float amount){
+            if(ruptured) return 0f;
+            float hit = super.handleDamage(amount);
+            if(hit < health || hit <= 0f) return hit;
+            rupture();
+            if(Vars.net.server()) Call.clientPacketReliable(name + "-rupture", pos() + ":" + runaway);
+            // Keep the building alive for the existing animation. detonate() calls kill() directly.
+            return health - 1f;
+        }
+
+        @Override public void heal(float amount){ if(!ruptured) super.heal(amount); }
+        @Override public void heal(){ if(!ruptured) super.heal(); }
+        @Override public boolean canPickup(){ return !ruptured && super.canPickup(); }
+        @Override public boolean canBeReplaced(Block other){ return !ruptured && super.canBeReplaced(other); }
+
+        @Override public byte version(){ return 3; }
 
         @Override public void write(Writes write){
             super.write(write);
             write.f(runaway);
+            write.bool(ruptured);
         }
 
         @Override public void read(Reads read, byte revision){
             super.read(read, revision);
             runaway = revision >= 2 ? read.f() : 0f;
+            ruptured = revision >= 3 && read.bool();
+            if(ruptured) productionEfficiency = 0f;
         }
 
         @Override public boolean shouldConsume(){
-            return runaway < growthTicks && super.shouldConsume();
+            return !ruptured && runaway < growthTicks && super.shouldConsume();
         }
 
         @Override public void draw(){
             super.draw();
-            if(generateTime <= 0f) return;
-            float cycle = 1f - generateTime;
+            if(!ruptured && generateTime <= 0f) return;
+            float cycle = generateTime > 0f ? 1f - generateTime : .5f;
             float growth = Mathf.clamp(runaway / growthTicks);
             // Crossfade the normal reaction and giant over the final half-second of cooling.
             float mix = arc.math.Interp.smooth.apply(Mathf.clamp(growth * 10f));
@@ -87,6 +133,10 @@ public class CoronaGenerator extends ConsumeGenerator{
         }
 
         @Override public void updateTile(){
+            if(ruptured && runaway < growthTicks){
+                runaway = Math.min(growthTicks, runaway + Time.delta);
+                return;
+            }
             if(items.has(remnant) && timer(timerDump, dumpTime)) dump(remnant);
             if(runaway >= growthTicks){
                 productionEfficiency = 0f;

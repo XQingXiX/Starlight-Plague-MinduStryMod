@@ -6,3 +6,6 @@ __pycache__/
 .idea/
 .vscode/
 .DS_Store
+
+/AGENTS.md
+/交接文档.md

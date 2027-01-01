@@ -70,7 +70,7 @@ public class FlareSynthesizer extends GenericCrafter{
             float heat = phase(.34f,.47f)-phase(.64f,.78f);
             float melt = phase(.42f,.56f), pool = melt-phase(.57f,.74f);
             float head = 5.75f*phase(.52f,.61f), tail = 5.75f*phase(.69f,.76f);
-            float fill = phase(.57f,.74f), cool = phase(.74f,.89f), exit = phase(.91f,1f);
+            float fill = phase(.57f,.74f), cool = phase(.71f,.80f), exit = phase(.81f,.995f);
 
             // The feed port drops a sample of each solid into the crucible.
             if(melt<1f){
@@ -104,7 +104,7 @@ public class FlareSynthesizer extends GenericCrafter{
                     Fill.circle(x,y+side*head,tip*.55f);
                 }
                 if(fill>0f){
-                    // Spread from the inner lip to the far wall, then lower both castings.
+                    // Spread from the inner lip to the far wall, then eject both castings.
                     float h = 3.5f*phase(.57f,.66f), w = 8f*fill;
                     float cy = y+side*(4f+h/2f);
                     // The pool recedes as the blue and gold grain solidifies.
@@ -112,9 +112,18 @@ public class FlareSynthesizer extends GenericCrafter{
                     Fill.rect(x,cy,w,h);
                     Draw.color(hot,.85f*(1f-cool));
                     Fill.rect(x,cy+h*.31f,w,h*.18f);
-                    if(cool>0f){
-                        Draw.color(Color.white,cool*(1f-exit));
-                        Draw.rect(ingot,x,cy,w,h,side==1?0f:180f);
+                    if(cool>0f && exit<1f){
+                        // Slide each ingot under its outer housing. Rotating the lower
+                        // casting also rotates the clipped leading edge toward its port.
+                        float lip=10.5f, inner=Mathf.lerp(4f,lip,exit);
+                        float visible=Math.min(h,lip-inner);
+                        if(visible>0f){
+                            var slice=Tmp.tr1;
+                            slice.set(ingot);
+                            slice.v=Mathf.lerp(ingot.v2,ingot.v,visible/h);
+                            Draw.color(Color.white,cool);
+                            Draw.rect(slice,x,y+side*(inner+visible*.5f),w,visible,side==1?0f:180f);
+                        }
                     }
                     glow(x,cy,6f,fill*(1f-cool)*.65f);
                 }

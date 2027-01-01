@@ -1,0 +1,16 @@
+{
+  "type": "starlight.world.blocks.MatHarvester",
+  "category": "production",
+  "size": 3,
+  "health": 1280,
+  "requirements": [
+    "nova-slag/85",
+    "silicon/110",
+    "tungsten/90",
+    "lumen-fiber/35"
+  ],
+  "consumes": {
+    "power": 6.0
+  },
+  "itemCapacity": 36
+}

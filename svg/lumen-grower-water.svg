@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="-24 -24 48 48" shape-rendering="crispEdges">
+<g opacity="0.29"><polygon fill="#207ec1" points="-7 -16 7 -16 16 -7 16 7 7 16 -7 16 -16 7 -16 -7"/>
+</g>
+<g opacity="0.55"><polygon fill="#16466b" points="-7 -16 7 -16 6 -14 -6 -14"/>
+<polygon fill="#195281" points="7 -16 16 -7 14 -6 6 -14"/>
+<polygon fill="#278ac2" points="16 -7 16 7 14 6 14 -6"/>
+<polygon fill="#52bace" points="16 7 7 16 6 14 14 6"/>
+<polygon fill="#73e0ef" points="7 16 -7 16 -6 14 6 14"/>
+<polygon fill="#549cd1" points="-7 16 -16 7 -14 6 -6 14"/>
+<polygon fill="#2a78a3" points="-16 7 -16 -7 -14 -6 -14 6"/>
+<polygon fill="#1b486f" points="-16 -7 -7 -16 -6 -14 -14 -6"/>
+</g>
+<g opacity="0.24"><polygon fill="#8ae4ff" points="-16 -3 -3 -16 5 -16 -16 5"/>
+</g>
+<g opacity="0.24"><polygon fill="#ccfbff" points="-15 7 7 -15 8 -14 -14 8"/>
+</g>
+<g opacity="0.18"><polygon fill="#a1e9ff" points="-5 16 16 -5 16 -2 -2 16"/>
+</g>
+<g opacity="0.62"><polygon fill="#a7efff" points="-14 6 -6 14 1 14 -5 13 -11 7"/>
+</g>
+<g opacity="0.66"><polygon fill="#adeaff" points="14 -5 14 3 13 1 13 -5 10 -8"/>
+</g>
+<g opacity="0.76"><polygon fill="#e0ffff" points="-13 -5 -8 -10 -9 -7 -11 -5"/>
+</g>
+<g opacity="0.55"><polygon fill="#d7fbff" points="5 11 8 11 8 11 8 12 8 12 5 12 5 12 5 11"/>
+<polygon fill="#c3ffff" points="-4 -14 1 -14 1 -14 1 -13 1 -13 -4 -13 -4 -13 -4 -14"/>
+</g>
+</svg>

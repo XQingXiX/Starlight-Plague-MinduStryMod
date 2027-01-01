@@ -6,7 +6,8 @@
   "requirements": [
     "pyrite/90",
     "silicon/60",
-    "stardust/80"
+    "stardust/80",
+    "nova-slag/60"
   ],
   "consumes": {
     "power": 2,

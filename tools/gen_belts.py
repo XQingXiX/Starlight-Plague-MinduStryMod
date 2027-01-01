@@ -4,9 +4,17 @@ from gen_block_sprites import save, poly, box, turn
 
 frames=16
 
+# Blighted metal and bioluminescent inlays, shared with the gravity fittings.
+GRAVITY_INK, GRAVITY_TRACK, GRAVITY_STEP = '211c35 38314e 50425f'.split()
+GRAVITY_PLATE, GRAVITY_EDGE, GRAVITY_LIP = '716180 9992aa c7d4db'.split()
+GRAVITY_VEIN, GRAVITY_TIP = '397988 79e1d6'.split()
+GRAVITY_HOT, GRAVITY_GLOW = 'f57258 ffbd7c'.split()
+
 def deck(fast,shape,frame,armored=False):
     if fast:
-        ink,track,step,steel,edge,shade,light,lamp='292538 403954 554e70 716994 b4a4db 5383da 8be6ff ffe39a'.split()
+        ink,track,step = GRAVITY_INK,GRAVITY_TRACK,GRAVITY_STEP
+        steel,edge = GRAVITY_PLATE,GRAVITY_EDGE
+        shade,light,lamp = GRAVITY_VEIN,GRAVITY_TIP,GRAVITY_GLOW
     else:
         ink,track,step,steel,edge,shade,light,lamp='30303c 464858 5b6070 798092 b6bfca c28a48 ffce70 fff0aa'.split()
     def surface(c,*xy):
@@ -49,7 +57,7 @@ def deck(fast,shape,frame,armored=False):
             art+=surface(edge,pos-12,-4,pos-9,-4,pos-6,0,pos-9,4,pos-12,4,pos-9,0)
     def guard(side):
         # Interlocking ice-steel plates follow the same arc as the moving bed.
-        plate,lip,shadow=('a8a7d6','d7e2ff','63568a') if fast else ('a1b4c5','d9edfa','5d6c80')
+        plate,lip,shadow=(GRAVITY_EDGE,GRAVITY_LIP,GRAVITY_STEP) if fast else ('a1b4c5','d9edfa','5d6c80')
         def facet(color,*pts):
             return surface(color,*(v*side if i%2 else v for i,v in enumerate(pts)))
         a=band(ink,-16,side*8,32,side*8)
@@ -62,8 +70,8 @@ def deck(fast,shape,frame,armored=False):
             a+=facet(lip,x-7,15,x-4,10,x+3,10,x+4,12,x-3,12)
             a+=facet(shadow,x+1,10,x+4,10,x+7,15,x+4,15)
         a+=facet(ink,-6,9,-3,7,3,7,6,9,3,14,-3,14)
-        a+=facet(shade,-4,9,-2,8,2,8,4,9,2,12,-2,12)
-        return a+band(light,-2,side*8,4,side*2)
+        a+=facet(GRAVITY_HOT if fast else shade,-4,9,-2,8,2,8,4,9,2,12,-2,12)
+        return a+band(lamp if fast else light,-2,side*8,4,side*2)
     def rail(side):
         if armored:return guard(side)
         a=band(ink,-16,side*11,32,side*5)
@@ -71,7 +79,7 @@ def deck(fast,shape,frame,armored=False):
         a+=band(edge,-16,side*14,32,side)
         if shape!=1 or side>0:
             a+=surface(ink,-7,side*11,7,side*11,4,side*16,-4,side*16)
-            a+=band(shade,-4,side*12,8,side*3)+band(lamp,-3,side*13,6,side*2)
+            a+=band(GRAVITY_HOT if fast else shade,-4,side*12,8,side*3)+band(lamp,-3,side*13,6,side*2)
         return a
     if shape<2 or shape>4:
         return art+rail(-1)+rail(1)

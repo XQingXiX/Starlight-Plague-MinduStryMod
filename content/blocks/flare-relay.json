@@ -1,0 +1,17 @@
+{
+  "type": "starlight.world.blocks.PulseNode",
+  "pulse": true,
+  "size": 3,
+  "health": 1200,
+  "category": "power",
+  "requirements": [
+    "tungsten/100",
+    "silicon/120",
+    "stardust/80",
+    "flare-alloy/50"
+  ],
+  "laserRange": 200,
+  "maxNodes": 4,
+  "laserColor1": "b6f6ff",
+  "laserColor2": "ffdb88"
+}

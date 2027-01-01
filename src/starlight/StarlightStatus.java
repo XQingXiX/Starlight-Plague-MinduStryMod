@@ -8,7 +8,7 @@ import mindustry.type.StatusEffect;
 public class StarlightStatus{
     public static final Color MARK_COLOR = Color.valueOf("8fe8ff");
     /** 星蚀: marks an enemy, slowing it and dealing armor-piercing damage over time. Marked enemies explode on death. */
-    public static StatusEffect mark, pollution, armorBreak;
+    public static StatusEffect mark, pollution, armorBreak, erosion, gelBound;
 
     public static void load(){
         new StatusEffect("rime-slow"){{ speedMultiplier = .80f; color = Color.valueOf("84ebff"); }};
@@ -30,7 +30,7 @@ public class StarlightStatus{
         // Temporary contamination on a normal chassis must not stack with factory variant stats.
         pollution = new StatusEffect("pollution"){
             {
-                color = Color.valueOf("a06890");
+                color = Color.valueOf("9992aa");
                 effect = Fx.none;
                 show = true;
             }
@@ -55,5 +55,24 @@ public class StarlightStatus{
                 unit.armorOverride = unit.armorOverride < 0 ? reduced : Math.min(reduced,unit.armorOverride);
             }
         };
+        erosion = new StatusEffect("erosion"){
+            {
+                color = Color.valueOf("c78cd4");
+                damage = 300f/60f;
+                effect = Fx.hitSquaresColor;
+                effectChance = .06f;
+                show = true;
+            }
+            @Override public void onRemoved(mindustry.gen.Unit unit){
+                // StatusComp decrements time and expires the entry before its last update.
+                if(unit.getDuration(this)==0f && !unit.dead)unit.damageContinuousPierce(damage);
+            }
+        };
+        gelBound = new StatusEffect("gel-bound"){{
+            color = Color.valueOf("69efce");
+            speedMultiplier = .4f;
+            effect = Fx.none;
+            show = true;
+        }};
     }
 }

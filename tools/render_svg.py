@@ -33,8 +33,8 @@ def render_one(path: Path, out: Path, size):
     w, h = size
     # Integrate subpixel coverage before the game rotates the individual layers.
     name = path.stem
-    smooth = (name in BLOCKS or name.startswith(BLOCK_LAYERS)
-              or name.startswith(("astral-cliff", "bullet-core", "pilot-", "astral-", "ore-solid-water", "ore-mortarian-tungsten", "ore-nova-slag", "ore-stellar-flare-ore", "blight-factory-", "blight-node")) or name in {"flare-alloy", "nova-slag", "stellar-flare-ore", "stardust", "staralloy", "stellar-remnant", "solid-water"})
+    smooth = (name == "icon" or name in BLOCKS or name.startswith(BLOCK_LAYERS)
+              or name.startswith(("core-spore", "core-tumor", "core-pith", "astral-cliff", "bullet-core", "pilot-", "astral-", "ore-solid-water", "ore-mortarian-tungsten", "ore-nova-slag", "ore-stellar-flare-ore", "blight-factory-", "blight-node")) or name in {"eclipse-sap", "purge-fluid", "rime-slow", "dust-slow", "mortarian", "dormant-spore", "fungal-mass", "living-hypha", "lumen-fiber", "lumen-gel", "flare-alloy", "nova-slag", "stellar-flare-ore", "stardust", "staralloy", "stellar-remnant", "solid-water"})
     scale = 8 if smooth else 1
     tw, th = w * scale, h * scale
     with tempfile.TemporaryDirectory() as td:
@@ -61,10 +61,16 @@ def render_one(path: Path, out: Path, size):
 
 def main():
     only = sys.argv[1:] if len(sys.argv) > 1 else None
+    # Aseprite owns these layers. Some SVG generators still emit the earlier
+    # versions alongside material sprites that are used by the new machines.
+    factory_layers = set((ROOT / "art/factories/outputs.txt").read_text().splitlines())
+    for key in factory_layers:
+        if not (SPRITES / f"{key}.png").is_file():
+            raise FileNotFoundError(f"Missing {key}.png, see art/factories/README.md")
     count = 0
     for svg_path in sorted(SVG.glob("*.svg")):
         name = svg_path.stem
-        if only and name not in only:
+        if name in factory_layers or (only and name not in only):
             continue
         size = svg_size(svg_path)
         if name.startswith(('astral-prop-', 'astral-colossal-tree')) or re.fullmatch(r'(?:astral-(?:hollow|fork|crooked|giant)-tree(?:-shadow)?|(?:astral-(sand|water|shoal|bloom-shoal|deep-sea|bloom-deep-sea|grass|slate|cliff-?|tainted-sand|bloom-water|spore-moss|vein-slate|cyst-crag-?|reef-crag-?)|ore-(?:pyrite|graphite|solid-water|mortarian-tungsten|nova-slag|stellar-flare-ore))[0-9]+)', name):

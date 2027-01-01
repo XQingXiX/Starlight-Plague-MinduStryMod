@@ -1,0 +1,10 @@
+{
+  "type": "starlight.world.blocks.HyphaWall",
+  "category": "defense",
+  "size": 1,
+  "health": 1150,
+  "requirements": [
+    "nova-slag/6",
+    "living-hypha/5"
+  ]
+}

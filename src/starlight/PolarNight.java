@@ -8,7 +8,9 @@ import arc.graphics.g2d.Draw;
 import arc.math.Angles;
 import arc.math.Mathf;
 import arc.util.Time;
+import mindustry.Vars;
 import mindustry.content.Fx;
+import mindustry.entities.Damage;
 import mindustry.entities.bullet.BasicBulletType;
 import mindustry.entities.bullet.LaserBulletType;
 import mindustry.entities.units.WeaponMount;
@@ -47,7 +49,15 @@ final class PolarNight{
         gun.heatColor=gold;
         gun.shootSound=Sounds.shootLancer;
         gun.predictTarget=false;
-        var beam=new LaserBulletType(damage);
+        var beam=new LaserBulletType(damage){
+            @Override public void init(Bullet b){
+                // Use the game's first hit distance, not a cap on the number of targets.
+                float first=Damage.findPierceLength(b,1,laserAbsorb,length);
+                float reach=Math.min(length,first+2f*Vars.tilesize);
+                float actual=Damage.collideLaser(b,reach,largeHit,laserAbsorb,pierceCap);
+                laserEffect.at(b.x,b.y,b.rotation(),actual*.75f);
+            }
+        };
         beam.length=tiles*8f;
         beam.width=12;
         beam.sideLength=12;
@@ -108,10 +118,10 @@ final class PolarNight{
                 bolt.height=13f;
                 bolt.homingPower=.08f;
                 bolt.homingRange=88f;
-                bolt.trailLength=11;
-                bolt.trailWidth=1.55f;
+                // A continuous trail at this flight speed looks like another pair of lasers.
+                bolt.trailLength=0;
                 bolt.frontColor=Color.valueOf("fff6cf");
-                bolt.hitColor=bolt.backColor=bolt.trailColor=gold;
+                bolt.hitColor=bolt.backColor=gold;
                 bolt.shootEffect=Fx.shootSmallColor;
                 bolt.hitEffect=bolt.despawnEffect=Fx.hitBulletColor;
                 bullet=bolt;
@@ -134,6 +144,12 @@ final class PolarNight{
             }
             bullet.status=StarlightStatus.mark;
             bullet.statusDuration=174f;
+        }
+
+        @Override public void load(){
+            super.load();
+            // The main barrel already has a muzzle flash. Skip the rectangular heat overlay.
+            if(x==0f)heatRegion=arc.Core.atlas.find("clear");
         }
 
         @Override protected float bulletRotation(Unit unit,WeaponMount mount,float x,float y){
@@ -162,16 +178,17 @@ final class PolarNight{
             try{
                 // Pulse advances along the two cheeks, in the moving gun's local frame.
                 if(q>0f){
-                    for(int i=0;i<6;i++){
-                        float t=Mathf.clamp(q*8f-i);
-                        if(t<=0) continue;
-                        float back=13f-i*2.2f;
-                        Draw.color(blue,gold,q);
-                        Draw.alpha(t);
-                        Lines.stroke(1.15f*t);
+                    // Only illuminate the moving pulse, never the whole length of the gun.
+                    for(int i=0;i<3;i++){
+                        float f=q*1.5f-i/3f;
+                        if(f<0f) continue;
+                        f%=1f;
+                        float back=13f*(1f-f), glow=Mathf.sin(f*Mathf.pi);
+                        Draw.color(blue,gold,f);
+                        Draw.alpha(.72f*glow);
                         for(int side:Mathf.signs){
                             float off=side*(1.6f+back*.14f);
-                            Lines.lineAngle(mx-dx*back-dy*off,my-dy*back+dx*off,a,1.7f*t);
+                            Fill.circle(mx-dx*back-dy*off,my-dy*back+dx*off,.65f*glow);
                         }
                     }
                     for(int i=0;i<10;i++){

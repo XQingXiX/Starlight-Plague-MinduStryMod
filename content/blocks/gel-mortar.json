@@ -1,0 +1,38 @@
+{
+  "type": "starlight.world.blocks.CenteredItemTurret",
+  "category": "turret",
+  "size": 3,
+  "health": 1360,
+  "requirements": [
+    "tungsten/110",
+    "silicon/120",
+    "graphite/90",
+    "lumen-gel/50"
+  ],
+  "range": 264,
+  "reload": 150,
+  "targetAir": false,
+  "targetGround": true,
+  "targetBlocks": true,
+  "predictTarget": true,
+  "rotateSpeed": 5,
+  "shootCone": 4,
+  "shootY": 9,
+  "shootSound": "shootArtillerySap",
+  "shootSoundVolume": 0.65,
+  "recoil": 1.65,
+  "recoilTime": 18,
+  "cooldownTime": 30,
+  "outlineIcon": false,
+  "outlineRadius": 0,
+  "consumeAmmoOnce": true,
+  "heatColor": "64eac9",
+  "maxAmmo": 36,
+  "ammoPerShot": 3,
+  "ammoTypes": {
+    "lumen-gel": {
+      "type": "starlight.world.blocks.GelShell",
+      "ammoMultiplier": 1
+    }
+  }
+}

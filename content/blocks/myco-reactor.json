@@ -1,0 +1,26 @@
+{
+  "type": "starlight.world.blocks.MycoReactor",
+  "category": "power",
+  "size": 4,
+  "health": 2150,
+  "requirements": [
+    "nova-slag/180",
+    "silicon/160",
+    "tungsten/120",
+    "living-hypha/75",
+    "staralloy/60"
+  ],
+  "consumesPower": true,
+  "powerProduction": 40,
+  "itemDuration": 120,
+  "itemCapacity": 40,
+  "liquidCapacity": 48,
+  "consumes": {
+    "items": [
+      "fungal-mass/6"
+    ],
+    "liquid": "water/0.1",
+    "power": 4
+  },
+  "generateEffect": "none"
+}

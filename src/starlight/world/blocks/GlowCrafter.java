@@ -11,6 +11,7 @@ import mindustry.world.draw.DrawMulti;
 public class GlowCrafter extends GenericCrafter{
     public GlowCrafter(String name){
         super(name);
+        if(name.endsWith("large-lumen-refinery")) buildType = RefineryBuild::new;
 
         DrawGlowRegion glow = new DrawGlowRegion("-glow");
         glow.color = Color.valueOf("8fe8ff");
@@ -19,5 +20,14 @@ public class GlowCrafter extends GenericCrafter{
         glow.glowScale = 14f;
 
         drawer = new DrawMulti(new DrawDefault(), new DrawRegion("-rotor", name.endsWith("refinery") ? -1.2f : 1.65f), glow);
+    }
+
+    public class RefineryBuild extends GenericCrafterBuild{
+        @Override
+        public float getProgressIncrease(float baseTime){
+            // Finish on tick 60 even when the last fraction of a 20-water input rounds down.
+            float step = super.getProgressIncrease(baseTime);
+            return step > 0f && Math.abs(1f - (progress + step)) < .00001f ? 1f - progress : step;
+        }
     }
 }

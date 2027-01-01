@@ -269,7 +269,7 @@ public class GeminiTurret extends BaseTurret{
         }
 
         private void fireLaser(float ax, float ay){
-            // Trace under the left rail, retaining point-blank hits and the 80-tile reach.
+            // Trace under the left rail, retaining point-blank hits and the 75-tile reach.
             float bx = x + Angles.trnsx(rotation, 0f, lateral);
             float by = y + Angles.trnsy(rotation, 0f, lateral);
             float aim = Angles.angle(bx, by, ax, ay);

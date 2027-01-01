@@ -2,13 +2,14 @@
 from gen_block_sprites import SVG, save, poly, box, ring
 import re
 
-# Only the neutral metal ramps change. Team cells, exhaust and weapon heat
-# are still the original layers and never go through the palette swap.
+# Cool the metal and shift copper inlays toward coral. Keep blue and gold
+# markings, team cells, exhaust, and the separate weapon heat layers intact.
 tones = {
-    '252633':'19132a','373744':'201932','565666':'231a35',
-    '444451':'36213f','5a5966':'492c53','484854':'392348','505263':'392348',
-    '636370':'573561','686d81':'573561','868693':'764574','898fa3':'764574',
-    'ababb6':'a06890','aeb9c9':'a06890','d8e2e9':'d89bb9'
+    '252633':'18152b','373744':'211c35','565666':'241e38',
+    '444451':'312a43','5a5966':'413654','484854':'38314e','505263':'38314e',
+    '636370':'50425f','686d81':'50425f','868693':'716180','898fa3':'716180',
+    'ababb6':'9992aa','aeb9c9':'9992aa','d8e2e9':'c7d4db',
+    'c56342':'ae5055','bd624b':'ab5057','ff9e54':'fa8862','ff945b':'f67f61'
 }
 pattern=r'astral-(?:\d+(?:-base|-leg|-shoulder|-pd|-gold|-blue)?|gun-\d+(?:-armor|-deck|-fin)?|mech-pd|pd)'
 for src in SVG.glob('astral-*.svg'):
@@ -18,8 +19,8 @@ for src in SVG.glob('astral-*.svg'):
     for a,b in tones.items(): art=art.replace('#'+a,'#'+b)
     (SVG/(src.stem+'-blighted.svg')).write_text(art)
 
-K,D,M,L='201932 402344 733e6a aa5a83'.split()
-B,C,H='23415c 218998 40e5df'.split()
+K,D,M,L='211c35 39304c 685575 94839d'.split()
+B,C,H='303e59 397988 79e1d6'.split()
 # A layered, split socket with uneven cyan thorns, tipped toward local -Y.
 for i,(a,b,c) in enumerate([(16,9,12),(11,15,8),(14,6,16)]):
     art=poly(K,-10,-3,-6,-9,1,-8,8,-6,10,2,5,8,-4,9,-9,5)
@@ -30,8 +31,8 @@ for i,(a,b,c) in enumerate([(16,9,12),(11,15,8),(14,6,16)]):
         blade+=poly(C,-w,-3,1-w,-8,3,-l,1,-6,w-1,-3)
         blade+=poly(H,1-w,-7,3,-l,-1,-6)
         art+=f'<g transform="rotate({angle+i*11})">{blade}</g>'
-    art+=ring(K,7)+ring('9e3c53',6)+ring('ea6440',4)
-    art+=box('ff914e',-9,3,2,2)+box('ffbc60',6,-7,2,2)
+    art+=ring(K,7)+ring('a2465e',6)+ring('e66059',4)
+    art+=box('fb8261',-9,3,2,2)+box('ffaf72',6,-7,2,2)
     save('astral-cyst-'+str(i),16,art,64)
     if i==0:
         heart=(SVG/'blight-mat-heart.svg').read_text().splitlines()[1:-1]
@@ -61,5 +62,5 @@ for i,(tip,lean,side) in enumerate([(-16,-4,-8),(-12,6,-10),(-15,2,-5)]):
     art+=poly(K,0,4,4,-4,11,side,6,2)
     art+=poly(C,1,3,4,-3,11,side,5,1)
     art+=poly(H,3,0,5,-3,11,side)
-    art+=box('ff8a4b',-2,2,2,2)
+    art+=box('f77b59',-2,2,2,2)
     save('astral-barbs-'+str(i),16,art,64)

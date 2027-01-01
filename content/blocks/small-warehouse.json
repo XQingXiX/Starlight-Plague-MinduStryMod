@@ -1,0 +1,14 @@
+{
+  "type": "StorageBlock",
+  "size": 2,
+  "health": 400,
+  "category": "effect",
+  "itemCapacity": 1000,
+  "coreMerge": true,
+  "buildTime": 360,
+  "requirements": [
+    "pyrite/50",
+    "graphite/30",
+    "tungsten/40"
+  ]
+}

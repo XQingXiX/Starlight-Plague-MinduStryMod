@@ -1,0 +1,28 @@
+{
+  "type": "starlight.world.blocks.MycoCrafter",
+  "category": "crafting",
+  "size": 3,
+  "health": 1280,
+  "requirements": [
+    "nova-slag/65",
+    "silicon/80",
+    "tungsten/70",
+    "lumen-gel/40"
+  ],
+  "craftTime": 120,
+  "craftEffect": "none",
+  "itemCapacity": 40,
+  "consumes": {
+    "power": 3.0,
+    "items": [
+      "dormant-spore/2",
+      "lumen-gel/1"
+    ],
+    "liquid": "lumina/0.05"
+  },
+  "liquidCapacity": 48,
+  "outputLiquid": {
+    "liquid": "purge-fluid",
+    "amount": 0.1
+  }
+}

@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-16 -16 32 32" shape-rendering="crispEdges">
-<polygon fill="#201932" points="-7 4 -6 -4 -3 -8 6 -12 3 -6 7 -3 6 4 0 8"/>
-<polygon fill="#733e6a" points="-6 3 -4 -4 1 -5 6 1 3 5 -1 6"/>
-<polygon fill="#aa5a83" points="-5 3 -4 -4 0 -5 -2 0 1 3"/>
-<polygon fill="#23415c" points="-4 1 -2 -7 6 -12 3 -6 2 -2"/>
-<polygon fill="#218998" points="-3 0 -2 -7 6 -12 2 -6 1 -3"/>
-<polygon fill="#40e5df" points="-2 -5 6 -12 0 -6 -2 -2"/>
-<polygon fill="#201932" points="0 4 4 -4 11 -10 6 2"/>
-<polygon fill="#218998" points="1 3 4 -3 11 -10 5 1"/>
-<polygon fill="#40e5df" points="3 0 5 -3 11 -10"/>
-<polygon fill="#ff8a4b" points="-2 2 0 2 0 2 0 4 0 4 -2 4 -2 4 -2 2"/>
+<polygon fill="#211c35" points="-7 4 -6 -4 -3 -8 6 -12 3 -6 7 -3 6 4 0 8"/>
+<polygon fill="#685575" points="-6 3 -4 -4 1 -5 6 1 3 5 -1 6"/>
+<polygon fill="#94839d" points="-5 3 -4 -4 0 -5 -2 0 1 3"/>
+<polygon fill="#303e59" points="-4 1 -2 -7 6 -12 3 -6 2 -2"/>
+<polygon fill="#397988" points="-3 0 -2 -7 6 -12 2 -6 1 -3"/>
+<polygon fill="#79e1d6" points="-2 -5 6 -12 0 -6 -2 -2"/>
+<polygon fill="#211c35" points="0 4 4 -4 11 -10 6 2"/>
+<polygon fill="#397988" points="1 3 4 -3 11 -10 5 1"/>
+<polygon fill="#79e1d6" points="3 0 5 -3 11 -10"/>
+<polygon fill="#f77b59" points="-2 2 0 2 0 2 0 4 0 4 -2 4 -2 4 -2 2"/>
 </svg>

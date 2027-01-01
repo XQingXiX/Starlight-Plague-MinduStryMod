@@ -1,0 +1,27 @@
+{
+  "type": "starlight.world.blocks.TungstenCrafter",
+  "category": "crafting",
+  "size": 2,
+  "health": 640,
+  "requirements": [
+    "tungsten/35",
+    "silicon/40",
+    "solid-water/50",
+    "pyrite/55"
+  ],
+  "consumes": {
+    "power": 1.5,
+    "items": [
+      "solid-water/3",
+      "silicon/2"
+    ],
+    "liquid": "lumina/0.05"
+  },
+  "craftTime": 120,
+  "outputItem": "lumen-gel/4",
+  "itemCapacity": 40,
+  "craftEffect": "none",
+  "ambientSound": "loopMachine2",
+  "ambientSoundVolume": 0.035,
+  "liquidCapacity": 24
+}

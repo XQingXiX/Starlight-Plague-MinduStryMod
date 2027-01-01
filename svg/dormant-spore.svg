@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-8 -8 16 16" shape-rendering="crispEdges">
+<polygon fill="#231f35" points="-3 -7 3 -7 7 -3 7 3 3 7 -3 7 -7 3 -7 -3"/>
+<polygon fill="#704670" points="-3 -6 3 -6 6 -3 6 3 3 6 -3 6 -6 3 -6 -3"/>
+<polygon fill="#a66088" points="-6 -2 -2 -6 2 -6 -2 -2 -4 3 -6 1"/>
+<polygon fill="#52dbd8" points="-2 -3 1 -4 0 -1 4 0 5 3 1 1 -2 2"/>
+<polygon fill="#ffe18b" points="-1.5 -2.5 -0.5 -2.5 0.5 -1.5 0.5 -0.5 -0.5 0.5 -1.5 0.5 -2.5 -0.5 -2.5 -1.5"/>
+</svg>

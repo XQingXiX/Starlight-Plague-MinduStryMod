@@ -8,6 +8,7 @@ import arc.math.Mathf;
 import mindustry.entities.Effect;
 import mindustry.entities.bullet.BasicBulletType;
 import mindustry.Vars;
+import mindustry.gen.Sounds;
 import mindustry.graphics.Drawf;
 import mindustry.type.Weapon;
 
@@ -26,9 +27,9 @@ final class RailEffects{
             default -> throw new IllegalArgumentException("Unknown rail model " + model);
         };
         String prefix = "starlight-rail-" + tier + "-";
-        gun.shootSound = Vars.tree.loadSound(prefix + "shot");
+        gun.shootSound = tier == 1 ? Sounds.shootDuo : Vars.tree.loadSound(prefix + "shot");
         shell.hitSound = Vars.tree.loadSound(prefix + "hit");
-        if(tier >= 3) gun.chargeSound = Vars.tree.loadSound(prefix + "charge");
+        gun.chargeSound = Sounds.none;
         gun.soundPitchMin = .97f;
         gun.soundPitchMax = 1.035f;
         gun.shootSoundVolume = switch(tier){

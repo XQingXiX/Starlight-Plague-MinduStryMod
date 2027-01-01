@@ -3,7 +3,7 @@
   "size": 2,
   "health": 520,
   "category": "crafting",
-  "requirements": ["pyrite/60", "graphite/30", "solid-water/20"],
+  "requirements": ["pyrite/60", "graphite/30", "cosmic-dust/20"],
   "consumes": {"items": ["cosmic-dust/2"], "power": 0.5},
   "results": ["stardust/1", "silicon/4"],
   "craftTime": 60,

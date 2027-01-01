@@ -1,14 +1,17 @@
 package starlight;
 
 import arc.Core;
+import starlight.world.blocks.CultivatedMat;
 import arc.Events;
 import mindustry.game.EventType;
+import mindustry.game.Team;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
 import arc.graphics.Color;
 import arc.graphics.g2d.TextureRegion;
 import arc.math.Mathf;
 import arc.math.geom.Geometry;
+import arc.struct.Seq;
 import arc.util.Time;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
@@ -25,52 +28,140 @@ import static mindustry.Vars.*;
 public class BlightMat extends Block{
     private final TextureRegion[] edges = new TextureRegion[8], buds = new TextureRegion[12];
     private final TextureRegion[] scales = new TextureRegion[6];
-    private TextureRegion heart, fold;
+    private TextureRegion heart, fold, cultivatedHeart;
 
     private final BlightColony colony;
-    private static final Color root = Color.valueOf("573561"), vein = Color.valueOf("40e5df");
+    static final Color root = Color.valueOf("50425f");
+    private static final String sealPacket="starlight-purge-seal";
+    private static final Color dormant=Color.valueOf("537f81");
+    private static final Color vein = Color.valueOf("79e1d6");
+
+    // One bucket per simulation tick. Every edge gets its actual elapsed time.
+    private static final int phases=12, fullMask=0x1ff;
+    private final Seq<Seq<MatBuild>> rim=new Seq<>();
+    private final Seq<MatBuild> dirty=new Seq<>();
+    private long tick;
+    private float fraction;
+    private int patches;
 
     public BlightMat(){
         super("blight-mat");
         health = 180;
+        suppressable = true;
         envEnabled = mindustry.world.meta.Env.any;
         placeableLiquid = true;
-        update = destructible = true;
+        // Destructible buildings keep their tile, health and index without Groups.build updates.
+        update = false;
+        destructible = true;
         solid = rebuildable = hasShadow = drawTeamOverlay = false;
         buildVisibility = BuildVisibility.hidden;
         buildType = MatBuild::new;
         colony = new BlightColony(this);
-        // Pre-change fires for each occupied tile, including the corners of large nests.
-        Events.on(EventType.TilePreChangeEvent.class, e -> {
-            if(colony.tissue(e.tile.block())) wakeAround(e.tile);
+        for(int i=0;i<phases;i++)rim.add(new Seq<MatBuild>(false,16));
+        Events.on(EventType.ResetEvent.class,e->clearRim());
+        Events.on(EventType.WorldLoadEvent.class,e->{
+            clearRim();
+            // Tile events are suppressed while the world is being generated or restored.
+            for(Tile tile:world.tiles)if(tile.build instanceof MatBuild patch){
+                if(tile.block()==this)patches++;
+                patch.mask=-1;
+                if(!net.client())refresh(patch);
+            }
         });
-        Events.on(EventType.BuildTeamChangeEvent.class, e -> {
-            if(colony.tissue(e.build.block)) e.build.tile.getLinkedTiles(this::wakeAround);
+        Events.on(EventType.TilePreChangeEvent.class,e->{
+            if(e.tile.block()==this)patches--;
+            if(membrane(e.tile.block()))invalidateAround(e.tile);
         });
+        Events.on(EventType.TileChangeEvent.class,e->{
+            if(e.tile.block()==this)patches++;
+            if(membrane(e.tile.block()))invalidateFootprint(e.tile);
+        });
+        Events.on(EventType.BuildTeamChangeEvent.class,e->{
+            if(membrane(e.build.block))invalidateFootprint(e.build.tile);
+        });
+        Events.run(EventType.Trigger.afterGameUpdate,this::advanceRim);
     }
 
-    private void wakeAround(Tile changed){
-        for(var dir : Geometry.d8){
-            Tile neighbor = changed.nearby(dir);
-            if(neighbor != null && neighbor.build instanceof MatBuild patch) patch.enclosed = false;
+    private boolean membrane(Block block){
+        return block instanceof CultivatedMat || colony.tissue(block);
+    }
+
+    private void clearRim(){
+        for(var bucket:rim){
+            for(var patch:bucket)patch.index=-1;
+            bucket.clear();
+        }
+        for(var patch:dirty)patch.queued=false;
+        dirty.clear();
+        patches=0;
+        fraction=0;
+        tick=0;
+    }
+
+    private void invalidateFootprint(Tile tile){
+        if(tile.block().size==1)invalidateAround(tile);
+        else tile.getLinkedTiles(this::invalidateAround);
+    }
+
+    private void invalidateAround(Tile tile){
+        if(tile.build instanceof MatBuild patch)patch.invalidate();
+        for(var dir:Geometry.d8){
+            Tile other=tile.nearby(dir);
+            if(other!=null && other.build instanceof MatBuild patch)patch.invalidate();
         }
     }
 
-    private boolean surrounded(Tile center){
-        for(var dir : Geometry.d8){
-            Tile next = center.nearby(dir);
-            if(next == null || !colony.tissue(next.block()) || next.team() != center.team()) return false;
+    private void refresh(MatBuild patch){
+        patch.queued=false;
+        boolean active=!patch.sealed && patch.tile!=null && !patch.isPayload() && patch.isValid() && patch.links()!=fullMask;
+        if(active && patch.index<0){
+            patch.phase=(budHash(patch.tile)>>>1)%phases;
+            var bucket=rim.get(patch.phase);
+            patch.index=bucket.size;
+            patch.last=tick;
+            bucket.add(patch);
+        }else if(!active && patch.index>=0){
+            var bucket=rim.get(patch.phase);
+            bucket.remove(patch.index);
+            if(patch.index<bucket.size)bucket.get(patch.index).index=patch.index;
+            patch.index=-1;
+            patch.elapsed=0;
         }
-        return true;
     }
 
-    // A planet restriction applies only to the initial wild patch, never to spread.
+    private void advanceRim(){
+        if(net.client() || state.isEditor() || !state.isGame() || state.isPaused())return;
+        boolean wildPaused=campaignBlocked();
+        fraction+=Time.delta;
+        while(fraction>=1f){
+            fraction-=1f;
+            // Defer membership changes until between batches. Growth can replace an
+            // entire 3x3 area while we are still iterating the current bucket.
+            for(int i=0;i<dirty.size;i++)refresh(dirty.get(i));
+            dirty.clear();
+            var bucket=rim.get((int)(++tick%phases));
+            for(int i=0;i<bucket.size;i++){
+                var patch=bucket.get(i);
+                float delta=tick-patch.last;
+                patch.last=tick;
+                if(wildPaused && !(patch.block instanceof CultivatedMat))continue;
+                if(patch.isValid() && (patch.enabled || !patch.block.noUpdateDisabled))patch.advance(delta);
+            }
+        }
+    }
+
+    // Leave saved buildings intact. Custom maps can still use hand-placed colonies.
+    static boolean campaignBlocked(){
+        var sector=state.rules.sector;
+        return sector!=null && sector.planet==Planets.serpulo;
+    }
+
     void seedWave(){
         var rules = state.rules;
         if(net.client() || !rules.waves || rules.editor || rules.pvp || rules.tags.containsKey(name)) return;
         var planet = rules.sector == null ? rules.planet : rules.sector.planet;
         if(planet == null || planet == Planets.serpulo || spawner.getSpawns().isEmpty()) return;
-        if(Groups.build.contains(b -> colony.tissue(b.block))){
+        if(patches>0 || Groups.build.contains(b -> colony.tissue(b.block))){
             rules.tags.put(name,"present");
             return;
         }
@@ -101,6 +192,7 @@ public class BlightMat extends Block{
         fold = Core.atlas.find(name + "-fold");
         for(int i=0;i<buds.length;i++) buds[i] = Core.atlas.find(name+"-bud-"+i);
         heart = Core.atlas.find(name + "-heart");
+        cultivatedHeart=Core.atlas.find("starlight-cultivated-mat-heart");
     }
 
     private int connections(Tile tile){
@@ -109,7 +201,7 @@ public class BlightMat extends Block{
         int mask = 0;
         for(int i=0;i<8;i++){
             Tile next = tile.nearby(Geometry.d8[i]);
-            if(next != null && next.team() == tile.team() && colony.tissue(next.block())) mask |= 1 << i;
+            if(next != null && next.team() == tile.team() && membrane(next.block())) mask |= 1 << i;
         }
         mask |= (mask & 1) << 8;
         return mask;
@@ -124,13 +216,15 @@ public class BlightMat extends Block{
 
     // The same tissue owns each join regardless of what grows on top of it.
     void drawTissue(Tile tile, float x, float y, boolean branches, boolean nucleus){
-        int mask = connections(tile);
+        int mask = tile.build instanceof MatBuild patch ? patch.links() : connections(tile);
         float z = Draw.z();
         float phase = Time.time*.065f + tile.x*.72f + tile.y*.43f;
         float pulse = Mathf.sin(phase), swell = Mathf.sin(phase+1.7f);
+        if(nucleus && tile.build instanceof MatBuild patch && patch.sealed)pulse=swell=0f;
         float angle = ((tile.x*31 + tile.y*17) & 3)*90f;
+        boolean farmed=tile.block() instanceof CultivatedMat;
         if(mask == 0 && nucleus){
-            Draw.rect(region, x, y, 7.85f+.44f*pulse, 7.85f+.44f*swell, angle);
+            Draw.rect(farmed ? tile.block().region : region, x, y, 7.85f+.44f*pulse, 7.85f+.44f*swell, angle);
         }else{
             drawSkin(x,y,mask);
             // Only the lower tile owns a diagonal join. Straight neighbors
@@ -160,7 +254,7 @@ public class BlightMat extends Block{
         }
         if(nucleus){
             Draw.z(z+.003f);
-            Draw.rect(heart, x+.26f*swell, y+.25f*pulse, 8f+pulse, 8f+swell, angle+9f*swell);
+            Draw.rect(farmed ? cultivatedHeart : heart, x+.26f*swell, y+.25f*pulse, 8f+pulse, 8f+swell, angle+9f*swell);
         }
         Draw.z(z);
     }
@@ -182,9 +276,73 @@ public class BlightMat extends Block{
         Draw.rect(heart,x+.26f*swell*scale,y+.25f*pulse*scale,(8f+pulse)*scale,(8f+swell)*scale,angle+9f*swell);
     }
 
-    public class MatBuild extends Building{
+    // Seal the actual buildings, not their coordinates. Destroying a patch
+    // and subsequently placing another one starts a fresh patch.
+    static abstract class TissueBuild extends Building{
+        boolean sealed;
+    }
+
+    public static boolean canSeal(Building build){
+        return build instanceof MatBuild patch && !patch.sealed && patch.isValid();
+    }
+
+    // A tile is touched when the closest point on its square lies in the mist.
+    // Sync only the newly affected tiles, in one packet per contact scan.
+    public static void sealTouched(Team owner,float x,float y,float radius){
+        if(net.client() || radius<=0f)return;
+        float half=tilesize*.5f, reach=radius+half;
+        int left=Mathf.ceil((x-reach)/tilesize),right=Mathf.floor((x+reach)/tilesize);
+        int bottom=Mathf.ceil((y-reach)/tilesize),top=Mathf.floor((y+reach)/tilesize);
+        StringBuilder changed=null;
+        for(int tx=left;tx<=right;tx++)for(int ty=bottom;ty<=top;ty++){
+            var b=world.build(tx,ty);
+            if(!canSeal(b) || b.team==owner || b.team==Team.derelict)continue;
+            float dx=Math.max(0f,Math.abs(b.x-x)-half),dy=Math.max(0f,Math.abs(b.y-y)-half);
+            if(dx*dx+dy*dy>radius*radius)continue;
+            applySeal((MatBuild)b);
+            if(net.server()){
+                if(changed==null)changed=new StringBuilder();
+                else changed.append(',');
+                changed.append(b.pos());
+            }
+        }
+        if(changed!=null)mindustry.gen.Call.clientPacketReliable(sealPacket,changed.toString());
+    }
+
+    static void installSealSync(){
+        if(!headless)netClient.addPacketHandler(sealPacket,value->{
+            if(!net.client() || !state.isGame())return;
+            for(String pos:value.split(",")){
+                var patch=world.build(arc.util.Strings.parseInt(pos,-1));
+                if(canSeal(patch))applySeal((MatBuild)patch);
+            }
+        });
+    }
+
+    private static void applySeal(MatBuild patch){
+        patch.sealed=true;
+        patch.invalidate();
+        if(!headless)mindustry.content.Fx.heal.at(patch.x,patch.y,0f,vein);
+    }
+
+    public class MatBuild extends TissueBuild{
         // Derived from the live neighborhood. Never persist across a load.
-        private boolean enclosed;
+        private int index=-1, phase, mask=-1;
+        private long last;
+        private boolean queued;
+
+        private int links(){
+            if(mask<0)mask=connections(tile);
+            return mask;
+        }
+
+        private void invalidate(){
+            mask=-1;
+            if(!queued && !net.client()){
+                dirty.add(this);
+                queued=true;
+            }
+        }
         private float elapsed;
         private int seconds;
         private float born = Float.NEGATIVE_INFINITY;
@@ -197,7 +355,7 @@ public class BlightMat extends Block{
             float oldest = born;
             for(var dir : Geometry.d8){
                 Tile next = tile.nearby(dir);
-                if(next!=null && next.team()==team && colony.tissue(next.block())){
+                if(next!=null && next.team()==team && membrane(next.block())){
                     float since = next.build instanceof MatBuild other ? other.born : Float.NEGATIVE_INFINITY;
                     if(since >= oldest) continue;
                     oldest=since;
@@ -216,28 +374,78 @@ public class BlightMat extends Block{
 
         @Override
         public void updateTile(){
-            if(enclosed || net.client() || isPayload()) return;
-            elapsed += Time.delta;
+            if(!net.client() && !isPayload())advance(Time.delta);
+        }
+
+        private void spreadCrop(){
+            if(!colony.rollSpread())return;
+            Tile choice=null;
+            int count=0;
+            for(var dir:Geometry.d8){
+                var next=tile.nearby(dir);
+                if(CultivatedMat.open(next) && Mathf.random(++count-1)==0)choice=next;
+            }
+            if(choice!=null){
+                choice.setNet(block,team,0);
+                if(choice.build instanceof MatBuild patch)patch.growFrom(this);
+            }
+        }
+
+        private void advance(float delta){
+            if(sealed)return;
+            elapsed+=delta;
             while(elapsed >= 60f){
                 elapsed -= 60f;
-                if(surrounded(tile)){
-                    enclosed = true;
+                if(isHealSuppressed() || links()==fullMask){
                     elapsed = 0f;
                     return;
                 }
+                // Crops get a roll each second and never enter wild contact or nest logic.
+                if(block instanceof CultivatedMat){
+                    spreadCrop();
+                    continue;
+                }
                 seconds = (seconds+1)%10;
                 colony.spread(this,seconds%2==0);
-                if(seconds%5==0 && !surrounded(tile) && colony.formFromEdge(this)) return;
+                if(seconds%5==0 && links()!=fullMask && colony.formFromEdge(this)) return;
             }
+        }
+
+        // The engine also draws damage cracks independently of the base sprite.
+        private int detail(){
+            if(!state.isGame() || state.isEditor())return 2;
+            var cam=Core.camera;
+            if(Math.abs(x-cam.position.x)>cam.width*.5f+tilesize ||
+                Math.abs(y-cam.position.y)>cam.height*.5f+tilesize)return 0;
+            return renderer.getDisplayScale()<2f?1:2;
+        }
+
+        @Override public void drawCracks(){
+            if(damaged() && detail()!=0)super.drawCracks();
         }
 
         @Override
         public void draw(){
             if(isPayload()){
-                Draw.rect(region,x,y);
+                Draw.rect(block.region,x,y);
                 return;
             }
-            float t = Mathf.clamp((Time.time-born)/36f);
+            int detail=detail();
+            if(detail==0)return;
+            if(detail==1){
+                int bits=links();
+                if(sealed)Draw.mixcol(dormant,.45f);
+                if(bits==0)Draw.rect(block.region,x,y);
+                else{
+                    // Keep farms distinguishable when the moving crowns are culled.
+                    if(block instanceof CultivatedMat)Draw.color(.73f,1f,.97f,1f);
+                    drawSkin(x,y,bits);
+                    Draw.color();
+                }
+                if(sealed)Draw.mixcol();
+                return;
+            }
+            float t = sealed?1f:Mathf.clamp((Time.time-born)/36f);
             if(t < 1f){
                 float a = x+fromX*4f, b = y+fromY*4f;
                 float reach = arc.math.Interp.smooth.apply(Mathf.clamp(t*1.65f));
@@ -253,29 +461,39 @@ public class BlightMat extends Block{
                         px+fromY*bend,py-fromX*bend);
                 }
                 Draw.color();
-                Draw.rect(region,px,py,8f*growth,8f*growth,18f*(1f-t));
+                Draw.rect(block.region,px,py,8f*growth,8f*growth,18f*(1f-t));
                 Draw.alpha(arc.math.Interp.smooth.apply(Mathf.clamp((t-.55f)/.45f)));
             }
+            if(sealed)Draw.mixcol(dormant,.45f);
             drawTissue(tile,x,y,true,true);
+            if(sealed)Draw.mixcol();
             Draw.color();
         }
 
-        @Override public byte version(){ return 1; }
+        @Override public byte version(){ return 2; }
 
         @Override
         public void write(Writes w){
             super.write(w);
-            w.f(elapsed);
+            w.f(elapsed+(index>=0?tick-last:0));
             w.b(seconds);
+            w.bool(sealed);
         }
 
         @Override
         public void read(Reads r, byte revision){
             super.read(r, revision);
             born = Float.NEGATIVE_INFINITY;
-            enclosed = false;
+            mask=-1;
+            last=tick;
+            // Before 1.1.222 cultivated tiles were plain buildings with no clock.
+            if(revision==0 && block instanceof CultivatedMat){
+                elapsed=seconds=0;
+                return;
+            }
             elapsed = r.f();
             seconds = revision >= 1 ? r.b() : 0;
+            sealed=revision>=2 && r.bool();
         }
     }
 }
