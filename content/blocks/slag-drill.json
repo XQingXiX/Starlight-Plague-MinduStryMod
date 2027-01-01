@@ -5,6 +5,7 @@
   "tier": 8,
   "drillTime": 150,
   "rotateSpeed": 3,
+  "drawSpinSprite": false,
   "liquidBoostIntensity": 1.6,
   "liquidCapacity": 20,
   "itemCapacity": 30,
