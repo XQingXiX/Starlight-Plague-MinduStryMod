@@ -619,3 +619,5 @@ GAME_DIR=/path/to/Mindustry ./build.sh
 确认已提交最新的贴图、语言包和源码。将 `mod.hjson` 的版本号加上前缀 `v` 作为 Git 标签，推送标签后 GitHub Actions 会校验版本、编译并发布通用 JAR。版本不一致时会停止构建。
 
 本地复现需要 JDK 21、Python 3、Android SDK Platform 35 和 Build Tools 36.0.0。设置好 `ANDROID_HOME` 后运行 `bash tools/build_release.sh`，输出为 `dist/release/starlight.jar`。脚本会校验 Mindustry v160.9 依赖，不会修改版本号或重新绘制贴图。
+
+如果已有版本标签但缺少 Release，可在 Actions 中手动运行 Release，或在 main 分支更新 `.github/release-tag` 指向该标签。工作流会检出对应标签的源码，已发布的版本会跳过。

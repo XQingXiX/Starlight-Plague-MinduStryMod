@@ -2,6 +2,8 @@ name: Release
 on:
   push:
     tags: ['v*']
+    branches: [main]
+    paths: ['.github/release-tag']
   workflow_dispatch:
 
 permissions:
@@ -9,13 +11,23 @@ permissions:
 
 jobs:
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Select an existing release tag
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if [[ "$GITHUB_REF_TYPE" == branch ]]; then
+            tag=$(cat .github/release-tag)
+          fi
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git checkout --detach "refs/tags/$tag"
+          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -26,11 +38,15 @@ jobs:
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;36.0.0"
           fi
       - name: Build and verify desktop and Android JAR
-        run: bash tools/build_release.sh "$GITHUB_REF_NAME"
+        run: bash tools/build_release.sh "$RELEASE_TAG"
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/release/starlight.jar \
-            --verify-tag --title "星辉瘟疫 ${GITHUB_REF_NAME#v} [v160]" \
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release already exists for $RELEASE_TAG"
+            exit 0
+          fi
+          gh release create "$RELEASE_TAG" dist/release/starlight.jar \
+            --verify-tag --title "星辉瘟疫 ${RELEASE_TAG#v} [v160]" \
             --notes "在 Mindustry v160 的模组菜单中导入 starlight.jar，重启游戏后生效。桌面版和 Android 共用此文件。"
