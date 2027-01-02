@@ -53,6 +53,7 @@ public class MortarianCheck{
             case 28,42,61,68,86,5,10,44,60,82,17,20,50,51,71 -> 6;
             default -> 0;
         };
+        check(!state.rules.sector.hasEnemyBase() && !state.rules.sector.info.attack,"attack sector "+state.rules.sector.id);
         check(!state.rules.attackMode && state.rules.winWave>0,"sector objective");
         check(state.rules.waveTeam.cores().isEmpty(),"enemy cores");
         var core=state.rules.defaultTeam.core();

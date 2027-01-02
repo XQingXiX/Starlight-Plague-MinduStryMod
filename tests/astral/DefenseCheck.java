@@ -156,9 +156,10 @@ public class DefenseCheck{
             int[] counts=new int[6];
             float[] threats={.15f,.35f,.6f,.85f,1f,1.2f};
             for(var sector:p.sectors){
-                if(!sector.generateEnemyBase)continue;
+                check(!sector.generateEnemyBase && !sector.hasEnemyBase(),"unexpected attack sector "+sector.id);
                 int level=java.util.Arrays.binarySearch(threats,sector.threat);
-                check(level>=0 && sector!=p.getStartSector(),"tier "+sector.id);
+                if(level<0)continue;
+                check(sector!=p.getStartSector(),"tier "+sector.id);
                 counts[level]++;
                 logic.reset();
                 world.loadSector(sector,new WorldParams());
@@ -189,7 +190,7 @@ public class DefenseCheck{
                 for(var t:world.tiles) check(!structure(t) && t.drop()==null && t.overlay()==Blocks.air,"roundtrip "+t);
                 Log.info("FORT terrain @ threat @",sector.id,sector.threat);
             }
-            for(int n:counts)check(n==5,"base coverage");
+            for(int n:counts)check(n==5,"resource tier coverage");
             Log.info("PASS FORT");
         }catch(Throwable t){t.printStackTrace();}
         Core.app.exit();

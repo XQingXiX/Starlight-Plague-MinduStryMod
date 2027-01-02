@@ -2,7 +2,7 @@ package starlight.planet;
 
 import mindustry.type.Planet;
 
-/** Base icons and threat are strategic metadata, independent of the map seed. */
+/** Ore tiers and wave difficulty are independent of enemy bases. */
 final class MortarianDefenses{
     private static final int[][] sectors={
         {13,16,32,33,63}, {6,38,62,64,80}, {25,27,40,54,78},
@@ -19,7 +19,6 @@ final class MortarianDefenses{
 
     static void plan(Planet planet){
         for(var sector:planet.sectors) sector.generateEnemyBase=false;
-        for(var tier:sectors) for(int id:tier) planet.sectors.get(id).generateEnemyBase=true;
         updateThreat(planet);
     }
 
