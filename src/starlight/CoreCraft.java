@@ -4,6 +4,7 @@ import arc.Core;
 import arc.Events;
 import arc.struct.ObjectFloatMap;
 import mindustry.content.Planets;
+import mindustry.entities.Damage;
 import mindustry.entities.bullet.BulletType;
 import mindustry.game.EventType;
 import arc.graphics.Color;
@@ -35,6 +36,22 @@ final class CoreCraft extends UnitType{
         super(name);
         // The SVG exporter supplies antialiased hull and weapon silhouettes.
         outlines=false;
+    }
+
+    @Override public void killed(Unit unit){
+        super.killed(unit);
+        // UnitEntity.destroy already handles cargo for units not spawned by a core.
+        if(!unit.spawnedByCore || unit.stack.amount <= 0) return;
+        var item = unit.stack.item;
+        if(item.explosiveness <= 0f && item.flammability <= 1f && item.charge <= 0f) return;
+
+        // Match v160's cargo calculation at the crash site. The hull effect has already played.
+        int amount = unit.stack.amount;
+        var rules = Vars.state.rules;
+        Damage.dynamicExplosion(unit.x, unit.y, item.flammability * amount / 1.9f,
+            2f + item.explosiveness * amount * 1.53f, item.charge * Mathf.pow(amount, 1.11f) * 160f,
+            (unit.bounds() + legLength / 1.7f) / 2f, rules.damageExplosions && rules.unitCrashDamage(unit.team) > 0f,
+            item.flammability > 1f, unit.team, Fx.none);
     }
 
     @Override public void update(Unit unit){
