@@ -4,7 +4,7 @@
   "size": 3,
   "health": 220,
   "liquidCapacity": 480,
-  "requirements": ["solid-water/10", "graphite/15", "pyrite/20"],
+  "requirements": ["solid-water/40", "graphite/60", "nova-slag/20", "silicon/30"],
   "consumes": {"power": 2.5},
   "pumpAmount": 0.44444445
 }

@@ -6,7 +6,8 @@
   "liquidCapacity": 80,
   "requirements": [
     "pyrite/45",
-    "graphite/25"
+    "graphite/25",
+    "silicon/20"
   ],
   "pumpAmount": 0.25,
   "consumes": {
