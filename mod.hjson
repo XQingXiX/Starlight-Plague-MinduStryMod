@@ -3,7 +3,7 @@ displayName: "星辉瘟疫"
 author: "XQingXiX"
 description: "收集凋星微尘，凝聚流明晶，冶炼辉合金并锻造恒星核心。使用星芒、尘暴、柯伊伯、双子座和曜日抵御敌人。\n新增行星莫塔里安、16 种物品、3 种液体、125 种建筑、22 种陆空单位、4 种核心机与 7 种状态效果。"
 subtitle: "星辉科技主题模组 / Starlight tech content mod"
-version: "1.2.20"
+version: "1.2.21"
 minGameVersion: 160
 main: "starlight.StarlightMod"
 java: true

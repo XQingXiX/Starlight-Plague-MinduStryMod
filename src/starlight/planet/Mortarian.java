@@ -17,6 +17,7 @@ import arc.struct.StringMap;
 import mindustry.graphics.CacheLayer;
 import mindustry.graphics.g3d.*;
 import mindustry.type.Planet;
+import mindustry.type.SectorPreset;
 import mindustry.world.blocks.environment.*;
 import mindustry.world.meta.Attribute;
 
@@ -199,6 +200,10 @@ public final class Mortarian{
         planet.allowCampaignRules = true;
         planet.enemyInfiniteItems = false;
         planet.startSector = 0;
+        var landing = new SectorPreset("landing", planet, planet.startSector);
+        landing.alwaysUnlocked = true;
+        landing.difficulty = 1;
+        landing.captureWave = 0; // Destroy the enemy core on the authored map.
         MortarianDefenses.plan(planet);
         arc.Events.on(mindustry.game.EventType.ResetEvent.class, e -> restoreDrills());
         arc.Events.on(mindustry.game.EventType.WorldLoadEvent.class, e -> {

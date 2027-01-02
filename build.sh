@@ -38,7 +38,7 @@ mkdir -p "$BUILD/classes" "$BUILD/jar" "$ROOT/dist"
 find "$ROOT/src" -name '*.java' -print0 | xargs -0 javac --release 17 -encoding UTF-8 \
   -cp "$DESKTOP_JAR" -d "$BUILD/classes"
 
-cp -r "$ROOT/mod.hjson" "$ROOT/icon.png" "$ROOT/bundles" "$ROOT/content" "$ROOT/sprites" "$ROOT/sounds" "$BUILD/jar/"
+cp -r "$ROOT/mod.hjson" "$ROOT/icon.png" "$ROOT/bundles" "$ROOT/content" "$ROOT/maps" "$ROOT/sprites" "$ROOT/sounds" "$BUILD/jar/"
 cp -r "$BUILD/classes/." "$BUILD/jar/"
 
 # Only opted-in Aseprite projects enter the package. Never overwrite SVG assets.

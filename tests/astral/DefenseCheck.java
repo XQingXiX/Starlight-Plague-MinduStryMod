@@ -156,10 +156,13 @@ public class DefenseCheck{
             int[] counts=new int[6];
             float[] threats={.15f,.35f,.6f,.85f,1f,1.2f};
             for(var sector:p.sectors){
+                if(sector==p.getStartSector()){
+                    check(sector.preset!=null && sector.hasEnemyBase(),"landing attack preset");
+                    continue;
+                }
                 check(!sector.generateEnemyBase && !sector.hasEnemyBase(),"unexpected attack sector "+sector.id);
                 int level=java.util.Arrays.binarySearch(threats,sector.threat);
                 if(level<0)continue;
-                check(sector!=p.getStartSector(),"tier "+sector.id);
                 counts[level]++;
                 logic.reset();
                 world.loadSector(sector,new WorldParams());

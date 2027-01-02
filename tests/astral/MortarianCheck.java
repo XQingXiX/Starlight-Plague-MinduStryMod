@@ -45,7 +45,29 @@ public class MortarianCheck{
         return validate();
     }
 
+    static long validateLanding(){
+        var start=planet.getStartSector();
+        var preset=start.preset;
+        var rules=state.rules;
+        check(start.id==0 && rules.sector==start && preset!=null && preset.unlockedNow(),"starting sector");
+        check(preset.generator.map.name().equals("MoTarian-降落点") && world.width()==140 && world.height()==220,"landing map");
+        check(rules.attackMode && rules.winWave==0 && rules.waves && rules.spawns.size==5,"landing objective and waves");
+        check(rules.defaultTeam.core()==world.build(55,41) && rules.defaultTeam.core().block==content.block("starlight-core-pyrite"),"landing core");
+        check(rules.waveTeam.core()!=null && rules.waveTeam.core()==world.build(79,190),"enemy base");
+        check(world.tile(94,184).overlay()==Blocks.spawn && rules.spawns.get(1).spawn==world.tile(94,184).pos(),"landing spawn");
+        for(int i=0;i<5;i++) check(rules.spawns.get(i).type==content.unit("starlight-astral-"+(i+1)),"landing group "+i);
+        int processors=0;
+        long hash=1;
+        for(Tile tile:world.tiles){
+            if(tile.block()==Blocks.worldProcessor && tile.isCenter())processors++;
+            hash=31*hash+tile.floorID()*1000000L+tile.blockID()*1000L+tile.overlayID();
+        }
+        check(processors==1,"world processor");
+        return hash;
+    }
+
     static long validate(){
+        if(state.rules.sector==planet.getStartSector())return validateLanding();
         int oreCount=switch(state.rules.sector.id){
             case 13,16,32,33,63 -> 3;
             case 6,38,62,64,80 -> 4;
@@ -244,7 +266,8 @@ public class MortarianCheck{
             check(content.block("starlight-tungsten-converter").shownPlanets.contains(Planets.serpulo),"conversion on Serpulo");
             check(!content.block("starlight-tungsten-converter").shownPlanets.contains(planet),"converter restricted");
             long baseline=generate(0,0);
-            check(generate(0,1)!=baseline,"seed");
+            check(generate(0,1)==baseline,"fixed landing map");
+            Log.info("PASS MORTARIAN landing @",planet.getStartSector().preset.localizedName);
             for(int i=1;i<planet.sectors.size;i++) check(generate(i,0)!=baseline,"sector "+i);
             check(seenProps.size()==24,"decorations "+seenProps);
             Log.info("PASS MORTARIAN props @",seenProps.size());
@@ -266,8 +289,10 @@ public class MortarianCheck{
             logic.reset();
             mindustry.io.SaveIO.load(save);
             check(world.tile(100,100).overlay()==surfaceOre,"preserve player edits");
+            // The terrain preview and colony stress test use a full-sized procedural sector.
+            generate(1,0);
             checkLimits(save);
-            generate(0,0);
+            generate(1,0);
             Log.info("MORTARIAN @ sectors, save OK",planet.sectors.size);
             state.set(mindustry.core.GameState.State.menu);
             Events.run(EventType.Trigger.uiDrawEnd,MortarianCheck::draw);

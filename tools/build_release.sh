@@ -33,13 +33,14 @@ out = work / "starlight.jar"
 with ZipFile(out, "w") as jar:
     for root in (Path("."), work / "classes", work / "dex"):
         paths = [Path("mod.hjson"), Path("icon.png")] if root == Path(".") else []
-        for folder in (map(Path, ["content", "sprites", "sounds", "bundles"]) if paths else [root]):
+        for folder in (map(Path, ["content", "maps", "sprites", "sounds", "bundles"]) if paths else [root]):
             paths.extend(p for p in folder.rglob("*") if p.is_file())
         for path in sorted(paths):
             jar.writestr(ZipInfo(path.relative_to(root).as_posix()), path.read_bytes(), ZIP_DEFLATED)
 with ZipFile(out) as jar:
     assert jar.testzip() is None
     assert jar.read("starlight/StarlightMod.class").startswith(bytes.fromhex("cafebabe"))
+    assert jar.read("maps/starlight-landing.msav") == Path("maps/starlight-landing.msav").read_bytes()
     dex = jar.read("classes.dex")
     assert dex.startswith(b"dex\n") and b"Lstarlight/StarlightMod;" in dex
 out.replace("dist/release/starlight.jar")
